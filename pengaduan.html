@@ -1,0 +1,10 @@
+<!DOCTYPE html><html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Pengaduan</title><link rel="stylesheet" href="style.css"></head><body><div class="kartu"><p><a href="index.html">← Menu utama</a></p>
+<h1>PENGADUAN<br>SDN 05 TEKARANG</h1>
+<form data-tabel="pengaduan" data-tiket="1">
+<label>Kategori *</label><select name="kategori" required><option value="">Pilih kategori</option><option>Sarana dan prasarana</option><option>Pembelajaran</option><option>Keamanan</option><option>Pelayanan</option><option>Perundungan</option><option>Lainnya</option></select>
+<label>Nama (boleh dikosongkan)</label><input name="nama">
+<label>Kontak (HP atau email, boleh dikosongkan)</label><input name="kontak">
+<label>Isi pengaduan *</label><textarea name="isi" rows="5" required></textarea>
+<label><input type="checkbox" name="anonim" value="1"> Kirim tanpa nama (anonim)</label>
+<button type="submit" class="btn">Kirim pengaduan</button></form>
+<p id="pesan"></p></div><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="app.js"></script></body></html>
