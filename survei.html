@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Survei Kepuasan</title><link rel="stylesheet" href="style.css"></head><body><div class="kartu"><p><a href="index.html">← Menu utama</a></p>
+<!DOCTYPE html><html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Survei Kepuasan</title><link rel="stylesheet" href="style.css"></head><body><div class="kartu"><p><a href="layanan.html">← Menu layanan</a></p>
 <h1>SURVEI KEPUASAN<br>SDN 05 TEKARANG</h1>
 <form data-tabel="survei"><div id="nilai"></div>
 <script>[['nilai_layanan','Kecepatan layanan'],['nilai_keramahan','Keramahan petugas'],['nilai_kebersihan','Kebersihan dan kenyamanan']].forEach(([n,t])=>{document.getElementById('nilai').insertAdjacentHTML('beforeend','<label>'+t+' (1 = kurang, 5 = sangat baik) *</label><div class="nilai">'+[1,2,3,4,5].map(i=>'<label><input type="radio" name="'+n+'" value="'+i+'" required> '+i+'</label>').join('')+'</div>')})</script>
