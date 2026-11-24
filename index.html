@@ -4,52 +4,32 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Layanan Digital SDN 05 Tekarang</title>
-  <style>
-    * { box-sizing: border-box; }
-    body { font-family: Arial, sans-serif; background: #f0f4f8; margin: 0; padding: 16px; }
-    .wadah { max-width: 480px; margin: 0 auto; }
-    header { text-align: center; padding: 8px 0 16px; }
-    h1 { margin: 0; font-size: 22px; color: #1a4d8f; }
-    header p { margin: 6px 0 0; color: #555; font-size: 14px; }
-    h2 { font-size: 13px; color: #666; text-transform: uppercase;
-         letter-spacing: .5px; margin: 20px 0 8px; }
-    .menu { display: block; padding: 16px; margin-bottom: 10px; background: #fff;
-            border-radius: 12px; box-shadow: 0 1px 4px rgba(0,0,0,.1);
-            color: #1a4d8f; text-decoration: none; font-size: 16px; font-weight: bold; }
-    .menu small { display: block; margin-top: 4px; font-weight: normal;
-                  font-size: 13px; color: #666; }
-    .nonaktif { opacity: .5; pointer-events: none; }
-    footer { text-align: center; color: #888; font-size: 12px; margin-top: 24px; }
-  </style>
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <div class="wadah">
-    <header>
-      <h1>SDN 05 Tekarang</h1>
-      <p>Layanan Digital Sekolah</p>
-    </header>
+  <header class="hero">
+    <img src="logo.png" alt="Logo sekolah" onerror="this.remove()">
+    <h1>SDN 05 Tekarang</h1>
+    <p>Layanan Digital Sekolah</p>
+  </header>
 
-    <h2>Buku Tamu</h2>
-    <a class="menu" href="btu.html">Buku Tamu Umum
-      <small>Untuk tamu selain pengawas</small></a>
-    <a class="menu" href="btk.html">Buku Tamu Khusus
-      <small>Untuk tamu dari Dinas / instansi</small></a>
-    <a class="menu" href="btkp.html">Buku Tamu Khusus Pengawas
-      <small>Untuk pengawas sekolah</small></a>
+  <main class="lembar">
+    <h2>Buku tamu</h2>
+    <a class="baris" href="btu.html"><span>Buku Tamu Umum<small>Untuk tamu selain pengawas</small></span></a>
+    <a class="baris" href="btk.html"><span>Buku Tamu Khusus<small>Untuk tamu dari Dinas dan instansi</small></span></a>
+    <a class="baris" href="btkp.html"><span>Buku Tamu Khusus Pengawas<small>Untuk pengawas sekolah</small></span></a>
 
     <h2>Layanan</h2>
-    <a class="menu" href="pengaduan.html">Pengaduan
-      <small>Sampaikan keluhan, masukan, atau saran</small></a>
-    <a class="menu" href="survei.html">Survei Kepuasan
-      <small>Nilai layanan sekolah</small></a>
+    <a class="baris" href="pengaduan.html"><span>Pengaduan<small>Sampaikan keluhan, masukan, atau saran</small></span></a>
+    <a class="baris" href="survei.html"><span>Survei Kepuasan<small>Nilai layanan sekolah</small></span></a>
 
     <h2>Tautan</h2>
-    <a class="menu" href="https://sd125543.wordpress.com">Website Sekolah</a>
-    <a class="menu" href="#">Facebook</a>
-    <a class="menu" href="#">Instagram</a>
-    <a class="menu" href="#">YouTube</a>
+    <a class="pil" href="https://sd125543.wordpress.com">Website Sekolah</a>
+    <a class="pil" href="#">Facebook</a>
+    <a class="pil" href="#">Instagram</a>
+    <a class="pil" href="#">YouTube</a>
 
-    <footer>SDN 05 Tekarang</footer>
-  </div>
+    <p class="kaki">SDN 05 Tekarang</p>
+  </main>
 </body>
 </html>
