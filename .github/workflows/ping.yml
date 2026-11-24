@@ -1,0 +1,15 @@
+name: Ping Supabase
+
+on:
+  schedule:
+    - cron: '0 1 * * *'   # tiap hari pukul 01:00 UTC (08:00 WIB)
+  workflow_dispatch:       # supaya bisa dijalankan manual untuk uji coba
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping database
+        run: |
+          curl -fsS "https://qiocjhzkyhxubtrqlibz.supabase.co/rest/v1/ping?select=id" \
+            -H "apikey: sb_publishable_7PwyaaTxbDbHhx9h9J9waQ_zUF_L0xs"
