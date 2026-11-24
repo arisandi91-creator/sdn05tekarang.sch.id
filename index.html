@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Buku Tamu Umum SDN 05 Tekarang</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: Arial, sans-serif; background: #f0f4f8; margin: 0; padding: 16px; }
+    .kartu { max-width: 480px; margin: 0 auto; background: #fff; padding: 20px;
+             border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,.1); }
+    h1 { margin-top: 0; font-size: 20px; color: #1a4d8f; text-align: center; }
+    label { display: block; margin: 12px 0 4px; font-size: 14px; }
+    input, textarea { width: 100%; padding: 10px; border: 1px solid #ccc;
+                      border-radius: 8px; font-size: 16px; }
+    canvas { width: 100%; height: 150px; border: 1px dashed #888; border-radius: 8px;
+             background: #fafafa; touch-action: none; }
+    .btn { width: 100%; margin-top: 12px; padding: 12px; border: 0; border-radius: 8px;
+           font-size: 16px; color: #fff; background: #1a4d8f; }
+    .btn-kecil { background: #777; width: auto; padding: 6px 12px; font-size: 13px; margin-top: 6px; }
+    #pesan { margin-top: 12px; text-align: center; }
+  </style>
+</head>
+<body>
+  <div class="kartu">
+    <h1>BUKU TAMU UMUM<br>SDN 05 TEKARANG</h1>
+    <form id="form-tamu">
+      <label>Nama lengkap *</label>
+      <input name="nama" required>
+
+      <label>NIP (jika ada)</label>
+      <input name="nip" inputmode="numeric">
+
+      <label>Jabatan *</label>
+      <input name="jabatan" required>
+
+      <label>Asal instansi</label>
+      <input name="asal">
+
+      <label>Permasalahan / keperluan kunjungan *</label>
+      <textarea name="permasalahan" rows="3" required></textarea>
+
+      <label>Saran dan harapan</label>
+      <textarea name="saran" rows="3"></textarea>
+
+      <label>Tanda tangan * (gambar dengan jari)</label>
+      <canvas id="ttd" width="400" height="150"></canvas>
+      <button type="button" class="btn btn-kecil" id="hapus-ttd">Hapus tanda tangan</button>
+
+      <button type="submit" class="btn">Kirim</button>
+    </form>
+    <p id="pesan"></p>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    const SUPABASE_URL = 'https://qiocjhzkyhxubtrqlibz.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_7PwyaaTxbDbHhx9h9J9waQ_zUF_L0xs';
+
+    const pesan = document.getElementById('pesan');
+    if (typeof supabase === 'undefined') {
+      pesan.textContent = 'Pustaka Supabase gagal dimuat. Periksa koneksi internet atau matikan VPN.';
+    }
+    const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    // ----- Kotak tanda tangan -----
+    const canvas = document.getElementById('ttd');
+    const ctx = canvas.getContext('2d');
+    ctx.lineWidth = 2;
+    ctx.lineCap = 'round';
+    ctx.strokeStyle = '#000';
+    let menggambar = false;
+    let adaTtd = false;
+
+    function posisi(e) {
+      const r = canvas.getBoundingClientRect();
+      return {
+        x: (e.clientX - r.left) * canvas.width / r.width,
+        y: (e.clientY - r.top) * canvas.height / r.height
+      };
+    }
+    canvas.addEventListener('pointerdown', (e) => {
+      menggambar = true;
+      const p = posisi(e);
+      ctx.beginPath();
+      ctx.moveTo(p.x, p.y);
+      canvas.setPointerCapture(e.pointerId);
+    });
+    canvas.addEventListener('pointermove', (e) => {
+      if (!menggambar) return;
+      const p = posisi(e);
+      ctx.lineTo(p.x, p.y);
+      ctx.stroke();
+      adaTtd = true;
+    });
+    canvas.addEventListener('pointerup', () => { menggambar = false; });
+    document.getElementById('hapus-ttd').addEventListener('click', () => {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      adaTtd = false;
+    });
+
+    // ----- Kirim data -----
+    document.getElementById('form-tamu').addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      if (!adaTtd) {
+        pesan.textContent = 'Mohon isi tanda tangan terlebih dahulu.';
+        return;
+      }
+      pesan.textContent = 'Mengirim...';
+
+      const data = Object.fromEntries(new FormData(e.target));
+      data.tanda_tangan = canvas.toDataURL('image/png');
+
+      const { error } = await db.from('buku_tamu').insert(data);
+
+      if (error) {
+        console.error(error);
+        pesan.textContent = 'Gagal mengirim: ' + error.message;
+      } else {
+        pesan.textContent = 'Terima kasih, kunjungan Anda sudah tercatat.';
+        e.target.reset();
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        adaTtd = false;
+      }
+    });
+  </script>
+</body>
+</html>
