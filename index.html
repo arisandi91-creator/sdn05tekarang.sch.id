@@ -1,17 +1,74 @@
-<!DOCTYPE html><html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Beranda - SDN 05 Tekarang</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="situs.css"></head><body class="situs">
-<header class="hero"><img src="logo.png" alt="Logo sekolah" onerror="this.remove()"><h1>SDN 05 Tekarang</h1><p>Beriman, Berkarakter, Cerdas, Kreatif, dan Peduli Lingkungan</p></header>
-<nav class="nav"><a href="index.html" aria-current="page">Beranda</a><a href="profil.html">Profil</a><a href="berita.html">Berita</a><a href="kontak.html">Kontak</a><a href="layanan.html">Layanan Digital</a></nav>
-<main class="lembar">
-<h2>Selamat datang</h2>
-<p>Selamat datang di situs SDN 05 Tekarang, sekolah dasar negeri di Desa Tekarang, Kecamatan Tekarang, Kabupaten Sambas. Di sini Anda dapat mengenal sekolah kami, menghubungi kami, dan memakai layanan digital sekolah.</p>
-<h2>Visi sekolah</h2>
-<div class="visi">Terwujudnya Murid SDN 05 Tekarang yang Beriman, Berkarakter, Cerdas, Kreatif, dan Peduli Lingkungan melalui Pembelajaran Mendalam (Deep Learning).</div>
-<h2>Kabar terbaru</h2>
-<div id="terbaru"></div>
-<a class="pil" href="berita.html">Lihat semua berita</a>
-<h2>Layanan digital</h2>
-<a class="baris" href="layanan.html"><span>Buku tamu, pengaduan, dan survei kepuasan<small>Isi langsung dari HP Anda</small></span></a>
-<h2>Kegiatan sekolah</h2>
-<a class="pil" href="#">Lihat kegiatan di Facebook</a>
-<p class="kaki">SDN 05 Tekarang</p></main><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="app.js"></script>
-<script src="terbaru.js"></script></body></html>
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Beranda - SDN 05 Tekarang</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="situs.css">
+</head>
+<body class="situs">
+  <header class="hero">
+    <img src="logo.png" alt="Logo SDN 05 Tekarang" onerror="this.remove()">
+    <h1>SDN 05 Tekarang</h1>
+    <p>Beriman, Berkarakter, Cerdas, Kreatif, dan Peduli Lingkungan</p>
+  </header>
+
+  <nav class="nav">
+    <a href="index.html" aria-current="page">Beranda</a>
+    <a href="profil.html">Profil</a>
+    <a href="berita.html">Berita</a>
+    <a href="kontak.html">Kontak</a>
+    <a href="layanan.html">Layanan Digital</a>
+  </nav>
+
+  <main class="lembar">
+    <h2>Selamat Datang</h2>
+    <p>Selamat datang di portal resmi <strong>SDN 05 Tekarang</strong>, sekolah dasar negeri di Desa Tekarang, Kecamatan Tekarang, Kabupaten Sambas. Melalui situs ini, orang tua, siswa, dan masyarakat dapat mengenal profil sekolah, mengikuti berita terbaru, serta mengakses layanan digital sekolah secara mudah.</p>
+
+    <div class="grid-keunggulan">
+      <div class="kotak-fitur">
+        <div class="ikon">📘</div>
+        <h3>Deep Learning</h3>
+        <p>Pembelajaran mendalam yang aktif, bermakna, dan menyenangkan bagi peserta didik.</p>
+      </div>
+      <div class="kotak-fitur">
+        <div class="ikon">🌱</div>
+        <h3>Peduli Lingkungan</h3>
+        <p>Membentuk budaya sekolah bersih, hijau, dan bertanggung jawab terhadap alam.</p>
+      </div>
+      <div class="kotak-fitur">
+        <div class="ikon">💻</div>
+        <h3>Layanan Digital</h3>
+        <p>Buku tamu elektronik, pengaduan, dan survei kepuasan terintegrasi langsung dari HP.</p>
+      </div>
+    </div>
+
+    <h2>Visi Sekolah</h2>
+    <div class="visi">
+      “Terwujudnya Murid SDN 05 Tekarang yang Beriman, Berkarakter, Cerdas, Kreatif, dan Peduli Lingkungan melalui Pembelajaran Mendalam (Deep Learning).”
+    </div>
+
+    <h2>Kabar Terbaru</h2>
+    <div id="terbaru"></div>
+    <a class="pil" href="berita.html">Lihat semua berita →</a>
+
+    <h2>Layanan Digital</h2>
+    <a class="baris" href="layanan.html">
+      <span>
+        Buku Tamu, Pengaduan, dan Survei Kepuasan
+        <small>Akses cepat dan praktis langsung dari ponsel Anda</small>
+      </span>
+    </a>
+
+    <h2>Kegiatan Sekolah</h2>
+    <a class="pil" href="#">Lihat kegiatan di Facebook</a>
+
+    <p class="kaki">© 2026 SDN 05 Tekarang · Desa Tekarang, Kec. Tekarang, Kab. Sambas</p>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="app.js"></script>
+  <script src="terbaru.js"></script>
+</body>
+</html>
