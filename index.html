@@ -55,6 +55,20 @@
       to { opacity: 1; transform: translateY(0); }
     }
   </style>
+
+  <!-- Definisikan fungsi pencari gambar lebih awal di <head> agar tidak error saat <img> dimuat -->
+  <script>
+    window.cobaGambarLain = function (img, daftarNama, saatGagalSemua) {
+      const indeks = Number(img.dataset.indeksCoba || 0) + 1;
+      if (indeks < daftarNama.length) {
+        img.dataset.indeksCoba = String(indeks);
+        img.src = daftarNama[indeks];
+      } else {
+        img.onerror = null;
+        if (typeof saatGagalSemua === 'function') saatGagalSemua();
+      }
+    };
+  </script>
 </head>
 <body class="min-h-screen flex flex-col">
 
@@ -91,8 +105,8 @@
       <a href="#beranda" onclick="pilihTab('beranda'); return false;" class="flex items-center gap-3 group min-w-0">
         <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-tema-lembut border border-tema-garis flex items-center justify-center shrink-0 overflow-hidden p-1">
           <img id="nav-logo" src="logo.png" alt="Logo Sekolah" class="w-full h-full object-contain"
-               onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
-          <!-- Ikon Bawaan jika logo.png belum diunggah -->
+               onerror="cobaGambarLain(this, ['logo.png','logo.jpg','logo.jpeg','logo.webp','Logo.png','LOGO.PNG','logo.JPG','logo.JPEG'], () => { this.style.display='none'; this.nextElementSibling.style.display='flex'; });">
+          <!-- Ikon Bawaan jika logo belum diunggah -->
           <div class="hidden w-full h-full items-center justify-center text-tema font-extrabold text-base sm:text-lg">
             SD
           </div>
@@ -194,9 +208,9 @@
           <div class="lg:col-span-5">
             <div class="relative rounded-2xl overflow-hidden bg-white border border-slate-200 shadow-xl shadow-slate-200/60 aspect-[4/3]">
               <img id="hero-gambar" src="gedung.jpg" alt="Gedung SDN 05 Tekarang" class="w-full h-full object-cover"
-                   onerror="this.style.display='none'; document.getElementById('hero-placeholder').style.display='flex';">
+                   onerror="cobaGambarLain(this, ['gedung.jpg','gedung.jpeg','gedung.png','gedung.webp','Gedung.jpg','GEDUNG.JPG','gedung.JPEG','foto-gedung.jpg','sekolah.jpg'], () => { this.style.display='none'; document.getElementById('hero-placeholder').style.display='flex'; });">
               
-              <!-- Tampilan Pengganti Rapi jika gedung.jpg belum diunggah -->
+              <!-- Tampilan Pengganti Rapi jika foto gedung belum diunggah -->
               <div id="hero-placeholder" class="hidden w-full h-full flex-col items-center justify-center p-6 text-center bg-gradient-to-br from-red-50 via-white to-slate-100">
                 <div class="w-16 h-16 rounded-2xl bg-tema text-white flex items-center justify-center shadow-lg shadow-red-600/20 mb-3">
                   <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 14l9-5-9-5-9 5 9 5z"/><path stroke-linecap="round" stroke-linejoin="round" d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z"/></svg>
@@ -331,10 +345,12 @@
 
             <!-- Info Jam Layanan -->
             <div class="p-5 rounded-2xl bg-tema-lembut border border-tema-garis">
-              <div class="text-xs font-extrabold uppercase tracking-wider text-tema mb-1">Informasi Layanan</div>
-              <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">
-                Kunjungan tatap muka dan pelayanan administrasi sekolah dibuka setiap hari <strong>Senin – Sabtu pukul 07.00 – 14.00 WIB</strong>.
-              </p>
+              <div class="text-xs font-extrabold uppercase tracking-wider text-tema mb-1.5">Jam Operasional Layanan</div>
+              <ul class="text-xs sm:text-sm text-slate-700 space-y-1 font-medium">
+                <li><strong>Senin – Rabu:</strong> Pukul 07.00 – 15.30 WIB</li>
+                <li><strong>Kamis:</strong> Pukul 07.00 – 15.00 WIB</li>
+                <li><strong>Jumat:</strong> Pukul 07.00 – 11.00 WIB</li>
+              </ul>
             </div>
           </div>
         </div>
@@ -400,7 +416,7 @@
             </div>
             <div class="py-3.5 grid sm:grid-cols-3 gap-1">
               <div class="font-semibold text-slate-500">NPSN</div>
-              <div id="profil-npsn" class="sm:col-span-2 font-medium text-slate-800">30100XXX</div>
+              <div id="profil-npsn" class="sm:col-span-2 font-medium text-slate-800">30100630</div>
             </div>
             <div class="py-3.5 grid sm:grid-cols-3 gap-1">
               <div class="font-semibold text-slate-500">Jenjang / Status</div>
@@ -412,7 +428,7 @@
             </div>
             <div class="py-3.5 grid sm:grid-cols-3 gap-1">
               <div class="font-semibold text-slate-500">Kepala Sekolah</div>
-              <div id="profil-kepsek" class="sm:col-span-2 font-medium text-slate-800">Kepala SDN 05 Tekarang</div>
+              <div id="profil-kepsek" class="sm:col-span-2 font-medium text-slate-800">DINIYAH, S.Pd.I</div>
             </div>
             <div class="py-3.5 grid sm:grid-cols-3 gap-1">
               <div class="font-semibold text-slate-500">Alamat Lengkap</div>
@@ -659,7 +675,11 @@
               </div>
               <div>
                 <div class="text-xs font-bold uppercase tracking-wider text-tema mb-1">Jam Operasional</div>
-                <p id="kontak-jam" class="text-sm text-slate-600">Senin – Sabtu, Pukul 07.00 – 14.00 WIB</p>
+                <div id="kontak-jam" class="text-sm text-slate-600 space-y-0.5">
+                  <div>Senin – Rabu, Pukul 07.00 – 15.30 WIB</div>
+                  <div>Kamis, Pukul 07.00 – 15.00 WIB</div>
+                  <div>Jumat, Pukul 07.00 – 11.00 WIB</div>
+                </div>
               </div>
             </div>
           </div>
@@ -728,9 +748,9 @@
       subjudul: "Kabupaten Sambas · Kalimantan Barat",
       lokasiSingkat: "Desa Tekarang, Kec. Tekarang, Kab. Sambas",
       akreditasi: "Sekolah Dasar Negeri",
-      npsn: "30100XXX",
+      npsn: "30100630",
       nilaiAkreditasi: "B",
-      kepalaSekolah: "Kepala SDN 05 Tekarang",
+      kepalaSekolah: "DINIYAH, S.Pd.I",
       alamat: "Jalan Dato' Cane, Dusun Sumber Rezeki, RT 007 RW 003, Desa Tekarang, Kecamatan Tekarang, Kabupaten Sambas, Provinsi Kalimantan Barat",
       motto: "Mewujudkan generasi yang Beriman, Berkarakter, Cerdas, Kreatif, dan Peduli Lingkungan melalui Pembelajaran Mendalam (Deep Learning).",
       visi: "Terwujudnya Murid SDN 05 Tekarang yang Beriman, Berkarakter, Cerdas, Kreatif, dan Peduli Lingkungan melalui Pembelajaran Mendalam (Deep Learning).",
@@ -743,7 +763,11 @@
       ],
       fotoGedung: "gedung.jpg",
       nomorWa: "6281200000000", // Ganti dengan nomor WA sekolah (diawali 62, tanpa + atau spasi)
-      jamOperasional: "Senin – Sabtu, Pukul 07.00 – 14.00 WIB",
+      jamOperasional: [
+        "Senin – Rabu, Pukul 07.00 – 15.30 WIB",
+        "Kamis, Pukul 07.00 – 15.00 WIB",
+        "Jumat, Pukul 07.00 – 11.00 WIB"
+      ],
       linkFacebook: "https://www.facebook.com/sdn05tekarang",
       linkInstagram: "https://www.instagram.com/sdn05tekarang",
       linkYoutube: "https://www.youtube.com/@esdelimatekarang",
@@ -754,35 +778,28 @@
     };
 
     /* =====================================================================
-       FUNGSI NAVIGASI TAB
+       FUNGSI NAVIGASI TAB & MENU MOBILE
        ===================================================================== */
     function pilihTab(namaTab) {
-      const daftarTab = ['beranda', 'profil', 'berita', 'layanan', 'kontak'];
-      daftarTab.forEach(t => {
-        const panel = document.getElementById('tab-' + t);
-        if (panel) {
-          if (t === namaTab) {
-            panel.classList.remove('hidden');
-          } else {
-            panel.classList.add('hidden');
-          }
-        }
+      document.querySelectorAll('.halaman-panel').forEach(panel => {
+        panel.classList.add('hidden');
       });
 
+      const target = document.getElementById('tab-' + namaTab);
+      if (target) {
+        target.classList.remove('hidden');
+      }
+
       document.querySelectorAll('.nav-btn').forEach(btn => {
-        if (btn.dataset.tab === namaTab) {
-          btn.classList.add('bg-tema', 'text-white');
-          btn.classList.remove('text-slate-700', 'hover:bg-slate-100');
-        } else {
-          btn.classList.remove('bg-tema', 'text-white');
-          btn.classList.add('text-slate-700', 'hover:bg-slate-100');
-        }
+        const aktif = btn.dataset.tab === namaTab;
+        btn.classList.toggle('bg-tema', aktif);
+        btn.classList.toggle('text-white', aktif);
+        btn.classList.toggle('text-slate-700', !aktif);
+        btn.classList.toggle('hover:bg-slate-100', !aktif);
       });
 
       if (namaTab === 'berita') {
-        setTimeout(() => {
-          sesuaikanLebarFacebook('wadah-fb-berita', 'iframe-fb-berita', 560, false);
-        }, 50);
+        sesuaikanLebarFacebook('wadah-fb-berita', 'iframe-fb-berita', 560, false);
       }
 
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -792,34 +809,40 @@
       const menu = document.getElementById('menu-mobile');
       const ikonBuka = document.getElementById('ikon-buka');
       const ikonTutup = document.getElementById('ikon-tutup');
-      if (!menu || !ikonBuka || !ikonTutup) return;
+      if (!menu) return;
 
-      menu.classList.toggle('hidden');
-      ikonBuka.classList.toggle('hidden');
-      ikonTutup.classList.toggle('hidden');
+      const tersembunyi = menu.classList.toggle('hidden');
+      if (ikonBuka) ikonBuka.classList.toggle('hidden', !tersembunyi);
+      if (ikonTutup) ikonTutup.classList.toggle('hidden', tersembunyi);
     }
 
     /* =====================================================================
-       TERAPKAN DATA KONFIGURASI KE SELURUH HALAMAN
+       TERAPKAN KONFIGURASI SEKOLAH KE SELURUH HALAMAN
        ===================================================================== */
     function terapkanKonfigurasi() {
-      const root = document.documentElement;
-      root.style.setProperty('--merah-utama', konfigurasi.warnaUtama);
-      root.style.setProperty('--merah-gelap', konfigurasi.warnaGelap);
-      root.style.setProperty('--merah-lembut', konfigurasi.warnaLembut);
-      root.style.setProperty('--merah-garis', konfigurasi.warnaGaris);
+      const root = document.documentElement.style;
+      root.setProperty('--merah-utama', konfigurasi.warnaUtama);
+      root.setProperty('--merah-gelap', konfigurasi.warnaGelap);
+      root.setProperty('--merah-lembut', konfigurasi.warnaLembut);
+      root.setProperty('--merah-garis', konfigurasi.warnaGaris);
 
-      document.title = konfigurasi.namaSekolah + " - Portal Resmi Sekolah";
+      // Header & Pita Atas
       document.getElementById('top-lokasi').textContent = konfigurasi.lokasiSingkat;
       document.getElementById('top-akreditasi').textContent = konfigurasi.akreditasi;
       document.getElementById('nav-nama-sekolah').textContent = konfigurasi.namaSekolah;
       document.getElementById('nav-subjudul').textContent = konfigurasi.subjudul;
+
+      // Beranda
       document.getElementById('hero-judul').textContent = konfigurasi.namaSekolah;
       document.getElementById('hero-motto').textContent = konfigurasi.motto;
-      document.getElementById('hero-gambar').src = konfigurasi.fotoGedung;
+      const heroImg = document.getElementById('hero-gambar');
+      if (heroImg && konfigurasi.fotoGedung && konfigurasi.fotoGedung !== 'gedung.jpg') {
+        heroImg.dataset.indeksCoba = '0';
+        heroImg.src = konfigurasi.fotoGedung;
+      }
       document.getElementById('beranda-visi').textContent = "“" + konfigurasi.visi + "”";
 
-      // Isi Tab Profil
+      // Profil Sekolah
       document.getElementById('profil-nama').textContent = konfigurasi.namaSekolah;
       document.getElementById('profil-npsn').textContent = konfigurasi.npsn;
       document.getElementById('profil-akreditasi').textContent = konfigurasi.nilaiAkreditasi;
@@ -830,7 +853,7 @@
       const daftarMisiEl = document.getElementById('profil-misi');
       if (daftarMisiEl && Array.isArray(konfigurasi.misi)) {
         daftarMisiEl.replaceChildren();
-        konfigurasi.misi.forEach((item, idx) => {
+        konfigurasi.misi.forEach((teks, idx) => {
           const li = document.createElement('li');
           li.className = 'flex items-start gap-3 p-3.5 rounded-xl bg-slate-50 border border-slate-200/70';
 
@@ -838,10 +861,10 @@
           nomor.className = 'w-6 h-6 rounded-full bg-tema text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5';
           nomor.textContent = String(idx + 1);
 
-          const teks = document.createElement('span');
-          teks.textContent = item;
+          const isi = document.createElement('span');
+          isi.textContent = teks;
 
-          li.append(nomor, teks);
+          li.append(nomor, isi);
           daftarMisiEl.append(li);
         });
       }
@@ -849,7 +872,19 @@
       // Isi Tab Kontak & Footer
       const waBersih = konfigurasi.nomorWa.replace(/\D/g, '');
       document.getElementById('kontak-alamat').textContent = konfigurasi.alamat;
-      document.getElementById('kontak-jam').textContent = konfigurasi.jamOperasional;
+      const kontakJamEl = document.getElementById('kontak-jam');
+      if (kontakJamEl) {
+        if (Array.isArray(konfigurasi.jamOperasional)) {
+          kontakJamEl.replaceChildren();
+          konfigurasi.jamOperasional.forEach(baris => {
+            const div = document.createElement('div');
+            div.textContent = baris;
+            kontakJamEl.append(div);
+          });
+        } else {
+          kontakJamEl.textContent = konfigurasi.jamOperasional;
+        }
+      }
       document.getElementById('kontak-wa-teks').textContent = "+" + waBersih;
       document.getElementById('link-wa').href = "https://wa.me/" + waBersih;
       document.getElementById('link-fb').href = konfigurasi.linkFacebook;
