@@ -1,44 +1,291 @@
-<!DOCTYPE html><html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>Admin SDN 05 Tekarang</title><link rel="stylesheet" href="style.css">
-<style>.lebar{max-width:1100px}table{border-collapse:collapse;width:100%;font-size:13px}th,td{border:1px solid #bbb;padding:6px;text-align:left;vertical-align:top}th{background:#e8eef6}.sc{overflow-x:auto;margin-top:12px}img{max-width:120px}</style></head><body>
-<div class="kartu" id="login"><h1>Login Admin</h1><label>Email</label><input id="em" type="email"><label>Password</label><input id="pw" type="password"><button class="btn" id="masuk">Masuk</button><p id="pl"></p></div>
-<div class="kartu lebar" id="dash" hidden><h1>Data Layanan</h1><select id="pilih"></select><button class="btn kecil" id="csv">Unduh CSV</button> <button class="btn kecil" id="keluar">Keluar</button><div class="sc"><table id="tb"></table></div></div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="app.js"></script>
-<script>
-const T={
-buku_tamu:['Buku Tamu Umum',['nama','nip','jabatan','asal','permasalahan','saran'],'keterangan',1],
-btk:['Buku Tamu Khusus',['nama','nip','jabatan','asal','maksud','temuan','tindak_lanjut'],'keterangan',1],
-btkp:['Buku Tamu Khusus Pengawas',['nama','nip','jabatan','asal','maksud','temuan','tindak_lanjut'],'keterangan',1],
-pengaduan:['Pengaduan',['tiket','kategori','nama','kontak','isi','status'],'tanggapan',0],
-survei:['Survei Kepuasan',['nilai_layanan','nilai_keramahan','nilai_kebersihan','saran'],null,0]};
-const $=id=>document.getElementById(id);
-const el=(t,x)=>{const e=document.createElement(t);if(x!==undefined)e.textContent=x;return e;};
-const tgl=s=>new Date(s).toLocaleString('id-ID',{dateStyle:'full',timeStyle:'short',timeZone:'Asia/Pontianak'});
-let rows=[];
-for(const k in T){const o=el('option',T[k][0]);o.value=k;$('pilih').append(o);}
-async function muat(){
- const k=$('pilih').value,[,kol,ket,adaTtd]=T[k];
- const {data,error}=await db.from(k).select('*').order('created_at',{ascending:false});
- if(error){alert(error.message);return;}
- rows=data;const tb=$('tb');tb.replaceChildren();
- const h=el('tr');['No','Tanggal',...kol,...(adaTtd?['Tanda tangan']:[]),...(ket?['Keterangan / tanggapan']:[])].forEach(c=>h.append(el('th',c)));tb.append(h);
- data.forEach((r,i)=>{
-  const tr=el('tr');tr.append(el('td',data.length-i),el('td',tgl(r.created_at)));
-  kol.forEach(c=>tr.append(el('td',r[c]??'')));
-  if(adaTtd){const td=el('td');if(/^data:image\/png;base64,/.test(r.tanda_tangan||'')){const im=el('img');im.src=r.tanda_tangan;td.append(im);}tr.append(td);}
-  if(ket){const td=el('td',r[ket]||'');const b=el('button','Ubah');
-   b.onclick=async()=>{const v=prompt('Isi:',r[ket]||'');if(v===null)return;const u={[ket]:v};
-    if(k==='pengaduan'){const s=prompt('Status (Diterima / Diproses / Selesai):',r.status||'Diterima');if(s===null)return;u.status=s;}
-    const {error}=await db.from(k).update(u).eq('id',r.id);if(error)alert(error.message);else muat();};
-   td.append(el('br'),b);tr.append(td);}
-  tb.append(tr);});
-}
-$('csv').onclick=()=>{const k=$('pilih').value,kol=['created_at',...T[k][1],...(T[k][2]?[T[k][2]]:[])];
- const q=v=>{let s=String(v??'');if(/^[=+\-@]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"';};
- const t=[kol.join(',')].concat(rows.map(r=>kol.map(c=>q(r[c])).join(','))).join('\n');
- const a=el('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+t],{type:'text/csv'}));a.download=k+'.csv';a.click();};
-function tampil(){$('login').hidden=true;$('dash').hidden=false;muat();}
-$('masuk').onclick=async()=>{const {error}=await db.auth.signInWithPassword({email:$('em').value,password:$('pw').value});if(error)$('pl').textContent='Login gagal: '+error.message;else tampil();};
-$('keluar').onclick=async()=>{await db.auth.signOut();location.reload();};
-$('pilih').onchange=muat;
-db.auth.getSession().then(({data})=>{if(data.session)tampil();});
-</script></body></html>
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Panel Admin — SDN 05 Tekarang</title>
+  <link rel="icon" href="logo.png">
+  <link rel="stylesheet" href="style.css?v=2">
+  <style>
+    .toolbar-admin {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 8px;
+      padding: 14px 16px;
+      background: #f8fafc;
+      border: 1px solid var(--garis);
+      border-radius: 14px;
+    }
+
+    .toolbar-admin select {
+      flex: 1 1 260px;
+      background: var(--putih);
+      font-weight: 700;
+    }
+
+    .grup-aksi {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .grup-aksi .btn.kecil {
+      margin-top: 0;
+      padding: 10px 16px;
+      font-size: 0.85rem;
+    }
+
+    .btn-csv {
+      background: var(--emas-muda) !important;
+      color: #92400e !important;
+      border-color: var(--emas-garis) !important;
+    }
+
+    .btn-csv:hover {
+      background: #fde68a !important;
+    }
+
+    .sc {
+      width: 100%;
+      overflow-x: auto;
+      margin-top: 16px;
+      border: 1px solid var(--garis);
+      border-radius: 12px;
+      background: var(--putih);
+    }
+
+    #tb th {
+      background: linear-gradient(135deg, var(--merah) 0%, var(--merah-gelap) 100%);
+      color: var(--putih);
+      font-weight: 700;
+      text-align: left;
+      padding: 11px 13px;
+      white-space: nowrap;
+      border-bottom: 2px solid var(--emas);
+    }
+
+    #tb td img {
+      max-width: 130px;
+      max-height: 52px;
+      background: var(--putih);
+      border: 1px solid var(--garis);
+      border-radius: 6px;
+      padding: 2px;
+    }
+
+    .btn-ubah {
+      display: inline-block;
+      margin-top: 6px;
+      padding: 5px 11px;
+      border-radius: 8px;
+      border: 1px solid var(--merah-garis);
+      background: var(--merah-lembut);
+      color: var(--merah);
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .btn-ubah:hover {
+      background: var(--merah);
+      color: var(--putih);
+      border-color: var(--merah);
+    }
+
+    #pl:not(:empty) {
+      margin: 14px 0 0;
+      padding: 10px 14px;
+      border-radius: 10px;
+      background: var(--merah-lembut);
+      border: 1px solid var(--merah-garis);
+      color: var(--merah);
+      font-size: 0.88rem;
+      font-weight: 700;
+      text-align: center;
+    }
+  </style>
+</head>
+<body class="admin">
+
+  <!-- HALAMAN LOGIN ADMIN -->
+  <div class="kartu" id="login">
+    <p><a href="index.html">← Kembali ke Portal</a></p>
+
+    <div class="kop-sekolah">
+      <img src="logo.png" alt="Logo SDN 05 Tekarang">
+      <span class="lencana-gold">Panel Administrator</span>
+    </div>
+
+    <h1>LOGIN ADMIN<br>SDN 05 TEKARANG</h1>
+
+    <label for="em">Email Admin</label>
+    <input id="em" type="email" placeholder="Masukkan email admin" autocomplete="username">
+
+    <label for="pw">Password</label>
+    <input id="pw" type="password" placeholder="Masukkan password" autocomplete="current-password">
+
+    <button class="btn" id="masuk">Masuk ke Dashboard</button>
+    <p id="pl"></p>
+  </div>
+
+  <!-- DASHBOARD REKAP DATA LAYANAN -->
+  <div class="kartu lebar" id="dash" hidden>
+    <p><a href="index.html">← Kembali ke Portal</a></p>
+
+    <div class="kop-sekolah">
+      <img src="logo.png" alt="Logo SDN 05 Tekarang">
+      <span class="lencana-gold">Panel Administrator</span>
+    </div>
+
+    <h1>REKAP DATA LAYANAN<br>SDN 05 TEKARANG</h1>
+
+    <div class="toolbar-admin">
+      <select id="pilih" aria-label="Pilih kategori data layanan"></select>
+      <div class="grup-aksi">
+        <button type="button" class="btn kecil btn-csv" id="csv">Unduh CSV</button>
+        <button type="button" class="btn kecil" id="keluar">Keluar</button>
+      </div>
+    </div>
+
+    <div class="sc">
+      <table id="tb"></table>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="app.js"></script>
+  <script>
+    const T = {
+      buku_tamu: ['Buku Tamu Umum', ['nama', 'nip', 'jabatan', 'asal', 'permasalahan', 'saran'], 'keterangan', 1],
+      btk: ['Buku Tamu Khusus', ['nama', 'nip', 'jabatan', 'asal', 'maksud', 'temuan', 'tindak_lanjut'], 'keterangan', 1],
+      btkp: ['Buku Tamu Khusus Pengawas', ['nama', 'nip', 'jabatan', 'asal', 'maksud', 'temuan', 'tindak_lanjut'], 'keterangan', 1],
+      pengaduan: ['Pengaduan', ['tiket', 'kategori', 'nama', 'kontak', 'isi', 'status'], 'tanggapan', 0],
+      survei: ['Survei Kepuasan', ['nilai_layanan', 'nilai_keramahan', 'nilai_kebersihan', 'saran'], null, 0]
+    };
+
+    const $ = id => document.getElementById(id);
+    const el = (t, x) => {
+      const e = document.createElement(t);
+      if (x !== undefined) e.textContent = x;
+      return e;
+    };
+    const tgl = s => new Date(s).toLocaleString('id-ID', {
+      dateStyle: 'full',
+      timeStyle: 'short',
+      timeZone: 'Asia/Pontianak'
+    });
+
+    let rows = [];
+    for (const k in T) {
+      const o = el('option', T[k][0]);
+      o.value = k;
+      $('pilih').append(o);
+    }
+
+    async function muat() {
+      const k = $('pilih').value, [, kol, ket, adaTtd] = T[k];
+      const { data, error } = await db.from(k).select('*').order('created_at', { ascending: false });
+      if (error) {
+        alert(error.message);
+        return;
+      }
+      rows = data;
+      const tb = $('tb');
+      tb.replaceChildren();
+
+      const h = el('tr');
+      ['No', 'Tanggal', ...kol, ...(adaTtd ? ['Tanda tangan'] : []), ...(ket ? ['Keterangan / tanggapan'] : [])]
+        .forEach(c => h.append(el('th', c)));
+      tb.append(h);
+
+      data.forEach((r, i) => {
+        const tr = el('tr');
+        tr.append(el('td', data.length - i), el('td', tgl(r.created_at)));
+        kol.forEach(c => tr.append(el('td', r[c] ?? '')));
+
+        if (adaTtd) {
+          const td = el('td');
+          if (/^data:image\/png;base64,/.test(r.tanda_tangan || '')) {
+            const im = el('img');
+            im.src = r.tanda_tangan;
+            td.append(im);
+          }
+          tr.append(td);
+        }
+
+        if (ket) {
+          const td = el('td', r[ket] || '');
+          const b = el('button', 'Ubah');
+          b.type = 'button';
+          b.className = 'btn-ubah';
+          b.onclick = async () => {
+            const v = prompt('Isi:', r[ket] || '');
+            if (v === null) return;
+            const u = { [ket]: v };
+            if (k === 'pengaduan') {
+              const s = prompt('Status (Diterima / Diproses / Selesai):', r.status || 'Diterima');
+              if (s === null) return;
+              u.status = s;
+            }
+            const { error } = await db.from(k).update(u).eq('id', r.id);
+            if (error) alert(error.message);
+            else muat();
+          };
+          td.append(el('br'), b);
+          tr.append(td);
+        }
+        tb.append(tr);
+      });
+    }
+
+    $('csv').onclick = () => {
+      const k = $('pilih').value, kol = ['created_at', ...T[k][1], ...(T[k][2] ? [T[k][2]] : [])];
+      const q = v => {
+        let s = String(v ?? '');
+        if (/^[=+\-@]/.test(s)) s = "'" + s;
+        return '"' + s.replace(/"/g, '""') + '"';
+      };
+      const t = [kol.join(',')].concat(rows.map(r => kol.map(c => q(r[c])).join(','))).join('\n');
+      const a = el('a');
+      a.href = URL.createObjectURL(new Blob(['\ufeff' + t], { type: 'text/csv' }));
+      a.download = k + '.csv';
+      a.click();
+    };
+
+    function tampil() {
+      $('login').hidden = true;
+      $('dash').hidden = false;
+      muat();
+    }
+
+    $('masuk').onclick = async () => {
+      const { error } = await db.auth.signInWithPassword({
+        email: $('em').value,
+        password: $('pw').value
+      });
+      if (error) $('pl').textContent = 'Login gagal: ' + error.message;
+      else tampil();
+    };
+
+    $('pw').addEventListener('keydown', e => {
+      if (e.key === 'Enter') $('masuk').click();
+    });
+
+    $('keluar').onclick = async () => {
+      await db.auth.signOut();
+      location.reload();
+    };
+
+    $('pilih').onchange = muat;
+    db.auth.getSession().then(({ data }) => {
+      if (data.session) tampil();
+    });
+  </script>
+</body>
+</html>

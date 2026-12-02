@@ -1,13 +1,56 @@
-<!DOCTYPE html><html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Buku Tamu Khusus</title><link rel="stylesheet" href="style.css"></head><body><div class="kartu"><p><a href="index.html#layanan">← Menu layanan</a></p>
-<h1>BUKU TAMU KHUSUS<br>SDN 05 TEKARANG</h1>
-<form data-tabel="btk">
-<label>Nama lengkap *</label><input name="nama" required>
-<label>NIP</label><input name="nip" inputmode="numeric">
-<label>Jabatan *</label><input name="jabatan" required>
-<label>Asal instansi *</label><input name="asal" required>
-<label>Maksud kunjungan *</label><textarea name="maksud" rows="3" required></textarea>
-<label>Temuan</label><textarea name="temuan" rows="3"></textarea>
-<label>Tindak lanjut</label><textarea name="tindak_lanjut" rows="3"></textarea>
-<label>Tanda tangan * (gambar dengan jari)</label><canvas id="ttd" width="400" height="150"></canvas><button type="button" class="btn kecil" id="hapus-ttd">Hapus tanda tangan</button>
-<button type="submit" class="btn">Kirim</button></form>
-<p id="pesan"></p></div><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="app.js"></script></body></html>
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Buku Tamu Khusus — SDN 05 Tekarang</title>
+  <link rel="icon" href="logo.png">
+  <link rel="stylesheet" href="style.css?v=2">
+</head>
+<body>
+  <div class="kartu">
+    <p><a href="index.html#layanan">← Menu layanan</a></p>
+
+    <div class="kop-sekolah">
+      <img src="logo.png" alt="Logo SDN 05 Tekarang">
+      <span class="lencana-gold">Layanan Digital Sekolah</span>
+    </div>
+
+    <h1>BUKU TAMU KHUSUS<br>SDN 05 TEKARANG</h1>
+
+    <form data-tabel="btk">
+      <label>Nama lengkap *</label>
+      <input name="nama" placeholder="Masukkan nama lengkap beserta gelar" required>
+
+      <label>NIP</label>
+      <input name="nip" inputmode="numeric" placeholder="Masukkan NIP (opsional)">
+
+      <label>Jabatan *</label>
+      <input name="jabatan" placeholder="Contoh: Kepala Bidang / Tim Monitoring" required>
+
+      <label>Asal instansi *</label>
+      <input name="asal" placeholder="Contoh: Dinas Pendidikan dan Kebudayaan Kab. Sambas" required>
+
+      <label>Maksud kunjungan *</label>
+      <textarea name="maksud" rows="3" placeholder="Tuliskan tujuan atau agenda kunjungan" required></textarea>
+
+      <label>Temuan</label>
+      <textarea name="temuan" rows="3" placeholder="Catatan hasil pemantauan atau temuan (opsional)"></textarea>
+
+      <label>Tindak lanjut</label>
+      <textarea name="tindak_lanjut" rows="3" placeholder="Rekomendasi atau rencana tindak lanjut (opsional)"></textarea>
+
+      <label>Tanda tangan * (gambar dengan jari)</label>
+      <canvas id="ttd" width="400" height="150"></canvas>
+      <button type="button" class="btn kecil" id="hapus-ttd">Hapus tanda tangan</button>
+
+      <button type="submit" class="btn">Kirim Buku Tamu Khusus</button>
+    </form>
+
+    <p id="pesan"></p>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="app.js"></script>
+</body>
+</html>

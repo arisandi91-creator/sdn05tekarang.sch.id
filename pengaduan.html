@@ -1,10 +1,58 @@
-<!DOCTYPE html><html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Pengaduan</title><link rel="stylesheet" href="style.css"></head><body><div class="kartu"><p><a href="index.html#layanan">← Menu layanan</a></p>
-<h1>PENGADUAN<br>SDN 05 TEKARANG</h1>
-<form data-tabel="pengaduan" data-tiket="1">
-<label>Kategori *</label><select name="kategori" required><option value="">Pilih kategori</option><option>Sarana dan prasarana</option><option>Pembelajaran</option><option>Keamanan</option><option>Pelayanan</option><option>Perundungan</option><option>Lainnya</option></select>
-<label>Nama (boleh dikosongkan)</label><input name="nama">
-<label>Kontak (HP atau email, boleh dikosongkan)</label><input name="kontak">
-<label>Isi pengaduan *</label><textarea name="isi" rows="5" required></textarea>
-<label><input type="checkbox" name="anonim" value="1"> Kirim tanpa nama (anonim)</label>
-<button type="submit" class="btn">Kirim pengaduan</button></form>
-<p id="pesan"></p></div><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="app.js"></script></body></html>
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Layanan Pengaduan — SDN 05 Tekarang</title>
+  <link rel="icon" href="logo.png">
+  <link rel="stylesheet" href="style.css?v=2">
+</head>
+<body>
+  <div class="kartu">
+    <p><a href="index.html#layanan">← Menu layanan</a></p>
+
+    <div class="kop-sekolah">
+      <img src="logo.png" alt="Logo SDN 05 Tekarang">
+      <span class="lencana-gold">Layanan Digital Sekolah</span>
+    </div>
+
+    <h1>PENGADUAN<br>SDN 05 TEKARANG</h1>
+
+    <form data-tabel="pengaduan" data-tiket="1">
+      <label>Kategori *</label>
+      <select name="kategori" required>
+        <option value="">Pilih kategori pengaduan</option>
+        <option>Sarana dan prasarana</option>
+        <option>Pembelajaran</option>
+        <option>Keamanan</option>
+        <option>Pelayanan</option>
+        <option>Perundungan</option>
+        <option>Lainnya</option>
+      </select>
+
+      <label>Nama (boleh dikosongkan)</label>
+      <input name="nama" placeholder="Masukkan nama pelapor (opsional)">
+
+      <label>Kontak (HP atau email, boleh dikosongkan)</label>
+      <input name="kontak" placeholder="Contoh: 0812xxxx atau email@contoh.com (opsional)">
+
+      <label>Isi pengaduan *</label>
+      <textarea name="isi" rows="5" placeholder="Jelaskan detail laporan, waktu kejadian, atau hal yang perlu ditindaklanjuti" required></textarea>
+
+      <div class="grup-radio" style="margin-top: 14px;">
+        <label>
+          <input type="checkbox" name="anonim" value="1">
+          Kirim tanpa nama (anonim)
+        </label>
+      </div>
+
+      <button type="submit" class="btn">Kirim Pengaduan</button>
+    </form>
+
+    <p id="pesan"></p>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="app.js"></script>
+</body>
+</html>
