@@ -1,211 +1,508 @@
-@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+/* ==========================================================================
+STYLE.CSS - TEMA MERAH PUTIH & AKSEN GOLD (FORMULIR LAYANAN & HALAMAN ADMIN)
+SDN 05 TEKARANG - KABUPATEN SAMBAS
+Berlaku otomatis untuk: btu.html, btk.html, btkp.html, pengaduan.html,
+survei.html, dan admin.html
+========================================================================== */
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
 
 :root {
-  --navy: #0f2b5b;
-  --navy-dark: #091d40;
-  --blue: #1d4ed8;
-  --blue-soft: #eff6ff;
-  --gold: #f59e0b;
-  --gold-soft: #fef3c7;
-  --bg: #f4f7fb;
-  --surface: #ffffff;
-  --text: #1e293b;
-  --muted: #64748b;
-  --border: #e2e8f0;
-  --radius: 16px;
-  --shadow: 0 10px 30px -10px rgba(15, 43, 91, 0.12);
+--merah-utama: #dc2626;
+--merah-gelap: #991b1b;
+--merah-marun: #7f1d1d;
+--merah-lembut: #fef2f2;
+--merah-garis: #fecaca;
+--emas-utama: #b45309;
+--emas-cerah: #f59e0b;
+--emas-lembut: #fffbeb;
+--emas-garis: #fde68a;
+--latar-halaman: #eef2f6;
+--putih: #ffffff;
+--teks-judul: #0f172a;
+--teks-utama: #1e293b;
+--teks-redup: #64748b;
+--garis: #e2e8f0;
+--garis-input: #cbd5e1;
 }
 
-* {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
+*,
+*::before,
+*::after {
+box-sizing: border-box;
+}
+
+html {
+overflow-x: clip;
+-webkit-text-size-adjust: 100%;
 }
 
 body {
-  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
-  background: var(--bg);
-  color: var(--text);
-  line-height: 1.65;
-  padding: 24px 16px;
-  -webkit-font-smoothing: antialiased;
+margin: 0;
+padding: 24px 16px 48px;
+min-height: 100vh;
+font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+background: linear-gradient(180deg, #ffe4e6 0%, var(--latar-halaman) 220px, var(--latar-halaman) 100%);
+color: var(--teks-utama);
+line-height: 1.6;
+-webkit-font-smoothing: antialiased;
 }
 
-a {
-  color: var(--blue);
-  text-decoration: none;
-  transition: all 0.2s ease;
+/* Pita Merah-Emas tipis di bagian paling atas layar */
+body::before {
+content: '';
+position: fixed;
+top: 0;
+left: 0;
+right: 0;
+height: 5px;
+background: linear-gradient(90deg, var(--merah-gelap) 0%, var(--merah-utama) 65%, var(--emas-cerah) 100%);
+z-index: 999;
 }
 
-a:hover {
-  color: var(--navy);
-}
-
-/* Kartu untuk Form Layanan & Admin */
+/* ==========================================================================
+KARTU UTAMA FORMULIR & PANEL ADMIN (.kartu)
+========================================================================== */
 .kartu {
-  max-width: 640px;
-  margin: 16px auto 40px;
-  background: var(--surface);
-  padding: 36px 32px;
-  border-radius: var(--radius);
-  box-shadow: var(--shadow);
-  border: 1px solid var(--border);
-  border-top: 5px solid var(--navy);
+max-width: 640px;
+margin: 12px auto 0;
+padding: 28px 32px 34px;
+background: var(--putih);
+border-radius: 20px;
+border: 1px solid var(--garis);
+border-top: 4px solid var(--merah-utama);
+box-shadow: 0 10px 30px rgba(15, 23, 42, 0.06);
+animation: munculHalus 0.25s ease-out;
 }
 
-.kartu > p:first-child a {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 0.9rem;
-  font-weight: 600;
-  color: var(--muted);
-  background: var(--bg);
-  padding: 6px 14px;
-  border-radius: 999px;
-  margin-bottom: 18px;
+/* Otomatis melebar saat memuat tabel data di halaman admin.html */
+.kartu.lebar,
+.kartu:has(table) {
+max-width: 1120px;
 }
 
-.kartu > p:first-child a:hover {
-  background: var(--blue-soft);
-  color: var(--blue);
+@keyframes munculHalus {
+from {
+opacity: 0;
+transform: translateY(6px);
+}
+to {
+opacity: 1;
+transform: translateY(0);
+}
 }
 
-.kartu h1 {
-  font-size: 1.45rem;
-  font-weight: 800;
-  color: var(--navy);
-  line-height: 1.35;
-  margin-bottom: 24px;
-  padding-bottom: 16px;
-  border-bottom: 1px solid var(--border);
+/* ==========================================================================
+TOMBOL KEMBALI KE MENU LAYANAN / BERANDA
+========================================================================== */
+.kartu > p:first-child {
+margin: 0 0 20px;
 }
 
-/* Form Elements */
+.kartu > p:first-child a,
+a.kembali {
+display: inline-flex;
+align-items: center;
+gap: 6px;
+padding: 7px 14px;
+border-radius: 999px;
+font-size: 0.82rem;
+font-weight: 700;
+text-decoration: none;
+color: var(--merah-gelap);
+background: var(--merah-lembut);
+border: 1px solid var(--merah-garis);
+transition: all 0.18s ease;
+}
+
+.kartu > p:first-child a:hover,
+a.kembali:hover {
+background: var(--merah-utama);
+color: var(--putih);
+border-color: var(--merah-utama);
+transform: translateX(-2px);
+}
+
+/* ==========================================================================
+JUDUL & SUBJUDUL HALAMAN
+========================================================================== */
+h1 {
+margin: 0 0 8px;
+font-size: clamp(1.3rem, 3.2vw, 1.7rem);
+font-weight: 800;
+line-height: 1.3;
+letter-spacing: -0.02em;
+color: var(--teks-judul);
+text-align: center;
+}
+
+/* Garis aksen Merah & Gold di bawah judul formulir */
+h1::after {
+content: '';
+display: block;
+width: 68px;
+height: 4px;
+margin: 12px auto 22px;
+border-radius: 999px;
+background: linear-gradient(90deg, var(--merah-utama) 0%, var(--emas-cerah) 100%);
+}
+
+h2 {
+margin: 26px 0 12px;
+font-size: 1.12rem;
+font-weight: 800;
+color: var(--teks-judul);
+padding-bottom: 8px;
+border-bottom: 1px solid var(--garis);
+}
+
+h3 {
+margin: 18px 0 8px;
+font-size: 0.98rem;
+font-weight: 700;
+color: var(--teks-judul);
+}
+
+p {
+margin: 0 0 14px;
+font-size: 0.92rem;
+color: var(--teks-utama);
+}
+
+small,
+.keterangan {
+font-size: 0.8rem;
+color: var(--teks-redup);
+}
+
+hr {
+border: none;
+border-top: 1px solid var(--garis);
+margin: 22px 0;
+}
+
+/* ==========================================================================
+FORMULIR, LABEL, INPUT, & PILIHAN SURVEI
+========================================================================== */
+form {
+display: flex;
+flex-direction: column;
+}
+
 label {
-  display: block;
-  font-size: 0.9rem;
-  font-weight: 600;
-  color: var(--navy);
-  margin: 16px 0 6px;
+display: block;
+margin: 15px 0 6px;
+font-size: 0.88rem;
+font-weight: 600;
+color: var(--teks-judul);
 }
 
-input,
-textarea,
-select {
-  width: 100%;
-  font-family: inherit;
-  font-size: 0.95rem;
-  color: var(--text);
-  background: #f8fafc;
-  border: 1.5px solid var(--border);
-  border-radius: 10px;
-  padding: 11px 14px;
-  transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+form > label:first-of-type {
+margin-top: 4px;
 }
 
-input:focus,
-textarea:focus,
-select:focus {
-  outline: none;
-  background: #ffffff;
-  border-color: var(--blue);
-  box-shadow: 0 0 0 4px rgba(29, 78, 216, 0.12);
+input:not([type="radio"]):not([type="checkbox"]),
+select,
+textarea {
+width: 100%;
+padding: 11px 14px;
+font-family: inherit;
+font-size: 0.94rem;
+color: var(--teks-judul);
+background: #f8fafc;
+border: 1.5px solid var(--garis-input);
+border-radius: 12px;
+outline: none;
+transition: border-color 0.18s ease, background-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+input:not([type="radio"]):not([type="checkbox"])::placeholder,
+textarea::placeholder {
+color: #94a3b8;
+}
+
+input:not([type="radio"]):not([type="checkbox"]):hover,
+select:hover,
+textarea:hover {
+border-color: #94a3b8;
+}
+
+input:not([type="radio"]):not([type="checkbox"]):focus,
+select:focus,
+textarea:focus {
+background: var(--putih);
+border-color: var(--merah-utama);
+box-shadow: 0 0 0 3.5px rgba(220, 38, 38, 0.12);
 }
 
 textarea {
-  resize: vertical;
-  min-height: 90px;
+resize: vertical;
+min-height: 92px;
+line-height: 1.55;
 }
 
-/* Area Tanda Tangan */
-canvas#ttd {
-  display: block;
-  width: 100%;
-  max-width: 460px;
-  height: 170px;
-  background: #ffffff;
-  border: 2px dashed #94a3b8;
-  border-radius: 12px;
-  cursor: crosshair;
-  touch-action: none;
-  margin-bottom: 10px;
+/* Radio & Checkbox (untuk Survei Kepuasan & Pengaduan Anonim) */
+input[type="radio"],
+input[type="checkbox"] {
+width: 17px;
+height: 17px;
+margin-right: 8px;
+accent-color: var(--merah-utama);
+vertical-align: middle;
+cursor: pointer;
 }
 
-canvas#ttd:hover {
-  border-color: var(--blue);
+label:has(input[type="radio"]),
+label:has(input[type="checkbox"]) {
+display: flex;
+align-items: center;
+margin: 6px 0;
+padding: 10px 14px;
+background: #f8fafc;
+border: 1px solid var(--garis);
+border-radius: 12px;
+font-weight: 500;
+cursor: pointer;
+transition: border-color 0.15s ease, background-color 0.15s ease;
 }
 
-/* Tombol */
-.btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 100%;
-  margin-top: 22px;
-  padding: 13px 22px;
-  font-family: inherit;
-  font-size: 0.95rem;
-  font-weight: 700;
-  color: #ffffff;
-  background: linear-gradient(135deg, var(--navy) 0%, var(--blue) 100%);
-  border: none;
-  border-radius: 10px;
-  cursor: pointer;
-  box-shadow: 0 4px 14px rgba(29, 78, 216, 0.25);
-  transition: transform 0.15s ease, box-shadow 0.2s ease, opacity 0.2s;
+label:has(input[type="radio"]:checked),
+label:has(input[type="checkbox"]:checked) {
+background: var(--merah-lembut);
+border-color: var(--merah-garis);
+color: var(--merah-gelap);
+font-weight: 600;
 }
 
-.btn:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 6px 20px rgba(29, 78, 216, 0.35);
+/* ==========================================================================
+AREA TANDA TANGAN DIGITAL (#ttd)
+========================================================================== */
+canvas,
+#ttd {
+display: block;
+width: 100%;
+max-width: 400px;
+height: 150px;
+margin-top: 4px;
+background: #fffdf9;
+border: 2px dashed #cbd5e1;
+border-radius: 14px;
+cursor: crosshair;
+touch-action: none;
+transition: border-color 0.18s ease, box-shadow 0.18s ease;
 }
 
-.btn:active {
-  transform: translateY(0);
+canvas:hover,
+#ttd:hover {
+border-color: var(--emas-cerah);
 }
 
-.btn.kecil {
-  width: auto;
-  margin-top: 6px;
-  padding: 8px 16px;
-  font-size: 0.85rem;
-  font-weight: 600;
-  background: #ffffff;
-  color: var(--navy);
-  border: 1.5px solid var(--border);
-  box-shadow: none;
+/* ==========================================================================
+TOMBOL AKSI (.btn)
+========================================================================== */
+.btn,
+button {
+display: inline-flex;
+align-items: center;
+justify-content: center;
+gap: 8px;
+padding: 11px 18px;
+font-family: inherit;
+font-size: 0.92rem;
+font-weight: 700;
+color: var(--putih);
+background: linear-gradient(135deg, var(--merah-utama) 0%, var(--merah-gelap) 100%);
+border: 1px solid transparent;
+border-radius: 12px;
+box-shadow: 0 3px 10px rgba(185, 28, 28, 0.2);
+cursor: pointer;
+text-decoration: none;
+transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
 }
 
-.btn.kecil:hover {
-  background: var(--blue-soft);
-  border-color: var(--blue);
-  color: var(--blue);
+.btn:hover,
+button:hover {
+filter: brightness(1.05);
+box-shadow: 0 5px 14px rgba(185, 28, 28, 0.28);
+transform: translateY(-1px);
 }
 
-/* Notifikasi Pesan Form */
-#pesan,
-#pl {
-  margin-top: 16px;
-  font-size: 0.92rem;
-  font-weight: 600;
-  color: var(--navy);
+.btn:active,
+button:active {
+transform: translateY(0);
 }
 
-#pesan:not(:empty),
-#pl:not(:empty) {
-  padding: 12px 16px;
-  border-radius: 10px;
-  background: var(--blue-soft);
-  border-left: 4px solid var(--blue);
+.btn:disabled,
+button:disabled {
+opacity: 0.6;
+cursor: not-allowed;
+transform: none;
 }
 
-/* Responsif HP */
-@media (max-width: 600px) {
-  .kartu {
-    padding: 24px 18px;
-  }
-  .kartu h1 {
-    font-size: 1.25rem;
-  }
+/* Tombol Kirim Utama di dalam Form (Full Width) */
+button[type="submit"].btn,
+form > button.btn:last-of-type {
+display: flex;
+width: 100%;
+margin-top: 22px;
+padding: 13px 20px;
+font-size: 0.96rem;
+border-bottom: 2px solid var(--emas-cerah);
+}
+
+/* Tombol Kecil & Sekunder (Hapus TTD, Filter Admin, Tab Admin) */
+.btn.kecil,
+button[type="button"].btn {
+align-self: flex-start;
+margin-top: 8px;
+padding: 7px 14px;
+font-size: 0.8rem;
+font-weight: 600;
+color: var(--teks-utama);
+background: #f1f5f9;
+border: 1px solid var(--garis-input);
+border-radius: 10px;
+box-shadow: none;
+}
+
+.btn.kecil:hover,
+button[type="button"].btn:hover {
+background: #e2e8f0;
+color: var(--teks-judul);
+box-shadow: none;
+}
+
+/* Status Tombol Tab Aktif di Halaman Admin */
+.btn.aktif,
+.btn.active,
+button.aktif,
+button.active {
+background: linear-gradient(135deg, var(--merah-utama) 0%, var(--merah-gelap) 100%) !important;
+color: var(--putih) !important;
+border-color: var(--emas-cerah) !important;
+box-shadow: 0 3px 10px rgba(185, 28, 28, 0.22) !important;
+}
+
+/* ==========================================================================
+KOTAK PESAN STATUS & NOMOR TIKET (#pesan)
+========================================================================== */
+#pesan {
+margin: 18px 0 0;
+font-size: 0.9rem;
+font-weight: 600;
+line-height: 1.55;
+text-align: center;
+}
+
+#pesan:not(:empty) {
+padding: 14px 16px;
+border-radius: 12px;
+background: var(--emas-lembut);
+border: 1px solid var(--emas-garis);
+color: var(--emas-utama);
+}
+
+/* ==========================================================================
+TAMPILAN TABEL REKAP DATA (KHUSUS HALAMAN ADMIN.HTML)
+========================================================================== */
+.baris-tombol,
+.tabs,
+.filter {
+display: flex;
+flex-wrap: wrap;
+align-items: center;
+gap: 8px;
+margin: 14px 0 18px;
+}
+
+.baris-tombol .btn,
+.tabs .btn,
+.filter .btn {
+margin-top: 0;
+}
+
+table {
+display: block;
+width: 100%;
+overflow-x: auto;
+-webkit-overflow-scrolling: touch;
+border-collapse: collapse;
+margin-top: 14px;
+font-size: 0.84rem;
+border: 1px solid var(--garis);
+border-radius: 14px;
+background: var(--putih);
+}
+
+thead {
+background: linear-gradient(90deg, var(--merah-gelap) 0%, var(--merah-utama) 100%);
+color: var(--putih);
+}
+
+th {
+padding: 12px 14px;
+text-align: left;
+font-weight: 700;
+font-size: 0.78rem;
+text-transform: uppercase;
+letter-spacing: 0.04em;
+white-space: nowrap;
+border-bottom: 2px solid var(--emas-cerah);
+}
+
+td {
+padding: 11px 14px;
+border-bottom: 1px solid var(--garis);
+color: var(--teks-utama);
+vertical-align: top;
+min-width: 110px;
+}
+
+tbody tr:nth-child(even) {
+background: #f8fafc;
+}
+
+tbody tr:hover {
+background: var(--merah-lembut);
+}
+
+/* Gambar Tanda Tangan di dalam Tabel Admin */
+td img {
+max-width: 120px;
+max-height: 48px;
+object-fit: contain;
+background: var(--putih);
+border: 1px solid var(--garis);
+border-radius: 8px;
+padding: 3px;
+}
+
+/* ==========================================================================
+RESPONSIF KHUSUS LAYAR HP
+========================================================================== */
+@media (max-width: 640px) {
+body {
+padding: 14px 10px 36px;
+}
+
+.kartu {
+margin-top: 6px;
+padding: 20px 18px 26px;
+border-radius: 16px;
+}
+
+h1 {
+font-size: 1.25rem;
+}
+
+h1::after {
+margin: 10px auto 18px;
+}
+
+input:not([type="radio"]):not([type="checkbox"]),
+select,
+textarea {
+font-size: 16px; /* Mencegah auto-zoom di iPhone/Safari */
+padding: 10px 12px;
+}
 }
