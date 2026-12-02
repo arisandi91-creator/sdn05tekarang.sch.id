@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kontak & Lokasi — SDN 05 Tekarang</title>
+  <meta name="description" content="Alamat lengkap, jam operasional pelayanan, peta Google Maps, dan kanal komunikasi resmi SDN 05 Tekarang.">
+  <link id="favicon-utama" rel="icon" href="logo.png">
+  <link rel="shortcut icon" href="logo.png">
+  <link rel="apple-touch-icon" href="logo.png">
+
+  <!-- Font Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS & Pusat Tema -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="tema.css">
+
+  <!-- Pusat Data Sekolah & Pusat Layout -->
+  <script src="data-sekolah.js"></script>
+  <script src="layout.js" defer></script>
+</head>
+<body data-halaman="kontak" class="min-h-screen flex flex-col">
+
+  <!-- Header & Menu Otomatis dari layout.js -->
+  <div id="slot-header"></div>
+
+  <!-- KONTEN UTAMA KONTAK & LOKASI -->
+  <main class="flex-1 overflow-x-clip">
+    <section class="halaman-panel">
+      <div class="max-w-5xl mx-auto px-4 py-10 sm:py-14">
+        <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs p-6 sm:p-8 space-y-6">
+          <div>
+            <span class="text-xs font-extrabold uppercase tracking-wider text-tema">Hubungi Kami</span>
+            <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">Kontak & Lokasi Sekolah</h1>
+            <p class="text-sm text-slate-600 mt-1">Kunjungi langsung lingkungan sekolah pada jam kerja atau sampaikan pesan melalui layanan daring dan media sosial resmi.</p>
+          </div>
+
+          <div class="grid lg:grid-cols-12 gap-6 items-stretch">
+            <!-- Kolom Kiri: Alamat, Jam Operasional, & Kanal Komunikasi -->
+            <div class="lg:col-span-6 flex flex-col justify-between gap-4">
+              <div class="space-y-4">
+                <div class="p-4 sm:p-5 rounded-xl bg-slate-50 border border-slate-100">
+                  <div class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">Alamat Lengkap Sekolah</div>
+                  <p id="kontak-alamat" class="text-sm text-slate-800 leading-relaxed font-medium">
+                    Jalan Dato' Cane, Dusun Sumber Rezeki, RT 007 RW 003, Desa Tekarang, Kecamatan Tekarang, Kabupaten Sambas, Provinsi Kalimantan Barat 79465
+                  </p>
+                </div>
+
+                <div class="p-4 sm:p-5 rounded-xl bg-slate-50 border border-slate-100">
+                  <div class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">Jam Operasional Pelayanan</div>
+                  <div id="kontak-jam" class="text-sm text-slate-700 space-y-1 font-medium">
+                    <div>Senin – Rabu, Pukul 07.00 – 15.30 WIB</div>
+                    <div>Kamis, Pukul 07.00 – 15.00 WIB</div>
+                    <div>Jumat, Pukul 07.00 – 11.00 WIB</div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Tombol Tautan Cepat -->
+              <div class="space-y-2.5 pt-1">
+                <div class="text-xs font-bold uppercase tracking-wider text-slate-400">Akses Cepat & Media Sosial</div>
+                <div class="flex flex-wrap gap-2.5">
+                  <a id="link-maps" href="https://www.google.com/maps/search/?api=1&query=1.267,109.1326" target="_blank" rel="noopener"
+                     class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-tema hover-bg-tema-gelap text-white font-bold text-xs sm:text-sm transition">
+                    <span>Petunjuk Arah Maps</span>
+                  </a>
+
+                  <a href="pengaduan.html"
+                     class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-bold text-xs sm:text-sm transition">
+                    <span>Kirim Pesan / Pengaduan</span>
+                  </a>
+
+                  <a href="lacak.html"
+                     class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs sm:text-sm transition">
+                    <span>Lacak Pengaduan</span>
+                  </a>
+
+                  <a id="link-fb" href="https://www.facebook.com/sdn05tekarang" target="_blank" rel="noopener"
+                     class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs sm:text-sm transition">
+                    <span>Facebook</span>
+                  </a>
+
+                  <a id="link-ig" href="https://www.instagram.com/sdn05tekarang" target="_blank" rel="noopener"
+                     class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-pink-600 hover:bg-pink-700 text-white font-bold text-xs sm:text-sm transition">
+                    <span>Instagram</span>
+                  </a>
+
+                  <a id="link-yt" href="https://www.youtube.com/@esdelimatekarang" target="_blank" rel="noopener"
+                     class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white font-bold text-xs sm:text-sm transition">
+                    <span>YouTube</span>
+                  </a>
+                </div>
+              </div>
+            </div>
+
+            <!-- Kolom Kanan: Sematan Peta Lokasi Google Maps -->
+            <div class="lg:col-span-6 flex flex-col">
+              <div class="rounded-2xl overflow-hidden border border-amber-200/80 bg-slate-100 flex-1 min-h-[280px] flex flex-col">
+                <iframe
+                  id="iframe-maps"
+                  title="Peta Lokasi SDN 05 Tekarang"
+                  src="https://maps.google.com/maps?q=1.267,109.1326&t=&z=16&ie=UTF8&iwloc=&output=embed"
+                  class="w-full flex-1 min-h-[250px] border-0"
+                  loading="lazy"
+                  referrerpolicy="no-referrer-when-downgrade">
+                </iframe>
+                <div class="px-4 py-2.5 bg-slate-50 border-t border-slate-200 text-xs text-slate-500 flex items-center justify-between gap-2">
+                  <span id="kontak-koordinat">Koordinat Dapodik: 1.267, 109.1326 (Tekarang, Sambas)</span>
+                  <a id="link-maps-perbesar" href="https://www.google.com/maps/search/?api=1&query=1.267,109.1326" target="_blank" rel="noopener" class="text-tema font-bold hover:underline shrink-0">Perbesar ↗</a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer Otomatis dari layout.js -->
+  <div id="slot-footer"></div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const d = window.DATA_SEKOLAH;
+      if (!d) return;
+
+      const isi = (id, teks) => { const el = document.getElementById(id); if (el && teks) el.textContent = teks; };
+      const aturLink = (id, href) => { const el = document.getElementById(id); if (el && href) el.href = href; };
+
+      isi('kontak-alamat', d.alamat);
+      isi('kontak-koordinat', `Koordinat Dapodik: ${d.koordinat} (Tekarang, Sambas)`);
+
+      aturLink('link-maps', d.linkMaps);
+      aturLink('link-maps-perbesar', d.linkMaps);
+      aturLink('link-fb', d.linkFacebook);
+      aturLink('link-ig', d.linkInstagram);
+      aturLink('link-yt', d.linkYouTube);
+
+      const iframeMaps = document.getElementById('iframe-maps');
+      if (iframeMaps && d.embedMaps) {
+        iframeMaps.src = d.embedMaps;
+      }
+
+      const wadahJam = document.getElementById('kontak-jam');
+      if (wadahJam && Array.isArray(d.jamOperasional)) {
+        wadahJam.innerHTML = d.jamOperasional.map(baris => `<div>${baris}</div>`).join('');
+      }
+    });
+  </script>
+</body>
+</html>

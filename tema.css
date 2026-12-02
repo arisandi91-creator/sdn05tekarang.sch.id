@@ -1,0 +1,71 @@
+/* =====================================================================
+   PUSAT PENGATUR WARNA & DESAIN PORTAL SDN 05 TEKARANG
+   (Ubah kode warna di bawah ini untuk mengganti tema seluruh halaman)
+   ===================================================================== */
+:root {
+  /* Warna Utama (Saat ini: Merah Bendera) */
+  --merah-utama: #dc2626;
+  --merah-gelap: #991b1b;
+  --merah-lembut: #fef2f2;
+  --merah-garis: #fecaca;
+
+  /* Warna Aksen Kedua (Saat ini: Emas / Gold) */
+  --emas-utama: #b45309;
+  --emas-cerah: #d97706;
+  --emas-lembut: #fffbeb;
+  --emas-garis: #fde68a;
+
+  /* Warna Latar Belakang & Teks Halaman */
+  --latar-halaman: #eef2f6;
+  --teks-utama: #1e293b;
+
+  /* Gradasi Hero Beranda & Footer Bawah */
+  --gradasi-hero: linear-gradient(135deg, rgba(255, 228, 230, 0.9) 0%, #ffffff 50%, rgba(226, 232, 240, 0.8) 100%);
+  --gradasi-visi: linear-gradient(90deg, rgba(255, 228, 230, 0.85) 0%, rgba(255, 251, 235, 0.55) 50%, rgba(255, 228, 230, 0.85) 100%);
+  --gradasi-footer: linear-gradient(135deg, #450a0a 0%, #7f1d1d 55%, #0a0a0a 100%);
+}
+
+html {
+  overflow-x: clip;
+}
+
+body {
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  background-color: var(--latar-halaman);
+  color: var(--teks-utama);
+  max-width: 100%;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Kelas Warna Utama */
+.bg-tema { background-color: var(--merah-utama); }
+.hover-bg-tema-gelap:hover { background-color: var(--merah-gelap); }
+.bg-tema-lembut { background-color: var(--merah-lembut); }
+.text-tema { color: var(--merah-utama); }
+.group:hover .group-hover-text-tema { color: var(--merah-utama); }
+.border-tema { border-color: var(--merah-utama); }
+.border-tema-garis { border-color: var(--merah-garis); }
+.hover-border-tema:hover { border-color: var(--merah-utama); }
+
+/* Kelas Warna Aksen Emas */
+.text-emas { color: var(--emas-utama); }
+.bg-emas-lembut { background-color: var(--emas-lembut); }
+.border-emas { border-color: var(--emas-garis); }
+.bg-emas-lencana {
+  background: linear-gradient(135deg, #f59e0b 0%, var(--emas-cerah) 55%, var(--emas-utama) 100%);
+}
+
+/* Gradasi Bagian Khusus */
+.bg-hero-tema { background: var(--gradasi-hero); }
+.bg-visi-tema { background: var(--gradasi-visi); }
+.bg-footer-tema { background: var(--gradasi-footer); }
+
+/* Transisi Halus Halaman */
+.halaman-panel {
+  animation: fadeIn 0.25s ease-out;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}

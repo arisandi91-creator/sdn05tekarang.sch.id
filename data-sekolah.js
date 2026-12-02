@@ -1,0 +1,126 @@
+/* =====================================================================
+   PUSAT DATA SEKOLAH — SDN 05 TEKARANG
+   (Ubah nama guru, jumlah siswa, visi misi, atau tautan di file ini)
+   ===================================================================== */
+
+window.DATA_SEKOLAH = {
+  namaSekolah: "SDN 05 Tekarang",
+  subjudul: "Kabupaten Sambas · Kalimantan Barat",
+  lokasiSingkat: "Desa Tekarang, Kec. Tekarang, Kab. Sambas",
+  npsn: "30100630",
+  jenjangStatus: "Sekolah Dasar (SD) · Negeri (Pemerintah Pusat)",
+  nilaiAkreditasi: "B",
+  kepalaSekolah: "DINIYAH, S.Pd.I",
+  skPendirian: "2862/B1-/Pend/1978 · Tanggal 30 Maret 1978",
+  tahunBerdiri: "30 Maret 1978",
+  infrastruktur: "Listrik PLN 5.500 VA · Internet VSAT Dedicated BAKTI (10 Mbps) · Program BOSP Aktif",
+  alamat: "Jalan Dato' Cane, Dusun Sumber Rezeki, RT 007 RW 003, Desa Tekarang, Kecamatan Tekarang, Kabupaten Sambas, Provinsi Kalimantan Barat 79465",
+  koordinat: "1.267, 109.1326",
+  linkMaps: "https://www.google.com/maps/search/?api=1&query=1.267,109.1326",
+  embedMaps: "https://maps.google.com/maps?q=1.267,109.1326&t=&z=16&ie=UTF8&iwloc=&output=embed",
+  linkDapodik: "https://dapo.kemendikdasmen.go.id/sekolah?npsn=30100630",
+
+  motto: "Mewujudkan generasi yang Beriman, Berkarakter, Cerdas, Kreatif, dan Peduli Lingkungan melalui Pembelajaran Mendalam (Deep Learning).",
+  visi: "Terwujudnya Murid SDN 05 Tekarang yang Beriman, Berkarakter, Cerdas, Kreatif, dan Peduli Lingkungan melalui Pembelajaran Mendalam (Deep Learning).",
+  misi: [
+    "Menanamkan keimanan, ketakwaan, dan akhlak mulia dalam kehidupan sehari-hari di lingkungan sekolah.",
+    "Membentuk karakter peserta didik yang disiplin, jujur, santun, dan bertanggung jawab.",
+    "Menyelenggarakan Pembelajaran Mendalam (Deep Learning) yang aktif, kontekstual, dan menyenangkan.",
+    "Mengembangkan kreativitas, bakat, dan minat siswa melalui kegiatan intrakurikuler maupun ekstrakurikuler.",
+    "Mewujudkan budaya sekolah yang bersih, sehat, hijau, dan peduli terhadap kelestarian lingkungan."
+  ],
+
+  /* Media Sosial Resmi */
+  linkFacebook: "https://www.facebook.com/sdn05tekarang",
+  handleFacebook: "@sdn05tekarang",
+  linkInstagram: "https://www.instagram.com/sdn05tekarang",
+  handleInstagram: "@sdn05tekarang",
+  linkYouTube: "https://www.youtube.com/@esdelimatekarang",
+  handleYouTube: "@esdelimatekarang",
+
+  /* Jam Operasional */
+  jamOperasional: [
+    "Senin – Rabu, Pukul 07.00 – 15.30 WIB",
+    "Kamis, Pukul 07.00 – 15.00 WIB",
+    "Jumat, Pukul 07.00 – 11.00 WIB"
+  ],
+
+  /* Data Pokok Pendidikan (Dapodik) */
+  dapodik: {
+    periode: "Semester Ganjil · Tahun Ajaran 2026/2027 (Data 2 Des 2026)",
+    jumlahSiswa: 314,
+    siswaLaki: 153,
+    siswaPerempuan: 161,
+    jumlahRombel: 12,
+    keteranganRombel: "Kelas 1A–1B sampai Kelas 6A–6B"
+  },
+
+  /* Sarana & Prasarana Sekolah */
+  sarpras: [
+    { nama: "Ruang Kelas", jumlah: 10, satuan: "Ruang" },
+    { nama: "Perpustakaan", jumlah: 1, satuan: "Ruang" },
+    { nama: "R. Kepala Sekolah", jumlah: 1, satuan: "Ruang" },
+    { nama: "Ruang Guru", jumlah: 1, satuan: "Ruang" },
+    { nama: "Ruang UKS", jumlah: 1, satuan: "Ruang" },
+    { nama: "Toilet Siswa", jumlah: 6, satuan: "Unit" }
+  ],
+
+  /* Struktur Organisasi & Personil (PTK dihitung otomatis tanpa Komite) */
+  personil: [
+    { jabatan: "Kepala Sekolah", nama: "Diniyah, S.Pd.I", kelompok: "pimpinan", foto: "foto-kepsek.jpg" },
+    { jabatan: "Komite Sekolah", nama: "Haspawi", kelompok: "komite", foto: "foto-komite.jpg" },
+    { jabatan: "Guru Kelas 1A", nama: "Jumiati, S.Pd", kelompok: "guru", foto: "foto-1a.jpg" },
+    { jabatan: "Guru Kelas 1B", nama: "Yunitasari, S.Pd", kelompok: "guru", foto: "foto-1b.jpg" },
+    { jabatan: "Guru Kelas 2A", nama: "Suci Ratnasari, S.Pd", kelompok: "guru", foto: "foto-2a.jpg" },
+    { jabatan: "Guru Kelas 2B", nama: "Ari Trisnawati, S.Pd", kelompok: "guru", foto: "foto-2b.jpg" },
+    { jabatan: "Guru Kelas 3A", nama: "Sri Pujiatningsih, S.Pd", kelompok: "guru", foto: "foto-3a.jpg" },
+    { jabatan: "Guru Kelas 3B", nama: "Nopa, S.Pd", kelompok: "guru", foto: "foto-3b.jpg" },
+    { jabatan: "Guru Kelas 4A", nama: "Heriyanto, S.Pd", kelompok: "guru", foto: "foto-4a.jpg" },
+    { jabatan: "Guru Kelas 4B", nama: "Yen Cane Indah, S.Pd", kelompok: "guru", foto: "foto-4b.jpg" },
+    { jabatan: "Guru Kelas 5A", nama: "Dewi, S.Pd", kelompok: "guru", foto: "foto-5a.jpg" },
+    { jabatan: "Guru Kelas 5B", nama: "Sopan Hadi, S.Pd", kelompok: "guru", foto: "foto-5b.jpg" },
+    { jabatan: "Guru Kelas 6A", nama: "Zainudin, S.Pd", kelompok: "guru", foto: "foto-6a.jpg" },
+    { jabatan: "Guru Kelas 6B", nama: "Norhayati, S.Pd", kelompok: "guru", foto: "foto-6b.jpg" },
+    { jabatan: "Guru PAI", nama: "Dewi Ristika, S.Pd.I", kelompok: "guru", foto: "foto-pai.jpg" },
+    { jabatan: "Tenaga Administrasi", nama: "Ari Sandi", kelompok: "tendik", foto: "foto-tas.jpg" },
+    { jabatan: "Tenaga Kebersihan", nama: "Ibrahim", kelompok: "tendik", foto: "foto-kebersihan.jpg" }
+  ],
+
+  /* Ekstrakurikuler */
+  ekstrakurikuler: [
+    {
+      nama: "Pramuka",
+      jadwal: "Rutin Mingguan",
+      deskripsi: "Pembinaan karakter disiplin, kemandirian, kepemimpinan, serta keterampilan kepanduan bagi peserta didik."
+    },
+    {
+      nama: "Drumband",
+      jadwal: "Latihan Terjadwal",
+      deskripsi: "Pengembangan musikalitas, kekompakan tim, dan penampilan marching band pada kegiatan sekolah maupun daerah."
+    },
+    {
+      nama: "Seni",
+      jadwal: "Pengembangan Bakat",
+      deskripsi: "Wadah kreativitas peserta didik di bidang seni tari, seni suara, dan seni budaya daerah."
+    }
+  ]
+};
+
+/* Fungsi Bantu Pencarian Logo, Foto Gedung, & Favicon Otomatis */
+window.perbaruiFavicon = function (sumber) {
+  if (!sumber) return;
+  document.querySelectorAll('link[rel*="icon"]').forEach(link => {
+    link.href = sumber;
+  });
+};
+
+window.cobaGambarLain = function (img, daftarNama, saatGagalSemua) {
+  const indeks = Number(img.dataset.indeksCoba || 0) + 1;
+  if (indeks < daftarNama.length) {
+    img.dataset.indeksCoba = String(indeks);
+    img.src = daftarNama[indeks];
+  } else {
+    img.onerror = null;
+    if (typeof saatGagalSemua === 'function') saatGagalSemua();
+  }
+};
