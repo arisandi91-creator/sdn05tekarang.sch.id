@@ -139,7 +139,7 @@
         <div class="border-t border-white/10">
           <div class="max-w-6xl mx-auto px-4 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-rose-200/70">
             <div>© 2026 ${d.namaSekolah} · ${d.lokasiSingkat}</div>
-            <div><a href="admin.html" class="hover:text-amber-300 transition">Panel Admin Sekolah</a></div>
+            <div>Portal Resmi Informasi &amp; Pelayanan Publik</div>
           </div>
         </div>
       </footer>

@@ -18,9 +18,10 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="tema.css">
 
-  <!-- Pusat Data Sekolah & Pusat Layout -->
+  <!-- Pusat Data Sekolah, Layout & Koneksi Sheets -->
   <script src="data-sekolah.js"></script>
   <script src="layout.js" defer></script>
+  <script src="app.js?v=2"></script>
 </head>
 <body data-halaman="berita" class="min-h-screen flex flex-col">
 
@@ -33,57 +34,74 @@
       <div class="max-w-5xl mx-auto px-4 py-10 sm:py-14 space-y-8">
 
         <div>
-          <span class="text-xs font-extrabold uppercase tracking-wider text-tema">Publikasi & Dokumentasi</span>
-          <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">Berita & Media Sosial Sekolah</h1>
-          <p class="text-slate-600 mt-1.5 text-sm sm:text-base">Seluruh kabar kegiatan, prestasi siswa, dan pengumuman resmi SDN 05 Tekarang ditayangkan langsung melalui kanal resmi berikut.</p>
+          <span class="text-xs font-extrabold uppercase tracking-wider text-tema">Publikasi &amp; Dokumentasi</span>
+          <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">Berita &amp; Pengumuman Sekolah</h1>
+          <p class="text-slate-600 mt-1.5 text-sm sm:text-base">Kabar kegiatan terbaru, prestasi peserta didik, pengumuman resmi, serta kanal media sosial SDN 05 Tekarang.</p>
         </div>
 
-        <!-- Kartu Akses 3 Media Sosial Utama -->
-        <div class="grid sm:grid-cols-3 gap-4">
-          <a id="berita-link-fb" href="https://www.facebook.com/sdn05tekarang" target="_blank" rel="noopener"
-             class="bg-white p-5 rounded-2xl border border-slate-200/80 hover:border-blue-400 shadow-2xs hover:shadow-md transition flex flex-col justify-between gap-4">
-            <div class="flex items-center gap-3">
-              <div class="w-11 h-11 rounded-xl bg-blue-600 text-white flex items-center justify-center shrink-0">
-                <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24"><path d="M22 12c0-5.523-4.477-10-10-10S2 6.477 2 12c0 4.991 3.657 9.128 8.438 9.878v-6.987h-2.54V12h2.54V9.797c0-2.506 1.492-3.89 3.777-3.89 1.094 0 2.238.195 2.238.195v2.46h-1.26c-1.243 0-1.63.771-1.63 1.562V12h2.773l-.443 2.89h-2.33v6.988C18.343 21.128 22 16.991 22 12z"/></svg>
-              </div>
-              <div>
-                <div class="font-bold text-slate-900 text-sm">Facebook</div>
-                <div id="berita-handle-fb" class="text-xs text-slate-500">@sdn05tekarang</div>
-              </div>
-            </div>
-            <div class="text-xs font-bold text-blue-600">Kunjungi Halaman Facebook →</div>
-          </a>
+        <!-- DAFTAR ARTIKEL BERITA DARI PORTAL ADMIN -->
+        <div class="space-y-4">
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="text-lg sm:text-xl font-extrabold text-slate-900">Artikel Berita Terbaru</h2>
+            <span id="jumlah-berita" class="text-xs font-semibold text-slate-500">Memuat berita...</span>
+          </div>
 
-          <a id="berita-link-ig" href="https://www.instagram.com/sdn05tekarang" target="_blank" rel="noopener"
-             class="bg-white p-5 rounded-2xl border border-slate-200/80 hover:border-pink-400 shadow-2xs hover:shadow-md transition flex flex-col justify-between gap-4">
-            <div class="flex items-center gap-3">
-              <div class="w-11 h-11 rounded-xl bg-gradient-to-tr from-amber-500 via-pink-600 to-purple-600 text-white flex items-center justify-center shrink-0">
-                <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
-              </div>
-              <div>
-                <div class="font-bold text-slate-900 text-sm">Instagram</div>
-                <div id="berita-handle-ig" class="text-xs text-slate-500">@sdn05tekarang</div>
-              </div>
+          <div id="wadah-daftar-berita" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+            <div class="col-span-full bg-white rounded-2xl border border-slate-200/80 p-8 text-center text-sm text-slate-500">
+              Sedang memuat berita terbaru sekolah...
             </div>
-            <div class="text-xs font-bold text-pink-600">Lihat Galeri Foto →</div>
-          </a>
-
-          <a id="berita-link-yt" href="https://www.youtube.com/@esdelimatekarang" target="_blank" rel="noopener"
-             class="bg-white p-5 rounded-2xl border border-slate-200/80 hover:border-red-400 shadow-2xs hover:shadow-md transition flex flex-col justify-between gap-4">
-            <div class="flex items-center gap-3">
-              <div class="w-11 h-11 rounded-xl bg-red-600 text-white flex items-center justify-center shrink-0">
-                <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
-              </div>
-              <div>
-                <div class="font-bold text-slate-900 text-sm">YouTube</div>
-                <div id="berita-handle-yt" class="text-xs text-slate-500">@esdelimatekarang</div>
-              </div>
-            </div>
-            <div class="text-xs font-bold text-red-600">Tonton Video Sekolah →</div>
-          </a>
+          </div>
         </div>
 
-        <!-- Embed Linimasa Facebook -->
+        <!-- KARTU AKSES 3 MEDIA SOSIAL UTAMA -->
+        <div class="space-y-3 pt-2">
+          <h2 class="text-lg font-extrabold text-slate-900">Kanal Media Sosial Resmi</h2>
+          <div class="grid sm:grid-cols-3 gap-4">
+            <a id="berita-link-fb" href="https://www.facebook.com/sdn05tekarang" target="_blank" rel="noopener"
+               class="bg-white p-5 rounded-2xl border border-slate-200/80 hover:border-blue-400 shadow-2xs hover:shadow-md transition flex flex-col justify-between gap-4">
+              <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-xl bg-blue-600 text-white flex items-center justify-center shrink-0">
+                  <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24"><path d="M22 12c0-5.523-4.477-10-10-10S2 6.477 2 12c0 4.991 3.657 9.128 8.438 9.878v-6.987h-2.54V12h2.54V9.797c0-2.506 1.492-3.89 3.777-3.89 1.094 0 2.238.195 2.238.195v2.46h-1.26c-1.243 0-1.63.771-1.63 1.562V12h2.773l-.443 2.89h-2.33v6.988C18.343 21.128 22 16.991 22 12z"/></svg>
+                </div>
+                <div>
+                  <div class="font-bold text-slate-900 text-sm">Facebook</div>
+                  <div id="berita-handle-fb" class="text-xs text-slate-500">@sdn05tekarang</div>
+                </div>
+              </div>
+              <div class="text-xs font-bold text-blue-600">Kunjungi Halaman Facebook →</div>
+            </a>
+
+            <a id="berita-link-ig" href="https://www.instagram.com/sdn05tekarang" target="_blank" rel="noopener"
+               class="bg-white p-5 rounded-2xl border border-slate-200/80 hover:border-pink-400 shadow-2xs hover:shadow-md transition flex flex-col justify-between gap-4">
+              <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-xl bg-gradient-to-tr from-amber-500 via-pink-600 to-purple-600 text-white flex items-center justify-center shrink-0">
+                  <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
+                </div>
+                <div>
+                  <div class="font-bold text-slate-900 text-sm">Instagram</div>
+                  <div id="berita-handle-ig" class="text-xs text-slate-500">@sdn05tekarang</div>
+                </div>
+              </div>
+              <div class="text-xs font-bold text-pink-600">Lihat Galeri Foto →</div>
+            </a>
+
+            <a id="berita-link-yt" href="https://www.youtube.com/@esdelimatekarang" target="_blank" rel="noopener"
+               class="bg-white p-5 rounded-2xl border border-slate-200/80 hover:border-red-400 shadow-2xs hover:shadow-md transition flex flex-col justify-between gap-4">
+              <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-xl bg-red-600 text-white flex items-center justify-center shrink-0">
+                  <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
+                </div>
+                <div>
+                  <div class="font-bold text-slate-900 text-sm">YouTube</div>
+                  <div id="berita-handle-yt" class="text-xs text-slate-500">@esdelimatekarang</div>
+                </div>
+              </div>
+              <div class="text-xs font-bold text-red-600">Tonton Video Sekolah →</div>
+            </a>
+          </div>
+        </div>
+
+        <!-- EMBED LINIMASA FACEBOOK -->
         <div class="bg-white rounded-2xl border border-slate-200/80 p-3 sm:p-6 shadow-xs">
           <div class="font-bold text-slate-900 text-base mb-4">Postingan Terbaru Facebook SDN 05 Tekarang</div>
           <div id="wadah-fb-berita" class="w-full max-w-full flex justify-center overflow-hidden rounded-xl bg-slate-50 min-h-[520px]">
@@ -103,10 +121,164 @@
     </section>
   </main>
 
+  <!-- MODAL BACA ARTIKEL LENGKAP -->
+  <div id="modal-artikel" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs p-4 overflow-y-auto">
+    <div class="max-w-2xl mx-auto my-8 bg-white rounded-2xl border-t-4 border-tema shadow-2xl overflow-hidden">
+      <div id="modal-art-gambar-wrap" class="hidden bg-slate-100 max-h-80 overflow-hidden">
+        <img id="modal-art-gambar" src="" alt="Foto Berita" class="w-full h-full object-cover">
+      </div>
+      <div class="p-6 sm:p-8 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+          <span id="modal-art-kategori" class="px-2.5 py-1 rounded-full bg-tema-lembut text-tema font-bold">Kegiatan Sekolah</span>
+          <span id="modal-art-meta" class="text-slate-500 font-medium"></span>
+        </div>
+        <h2 id="modal-art-judul" class="text-xl sm:text-2xl font-extrabold text-slate-900 leading-snug"></h2>
+        <div id="modal-art-isi" class="text-sm sm:text-base text-slate-700 leading-relaxed space-y-3 border-t border-slate-100 pt-4"></div>
+        <div class="pt-4 border-t border-slate-100 flex justify-end">
+          <button type="button" onclick="tutupModalArtikel()" class="px-5 py-2.5 rounded-xl bg-tema hover-bg-tema-gelap text-white text-sm font-bold transition cursor-pointer">
+            Tutup Berita
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Footer Otomatis dari layout.js -->
   <div id="slot-footer"></div>
 
   <script>
+    let semuaArtikel = [];
+
+    function bukaModalArtikel(indeks) {
+      const b = semuaArtikel[indeks];
+      if (!b) return;
+
+      const wrapImg = document.getElementById('modal-art-gambar-wrap');
+      const imgEl = document.getElementById('modal-art-gambar');
+      if (b.gambar && /^https?:\/\//i.test(String(b.gambar))) {
+        imgEl.src = b.gambar;
+        wrapImg.classList.remove('hidden');
+      } else {
+        imgEl.src = '';
+        wrapImg.classList.add('hidden');
+      }
+
+      document.getElementById('modal-art-kategori').textContent = b.kategori || 'Kegiatan Sekolah';
+      document.getElementById('modal-art-meta').textContent = `${b.tanggal || ''} · Oleh ${b.penulis || 'Admin SDN 05 Tekarang'}`;
+      document.getElementById('modal-art-judul').textContent = b.judul || '';
+
+      const wadahIsi = document.getElementById('modal-art-isi');
+      wadahIsi.replaceChildren();
+      String(b.isi || '').split(/\n+/).forEach(paragraf => {
+        const teks = paragraf.trim();
+        if (!teks) return;
+        const p = document.createElement('p');
+        p.textContent = teks;
+        wadahIsi.appendChild(p);
+      });
+
+      document.getElementById('modal-artikel').classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function tutupModalArtikel() {
+      document.getElementById('modal-artikel').classList.add('hidden');
+      document.body.style.overflow = '';
+    }
+
+    document.getElementById('modal-artikel').addEventListener('click', e => {
+      if (e.target.id === 'modal-artikel') tutupModalArtikel();
+    });
+
+    async function muatArtikelBerita() {
+      const wadah = document.getElementById('wadah-daftar-berita');
+      const labelJumlah = document.getElementById('jumlah-berita');
+      if (!wadah || typeof kirimKeSheets !== 'function') return;
+
+      try {
+        const res = await kirimKeSheets({ action: 'berita_list' });
+        semuaArtikel = res.data || [];
+        labelJumlah.textContent = `${semuaArtikel.length} Artikel Terbit`;
+
+        if (semuaArtikel.length === 0) {
+          wadah.innerHTML = `
+            <div class="col-span-full bg-white rounded-2xl border border-slate-200/80 p-8 text-center space-y-1">
+              <div class="font-bold text-slate-800 text-sm">Belum Ada Artikel Berita</div>
+              <p class="text-xs text-slate-500">Artikel kegiatan sekolah yang diterbitkan melalui panel pengelola akan otomatis tampil di sini.</p>
+            </div>
+          `;
+          return;
+        }
+
+        wadah.replaceChildren();
+        semuaArtikel.forEach((b, idx) => {
+          const kartu = document.createElement('article');
+          kartu.className = 'bg-white rounded-2xl border border-slate-200/80 hover-border-tema shadow-2xs hover:shadow-md transition overflow-hidden flex flex-col justify-between';
+
+          const bagianAtas = document.createElement('div');
+
+          if (b.gambar && /^https?:\/\//i.test(String(b.gambar))) {
+            const boxImg = document.createElement('div');
+            boxImg.className = 'aspect-[16/10] bg-slate-100 overflow-hidden border-b border-slate-100';
+            const img = document.createElement('img');
+            img.src = b.gambar;
+            img.alt = b.judul || 'Foto Berita';
+            img.className = 'w-full h-full object-cover';
+            img.onerror = () => { boxImg.style.display = 'none'; };
+            boxImg.appendChild(img);
+            bagianAtas.appendChild(boxImg);
+          }
+
+          const badan = document.createElement('div');
+          badan.className = 'p-5 space-y-2.5';
+
+          const barisMeta = document.createElement('div');
+          barisMeta.className = 'flex items-center justify-between gap-2 text-[11px]';
+
+          const badge = document.createElement('span');
+          badge.className = 'px-2.5 py-0.5 rounded-full bg-tema-lembut text-tema font-bold';
+          badge.textContent = b.kategori || 'Kegiatan Sekolah';
+
+          const tgl = document.createElement('span');
+          tgl.className = 'text-slate-400 font-medium shrink-0';
+          tgl.textContent = b.tanggal || '';
+
+          barisMeta.append(badge, tgl);
+
+          const judul = document.createElement('h3');
+          judul.className = 'font-extrabold text-slate-900 text-base leading-snug line-clamp-2';
+          judul.textContent = b.judul || '';
+
+          const ringkasan = document.createElement('p');
+          ringkasan.className = 'text-xs sm:text-sm text-slate-600 leading-relaxed line-clamp-3';
+          ringkasan.textContent = b.ringkasan || '';
+
+          badan.append(barisMeta, judul, ringkasan);
+          bagianAtas.appendChild(badan);
+
+          const bagianBawah = document.createElement('div');
+          bagianBawah.className = 'px-5 pb-4 pt-2 border-t border-slate-100 flex items-center justify-between';
+
+          const btnBaca = document.createElement('button');
+          btnBaca.type = 'button';
+          btnBaca.className = 'text-xs font-bold text-tema hover:underline inline-flex items-center gap-1 cursor-pointer';
+          btnBaca.textContent = 'Baca Selengkapnya →';
+          btnBaca.onclick = () => bukaModalArtikel(idx);
+
+          bagianBawah.appendChild(btnBaca);
+          kartu.append(bagianAtas, bagianBawah);
+          wadah.appendChild(kartu);
+        });
+      } catch (err) {
+        labelJumlah.textContent = '';
+        wadah.innerHTML = `
+          <div class="col-span-full bg-white rounded-2xl border border-slate-200/80 p-6 text-center text-xs text-slate-500">
+            Artikel berita sedang tidak dapat dimuat. Silakan pantau linimasa Facebook resmi di bawah ini.
+          </div>
+        `;
+      }
+    }
+
     document.addEventListener('DOMContentLoaded', () => {
       const d = window.DATA_SEKOLAH;
       if (d) {
@@ -121,6 +293,8 @@
         isi('berita-handle-ig', d.handleInstagram);
         isi('berita-handle-yt', d.handleYouTube);
       }
+
+      muatArtikelBerita();
 
       setTimeout(() => {
         if (typeof sesuaikanLebarFacebook === 'function') {

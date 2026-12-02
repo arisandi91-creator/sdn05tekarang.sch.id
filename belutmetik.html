@@ -1,0 +1,1091 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Panel Pengelola — SDN 05 Tekarang</title>
+  <link rel="icon" href="logo.png">
+  <link rel="stylesheet" href="style.css?v=3">
+  <style>
+    .tab-menu-admin {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 14px 0 18px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--garis);
+    }
+
+    .tab-btn {
+      padding: 10px 16px;
+      border-radius: 12px;
+      border: 1px solid var(--garis);
+      background: #f8fafc;
+      color: #334155;
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .tab-btn:hover {
+      border-color: var(--merah-garis);
+      background: var(--merah-lembut);
+      color: var(--merah);
+    }
+
+    .tab-btn.aktif {
+      background: var(--merah);
+      border-color: var(--merah);
+      color: var(--putih);
+    }
+
+    .tab-btn.keluar-tab {
+      margin-left: auto;
+      background: #fee2e2;
+      border-color: #fecaca;
+      color: #991b1b;
+    }
+
+    .panel-tab[hidden] {
+      display: none;
+    }
+
+    .box-form-berita {
+      background: #f8fafc;
+      border: 1px solid var(--garis);
+      border-radius: 16px;
+      padding: 18px 20px;
+      margin-bottom: 22px;
+    }
+
+    .box-form-berita h2 {
+      margin: 0 0 6px;
+      font-size: 1.1rem;
+      color: var(--teks-judul);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+    }
+
+    .pratinjau-foto {
+      margin-top: 10px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .pratinjau-foto img {
+      max-width: 180px;
+      max-height: 110px;
+      border-radius: 10px;
+      border: 1px solid var(--garis);
+      object-fit: cover;
+      background: var(--putih);
+    }
+
+    .toolbar-admin {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 8px;
+      padding: 14px 16px;
+      background: #f8fafc;
+      border: 1px solid var(--garis);
+      border-radius: 14px;
+    }
+
+    .toolbar-admin select {
+      flex: 1 1 260px;
+      background: var(--putih);
+      font-weight: 700;
+    }
+
+    .grup-aksi {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .grup-aksi .btn.kecil {
+      margin-top: 0;
+      padding: 10px 16px;
+      font-size: 0.85rem;
+    }
+
+    .btn-csv {
+      background: var(--emas-muda) !important;
+      color: #92400e !important;
+      border-color: var(--emas-garis) !important;
+    }
+
+    .btn-csv:hover {
+      background: #fde68a !important;
+    }
+
+    .sc {
+      width: 100%;
+      overflow-x: auto;
+      margin-top: 16px;
+      border: 1px solid var(--garis);
+      border-radius: 12px;
+      background: var(--putih);
+    }
+
+    table.tabel-admin {
+      border-collapse: collapse;
+      width: 100%;
+      font-size: 0.85rem;
+    }
+
+    table.tabel-admin th {
+      background: linear-gradient(135deg, var(--merah) 0%, var(--merah-gelap) 100%);
+      color: var(--putih);
+      font-weight: 700;
+      text-align: left;
+      padding: 11px 13px;
+      white-space: nowrap;
+      border-bottom: 2px solid var(--emas);
+    }
+
+    table.tabel-admin td {
+      border-bottom: 1px solid var(--garis);
+      border-right: 1px solid #f1f5f9;
+      padding: 10px 12px;
+      vertical-align: top;
+      min-width: 90px;
+    }
+
+    table.tabel-admin tr:hover td {
+      background: #fffbeb;
+    }
+
+    table.tabel-admin td img {
+      max-width: 130px;
+      max-height: 60px;
+      background: var(--putih);
+      border: 1px solid var(--garis);
+      border-radius: 6px;
+      padding: 2px;
+      object-fit: cover;
+    }
+
+    .lencana-status {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .st-diterima { background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; }
+    .st-diproses { background: #dbeafe; color: #1e40af; border: 1px solid #93c5fd; }
+    .st-selesai  { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+
+    .aksi-sel {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .btn-ubah, .btn-wa, .btn-hapus {
+      display: inline-block;
+      padding: 5px 10px;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      transition: all 0.16s ease;
+    }
+
+    .btn-ubah {
+      border: 1px solid var(--merah-garis);
+      background: var(--merah-lembut);
+      color: var(--merah);
+    }
+
+    .btn-ubah:hover {
+      background: var(--merah);
+      color: var(--putih);
+    }
+
+    .btn-wa {
+      border: 1px solid #86efac;
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .btn-wa:hover {
+      background: #16a34a;
+      color: var(--putih);
+    }
+
+    .btn-hapus {
+      border: 1px solid #fecaca;
+      background: #fee2e2;
+      color: #b91c1c;
+    }
+
+    .btn-hapus:hover {
+      background: #dc2626;
+      color: var(--putih);
+    }
+
+    .pesan-info:not(:empty) {
+      margin: 14px 0 0;
+      padding: 10px 14px;
+      border-radius: 10px;
+      background: var(--merah-lembut);
+      border: 1px solid var(--merah-garis);
+      color: var(--merah);
+      font-size: 0.88rem;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .pesan-sukses {
+      background: #dcfce7 !important;
+      border-color: #86efac !important;
+      color: #166534 !important;
+    }
+
+    /* Modal Tindak Lanjut */
+    .modal-latar {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 999;
+    }
+
+    .modal-latar[hidden] {
+      display: none;
+    }
+
+    .modal-isi {
+      width: 100%;
+      max-width: 500px;
+      background: var(--putih);
+      border-radius: 18px;
+      border-top: 5px solid var(--merah);
+      padding: 22px 24px;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.22);
+    }
+
+    .modal-isi h2 {
+      margin: 0 0 10px;
+      font-size: 1.15rem;
+      color: var(--teks-judul);
+    }
+
+    .info-tiket-box {
+      background: #f8fafc;
+      border: 1px solid var(--garis);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.85rem;
+      margin-bottom: 12px;
+    }
+
+    .cek-email {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 12px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .modal-tombol {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 18px;
+    }
+
+    .modal-tombol .btn {
+      margin-top: 0;
+      flex: 1 1 140px;
+      padding: 11px 14px;
+      font-size: 0.88rem;
+    }
+  </style>
+</head>
+<body class="admin">
+
+  <!-- HALAMAN LOGIN ADMIN -->
+  <div class="kartu" id="login">
+    <p><a href="index.html">← Kembali ke Portal</a></p>
+
+    <div class="kop-sekolah">
+      <img src="logo.png" alt="Logo SDN 05 Tekarang" width="64" height="64">
+      <span class="lencana-gold">Panel Pengelola</span>
+    </div>
+
+    <h1>LOGIN PENGELOLA<br>SDN 05 TEKARANG</h1>
+
+    <label for="pw">Kata Sandi Admin Sekolah</label>
+    <input id="pw" type="password" placeholder="Masukkan kata sandi admin" autocomplete="current-password">
+
+    <button class="btn" id="masuk">Masuk ke Dashboard</button>
+    <p class="pesan-info" id="pl"></p>
+  </div>
+
+  <!-- DASHBOARD UTAMA ADMIN -->
+  <div class="kartu lebar" id="dash" hidden>
+    <p><a href="index.html">← Kembali ke Portal</a></p>
+
+    <div class="kop-sekolah">
+      <img src="logo.png" alt="Logo SDN 05 Tekarang" width="64" height="64">
+      <span class="lencana-gold">Panel Pengelola</span>
+    </div>
+
+    <h1>DASHBOARD PENGELOLA<br>SDN 05 TEKARANG</h1>
+
+    <!-- NAVIGASI TAB ADMIN -->
+    <div class="tab-menu-admin">
+      <button type="button" class="tab-btn aktif" data-tab="tab-berita">Kelola Berita Sekolah</button>
+      <button type="button" class="tab-btn" data-tab="tab-layanan">Rekap Data Layanan</button>
+      <button type="button" class="tab-btn" data-tab="tab-sandi">Ganti Kata Sandi</button>
+      <button type="button" class="tab-btn keluar-tab" id="keluar">Keluar</button>
+    </div>
+
+    <!-- TAB 1: KELOLA BERITA SEKOLAH -->
+    <div class="panel-tab" id="tab-berita">
+      <div class="box-form-berita">
+        <h2 id="judul-form-berita">Tulis Berita / Pengumuman Baru</h2>
+        <p style="font-size:0.84rem;color:#64748b;margin:0 0 12px;">Berita yang diterbitkan akan langsung muncul di halaman Beranda dan Berita website sekolah.</p>
+
+        <input type="hidden" id="b-id">
+
+        <label for="b-judul">Judul Berita *</label>
+        <input type="text" id="b-judul" placeholder="Contoh: Kegiatan Upacara Bendera & Penghargaan Siswa Berprestasi">
+
+        <div class="grid-2">
+          <div>
+            <label for="b-kategori">Kategori</label>
+            <select id="b-kategori">
+              <option value="Kegiatan Sekolah">Kegiatan Sekolah</option>
+              <option value="Prestasi Siswa">Prestasi Siswa</option>
+              <option value="Pengumuman">Pengumuman</option>
+              <option value="Agenda & Program">Agenda & Program</option>
+            </select>
+          </div>
+          <div>
+            <label for="b-tanggal">Tanggal Tayang</label>
+            <input type="text" id="b-tanggal" placeholder="Kosongkan agar otomatis hari ini">
+          </div>
+          <div>
+            <label for="b-penulis">Nama Penulis</label>
+            <input type="text" id="b-penulis" value="Admin SDN 05 Tekarang">
+          </div>
+          <div>
+            <label for="b-status">Status Publikasi</label>
+            <select id="b-status">
+              <option value="Terbit">Terbit (Tampil di Website)</option>
+              <option value="Draf">Draf (Simpan Sementara)</option>
+            </select>
+          </div>
+        </div>
+
+        <label for="b-foto-file">Foto Berita (Unggah dari HP/Laptop atau isi link di bawah)</label>
+        <input type="file" id="b-foto-file" accept="image/*">
+        <input type="text" id="b-gambar" placeholder="Atau tempel tautan gambar (opsional)" style="margin-top:8px;">
+
+        <div class="pratinjau-foto" id="wadah-pratinjau-foto" hidden>
+          <img id="img-pratinjau-foto" src="" alt="Pratinjau Foto Berita">
+          <button type="button" class="btn-hapus" id="btn-hapus-foto">Hapus Foto</button>
+        </div>
+
+        <label for="b-isi">Isi Lengkap Berita *</label>
+        <textarea id="b-isi" rows="6" placeholder="Tuliskan isi berita, waktu kegiatan, peserta, dan informasi lengkap lainnya di sini..."></textarea>
+
+        <div class="grup-aksi" style="margin-top:14px;">
+          <button type="button" class="btn kecil" id="btn-terbit-berita">Simpan & Terbitkan Berita</button>
+          <button type="button" class="btn kecil btn-csv" id="btn-reset-berita" hidden>Batal Edit</button>
+        </div>
+        <p class="pesan-info" id="pesan-berita"></p>
+      </div>
+
+      <div class="toolbar-admin">
+        <strong>Daftar Artikel Berita Sekolah</strong>
+        <div class="grup-aksi">
+          <button type="button" class="btn kecil" id="muat-berita">Muat Ulang Berita</button>
+        </div>
+      </div>
+
+      <div class="sc">
+        <table class="tabel-admin" id="tb-berita"></table>
+      </div>
+    </div>
+
+    <!-- TAB 2: REKAP DATA LAYANAN -->
+    <div class="panel-tab" id="tab-layanan" hidden>
+      <div class="toolbar-admin">
+        <select id="pilih" aria-label="Pilih kategori data layanan"></select>
+        <div class="grup-aksi">
+          <button type="button" class="btn kecil" id="muat-ulang">Muat Ulang</button>
+          <button type="button" class="btn kecil btn-csv" id="csv">Unduh CSV</button>
+        </div>
+      </div>
+
+      <div class="sc">
+        <table class="tabel-admin" id="tb"></table>
+      </div>
+    </div>
+
+    <!-- TAB 3: GANTI KATA SANDI -->
+    <div class="panel-tab" id="tab-sandi" hidden>
+      <div class="box-form-berita" style="max-width:480px;margin:0 auto;">
+        <h2>Ganti Kata Sandi Admin</h2>
+        <p style="font-size:0.84rem;color:#64748b;margin:0 0 12px;">Gunakan kombinasi huruf dan angka minimal 6 karakter yang mudah diingat namun aman.</p>
+
+        <label for="pw-lama">Kata Sandi Lama</label>
+        <input type="password" id="pw-lama" placeholder="Masukkan kata sandi saat ini">
+
+        <label for="pw-baru">Kata Sandi Baru (Minimal 6 karakter)</label>
+        <input type="password" id="pw-baru" placeholder="Masukkan kata sandi baru">
+
+        <label for="pw-konfirmasi">Ulangi Kata Sandi Baru</label>
+        <input type="password" id="pw-konfirmasi" placeholder="Ketik ulang kata sandi baru">
+
+        <button type="button" class="btn" id="btn-simpan-pw">Simpan Kata Sandi Baru</button>
+        <p class="pesan-info" id="pesan-pw"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL BALAS PENGADUAN / UBAH KETERANGAN -->
+  <div class="modal-latar" id="modal-box" hidden>
+    <div class="modal-isi">
+      <h2 id="modal-judul">Tindak Lanjut Data</h2>
+      <div class="info-tiket-box" id="modal-info" hidden></div>
+
+      <div id="grup-status" hidden>
+        <label for="m-status">Status Pengaduan</label>
+        <select id="m-status">
+          <option value="Diterima">Diterima</option>
+          <option value="Diproses">Diproses</option>
+          <option value="Selesai">Selesai</option>
+        </select>
+      </div>
+
+      <label for="m-isi" id="label-m-isi">Jawaban / Tindak Lanjut Sekolah</label>
+      <textarea id="m-isi" rows="4" placeholder="Tuliskan jawaban resmi sekolah atau catatan keterangan..."></textarea>
+
+      <label class="cek-email" id="grup-email" hidden>
+        <input type="checkbox" id="m-kirim-email" checked>
+        <span>Kirim jawaban otomatis ke Email pelapor</span>
+      </label>
+
+      <div class="modal-tombol">
+        <button type="button" class="btn" id="m-simpan">Simpan</button>
+        <button type="button" class="btn" id="m-simpan-wa" style="background:#16a34a;" hidden>Simpan & Kirim WA</button>
+        <button type="button" class="btn kecil" id="m-batal">Batal</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js?v=2"></script>
+  <script>
+    const T = {
+      pengaduan: ['Pengaduan Masyarakat', ['tiket', 'kategori', 'nama', 'kontak', 'isi', 'anonim', 'status'], 'tanggapan', 0],
+      buku_tamu: ['Buku Tamu Umum', ['nama', 'nip', 'jabatan', 'asal', 'permasalahan', 'saran'], 'keterangan', 1],
+      btk: ['Buku Tamu Khusus', ['nama', 'nip', 'jabatan', 'asal', 'maksud', 'temuan', 'tindak_lanjut'], 'keterangan', 1],
+      btkp: ['Buku Tamu Khusus Pengawas', ['nama', 'nip', 'jabatan', 'asal', 'maksud', 'temuan', 'tindak_lanjut'], 'keterangan', 1],
+      survei: ['Survei Kepuasan (SKM 9 Unsur)', ['triwulan', 'tahun', 'jenis_kelamin', 'pendidikan', 'pekerjaan', 'jenis_layanan', 'u1', 'u2', 'u3', 'u4', 'u5', 'u6', 'u7', 'u8', 'u9', 'saran'], null, 0]
+    };
+
+    const $ = id => document.getElementById(id);
+    const el = (t, x) => {
+      const e = document.createElement(t);
+      if (x !== undefined) e.textContent = x;
+      return e;
+    };
+
+    let rows = [];
+    let daftarBerita = [];
+    let itemAktif = null;
+    let dataFotoBaru = '';
+
+    for (const k in T) {
+      const o = el('option', T[k][0]);
+      o.value = k;
+      $('pilih').append(o);
+    }
+
+    function getPassword() {
+      return sessionStorage.getItem('sdn05_admin_pw') || '';
+    }
+
+    /* ---------------- NAVIGASI TAB ADMIN ---------------- */
+    document.querySelectorAll('.tab-btn[data-tab]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn[data-tab]').forEach(b => b.classList.remove('aktif'));
+        btn.classList.add('aktif');
+
+        const target = btn.dataset.tab;
+        document.querySelectorAll('.panel-tab').forEach(p => {
+          p.hidden = p.id !== target;
+        });
+
+        if (target === 'tab-berita') muatBerita();
+        if (target === 'tab-layanan') muat();
+      });
+    });
+
+    /* ---------------- KOMPRES & PRATINJAU FOTO BERITA ---------------- */
+    $('b-foto-file').addEventListener('change', e => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = ev => {
+        const img = new Image();
+        img.onload = () => {
+          const maxLebar = 1200;
+          let lebar = img.width;
+          let tinggi = img.height;
+          if (lebar > maxLebar) {
+            tinggi = Math.round((tinggi * maxLebar) / lebar);
+            lebar = maxLebar;
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = lebar;
+          canvas.height = tinggi;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, lebar, tinggi);
+
+          dataFotoBaru = canvas.toDataURL('image/jpeg', 0.82);
+          $('b-gambar').value = '(Foto siap diunggah dari perangkat)';
+          $('img-pratinjau-foto').src = dataFotoBaru;
+          $('wadah-pratinjau-foto').hidden = false;
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    $('btn-hapus-foto').onclick = () => {
+      dataFotoBaru = '';
+      $('b-foto-file').value = '';
+      $('b-gambar').value = '';
+      $('img-pratinjau-foto').src = '';
+      $('wadah-pratinjau-foto').hidden = true;
+    };
+
+    /* ---------------- KELOLA BERITA SEKOLAH ---------------- */
+    function resetFormBerita() {
+      $('b-id').value = '';
+      $('b-judul').value = '';
+      $('b-kategori').value = 'Kegiatan Sekolah';
+      $('b-tanggal').value = '';
+      $('b-penulis').value = 'Admin SDN 05 Tekarang';
+      $('b-status').value = 'Terbit';
+      $('b-isi').value = '';
+      $('btn-hapus-foto').click();
+      $('judul-form-berita').textContent = 'Tulis Berita / Pengumuman Baru';
+      $('btn-terbit-berita').textContent = 'Simpan & Terbitkan Berita';
+      $('btn-reset-berita').hidden = true;
+    }
+
+    $('btn-reset-berita').onclick = resetFormBerita;
+
+    $('btn-terbit-berita').onclick = async () => {
+      const judul = $('b-judul').value.trim();
+      const isi = $('b-isi').value.trim();
+      const pesan = $('pesan-berita');
+      pesan.className = 'pesan-info';
+      pesan.textContent = '';
+
+      if (!judul || !isi) {
+        pesan.textContent = 'Judul dan isi berita wajib diisi.';
+        return;
+      }
+
+      const gambarKirim = dataFotoBaru || ($('b-gambar').value.startsWith('http') ? $('b-gambar').value.trim() : '');
+
+      $('btn-terbit-berita').disabled = true;
+      $('btn-terbit-berita').textContent = 'Menyimpan berita...';
+
+      try {
+        await adminApi('admin_simpan_berita', {
+          password: getPassword(),
+          data: {
+            id: $('b-id').value.trim(),
+            judul: judul,
+            kategori: $('b-kategori').value,
+            tanggal: $('b-tanggal').value.trim(),
+            penulis: $('b-penulis').value.trim() || 'Admin SDN 05 Tekarang',
+            status: $('b-status').value,
+            gambar: gambarKirim,
+            isi: isi
+          }
+        });
+
+        pesan.className = 'pesan-info pesan-sukses';
+        pesan.textContent = 'Berita berhasil disimpan dan diperbarui!';
+        resetFormBerita();
+        muatBerita();
+      } catch (err) {
+        pesan.textContent = 'Gagal menyimpan berita: ' + err.message;
+      } finally {
+        $('btn-terbit-berita').disabled = false;
+        $('btn-terbit-berita').textContent = 'Simpan & Terbitkan Berita';
+      }
+    };
+
+    async function muatBerita() {
+      const tb = $('tb-berita');
+      tb.innerHTML = '<tr><td style="padding:18px;text-align:center;">Memuat daftar berita...</td></tr>';
+
+      try {
+        const res = await adminApi('admin_list', {
+          password: getPassword(),
+          tabel: 'berita'
+        });
+
+        daftarBerita = res.data || [];
+        tb.replaceChildren();
+
+        const h = el('tr');
+        ['No', 'Foto', 'Tanggal', 'Judul & Ringkasan', 'Kategori', 'Status', 'Aksi']
+          .forEach(c => h.append(el('th', c.toUpperCase())));
+        tb.append(h);
+
+        if (daftarBerita.length === 0) {
+          const tr = el('tr');
+          const td = el('td', 'Belum ada berita yang ditulis. Silakan tulis berita pertama di formulir atas.');
+          td.colSpan = 7;
+          td.style.textAlign = 'center';
+          td.style.padding = '20px';
+          tr.append(td);
+          tb.append(tr);
+          return;
+        }
+
+        daftarBerita.forEach((b, idx) => {
+          const tr = el('tr');
+          tr.append(el('td', daftarBerita.length - idx));
+
+          const tdFoto = el('td');
+          if (b.gambar) {
+            const im = el('img');
+            im.src = b.gambar;
+            im.alt = 'Foto';
+            tdFoto.append(im);
+          } else {
+            tdFoto.textContent = '-';
+          }
+          tr.append(tdFoto);
+
+          tr.append(el('td', b.tanggal || b.created_at || '-'));
+
+          const tdJudul = el('td');
+          const judulEl = el('div', b.judul || '');
+          judulEl.style.fontWeight = '700';
+          judulEl.style.marginBottom = '4px';
+          const ringkasEl = el('div', b.ringkasan || '');
+          ringkasEl.style.fontSize = '0.8rem';
+          ringkasEl.style.color = '#64748b';
+          tdJudul.append(judulEl, ringkasEl);
+          tr.append(tdJudul);
+
+          tr.append(el('td', b.kategori || '-'));
+
+          const tdSt = el('td');
+          const badge = el('span', b.status || 'Terbit');
+          badge.className = 'lencana-status ' + ((b.status || 'Terbit') === 'Terbit' ? 'st-selesai' : 'st-diterima');
+          tdSt.append(badge);
+          tr.append(tdSt);
+
+          const tdAksi = el('td');
+          const boxBtn = el('div');
+          boxBtn.className = 'aksi-sel';
+
+          const btnEdit = el('button', 'Edit');
+          btnEdit.type = 'button';
+          btnEdit.className = 'btn-ubah';
+          btnEdit.onclick = () => {
+            $('b-id').value = b.id || '';
+            $('b-judul').value = b.judul || '';
+            $('b-kategori').value = b.kategori || 'Kegiatan Sekolah';
+            $('b-tanggal').value = b.tanggal || '';
+            $('b-penulis').value = b.penulis || 'Admin SDN 05 Tekarang';
+            $('b-status').value = b.status || 'Terbit';
+            $('b-isi').value = b.isi || '';
+            dataFotoBaru = '';
+            $('b-foto-file').value = '';
+            $('b-gambar').value = b.gambar || '';
+            if (b.gambar) {
+              $('img-pratinjau-foto').src = b.gambar;
+              $('wadah-pratinjau-foto').hidden = false;
+            } else {
+              $('wadah-pratinjau-foto').hidden = true;
+            }
+            $('judul-form-berita').textContent = 'Edit Artikel Berita';
+            $('btn-terbit-berita').textContent = 'Simpan Perubahan Berita';
+            $('btn-reset-berita').hidden = false;
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          };
+
+          const btnHapus = el('button', 'Hapus');
+          btnHapus.type = 'button';
+          btnHapus.className = 'btn-hapus';
+          btnHapus.onclick = async () => {
+            if (!confirm('Hapus berita "' + (b.judul || '') + '" secara permanen?')) return;
+            try {
+              await adminApi('admin_hapus_berita', {
+                password: getPassword(),
+                id: b.id
+              });
+              muatBerita();
+            } catch (err) {
+              alert('Gagal menghapus berita: ' + err.message);
+            }
+          };
+
+          boxBtn.append(btnEdit, btnHapus);
+          tdAksi.append(boxBtn);
+          tr.append(tdAksi);
+
+          tb.append(tr);
+        });
+      } catch (err) {
+        tb.innerHTML = '<tr><td style="padding:18px;color:#b91c1c;font-weight:700;">' + err.message + '</td></tr>';
+      }
+    }
+
+    $('muat-berita').onclick = muatBerita;
+
+    /* ---------------- GANTI KATA SANDI ---------------- */
+    $('btn-simpan-pw').onclick = async () => {
+      const pwLama = $('pw-lama').value.trim();
+      const pwBaru = $('pw-baru').value.trim();
+      const pwKonf = $('pw-konfirmasi').value.trim();
+      const pesan = $('pesan-pw');
+      pesan.className = 'pesan-info';
+      pesan.textContent = '';
+
+      if (!pwLama || !pwBaru || !pwKonf) {
+        pesan.textContent = 'Lengkapi seluruh kolom kata sandi.';
+        return;
+      }
+      if (pwBaru.length < 6) {
+        pesan.textContent = 'Kata sandi baru minimal 6 karakter.';
+        return;
+      }
+      if (pwBaru !== pwKonf) {
+        pesan.textContent = 'Konfirmasi kata sandi baru tidak cocok.';
+        return;
+      }
+
+      $('btn-simpan-pw').disabled = true;
+      $('btn-simpan-pw').textContent = 'Menyimpan...';
+
+      try {
+        await adminApi('admin_ganti_password', {
+          password_lama: pwLama,
+          password_baru: pwBaru
+        });
+
+        sessionStorage.setItem('sdn05_admin_pw', pwBaru);
+        $('pw-lama').value = '';
+        $('pw-baru').value = '';
+        $('pw-konfirmasi').value = '';
+        pesan.className = 'pesan-info pesan-sukses';
+        pesan.textContent = 'Kata sandi berhasil diperbarui! Gunakan sandi baru ini pada login berikutnya.';
+      } catch (err) {
+        pesan.textContent = 'Gagal: ' + err.message;
+      } finally {
+        $('btn-simpan-pw').disabled = false;
+        $('btn-simpan-pw').textContent = 'Simpan Kata Sandi Baru';
+      }
+    };
+
+    /* ---------------- REKAP DATA LAYANAN (PENGADUAN, BUKU TAMU, SKM) ---------------- */
+    function formatWa(kontak) {
+      let angka = String(kontak || '').replace(/\D/g, '');
+      if (!angka) return '';
+      if (angka.startsWith('0')) angka = '62' + angka.slice(1);
+      else if (angka.startsWith('8')) angka = '62' + angka;
+      return angka.length >= 9 ? angka : '';
+    }
+
+    function buatLinkWa(r, statusOverride, tanggapanOverride) {
+      const noWa = formatWa(r.kontak);
+      if (!noWa) return '';
+      const st = statusOverride || r.status || 'Diproses';
+      const tg = tanggapanOverride !== undefined ? tanggapanOverride : (r.tanggapan || '-');
+      const teks = [
+        'Yth. Bapak/Ibu Pelapor,',
+        'Berikut informasi tindak lanjut pengaduan Anda di *SDN 05 Tekarang*:',
+        '',
+        '• No. Tiket: ' + (r.tiket || '-'),
+        '• Kategori: ' + (r.kategori || '-'),
+        '• Status: *' + st + '*',
+        '• Jawaban Sekolah:',
+        tg,
+        '',
+        'Pantau riwayat pengaduan di:',
+        'https://sdn05tekarang.sch.id/lacak.html'
+      ].join('\n');
+      return 'https://wa.me/' + noWa + '?text=' + encodeURIComponent(teks);
+    }
+
+    async function muat() {
+      const k = $('pilih').value;
+      const [, kol, ket, adaTtd] = T[k];
+      const tb = $('tb');
+      tb.innerHTML = '<tr><td style="padding:18px;text-align:center;">Memuat data dari Google Sheets...</td></tr>';
+
+      try {
+        const res = await adminApi('admin_list', {
+          password: getPassword(),
+          tabel: k
+        });
+
+        rows = res.data || [];
+        tb.replaceChildren();
+
+        const h = el('tr');
+        ['No', 'Waktu', ...kol, ...(adaTtd ? ['Tanda Tangan'] : []), ...(ket ? ['Keterangan / Jawaban Sekolah'] : [])]
+          .forEach(c => h.append(el('th', c.toUpperCase())));
+        tb.append(h);
+
+        if (rows.length === 0) {
+          const trKosong = el('tr');
+          const tdKosong = el('td', 'Belum ada data masuk pada kategori ini.');
+          tdKosong.colSpan = 2 + kol.length + (adaTtd ? 1 : 0) + (ket ? 1 : 0);
+          tdKosong.style.textAlign = 'center';
+          tdKosong.style.padding = '20px';
+          trKosong.append(tdKosong);
+          tb.append(trKosong);
+          return;
+        }
+
+        rows.forEach((r, i) => {
+          const tr = el('tr');
+          tr.append(el('td', rows.length - i), el('td', r.created_at || ''));
+
+          kol.forEach(c => {
+            const td = el('td');
+            if (c === 'status') {
+              const st = String(r[c] || 'Diterima');
+              const badge = el('span', st);
+              badge.className = 'lencana-status ' + (st === 'Selesai' ? 'st-selesai' : st === 'Diproses' ? 'st-diproses' : 'st-diterima');
+              td.append(badge);
+            } else {
+              td.textContent = r[c] ?? '';
+            }
+            tr.append(td);
+          });
+
+          if (adaTtd) {
+            const td = el('td');
+            const urlTtd = String(r.tanda_tangan || '');
+            if (/^(https?:\/\/|data:image\/)/.test(urlTtd)) {
+              const a = el('a');
+              a.href = urlTtd;
+              a.target = '_blank';
+              a.title = 'Klik untuk memperbesar tanda tangan';
+              const im = el('img');
+              im.src = urlTtd;
+              im.alt = 'TTD';
+              a.append(im);
+              td.append(a);
+            }
+            tr.append(td);
+          }
+
+          if (ket) {
+            const td = el('td');
+            const teksKet = el('div', r[ket] || '');
+            td.append(teksKet);
+
+            const wadahBtn = el('div');
+            wadahBtn.className = 'aksi-sel';
+
+            const b = el('button', k === 'pengaduan' ? 'Jawab & Ubah Status' : 'Ubah Keterangan');
+            b.type = 'button';
+            b.className = 'btn-ubah';
+            b.onclick = () => bukaModal(k, r);
+            wadahBtn.append(b);
+
+            if (k === 'pengaduan') {
+              const linkWa = buatLinkWa(r);
+              if (linkWa) {
+                const aWa = el('a', 'Kirim WA');
+                aWa.href = linkWa;
+                aWa.target = '_blank';
+                aWa.className = 'btn-wa';
+                wadahBtn.append(aWa);
+              }
+            }
+
+            td.append(wadahBtn);
+            tr.append(td);
+          }
+
+          tb.append(tr);
+        });
+      } catch (err) {
+        tb.innerHTML = '<tr><td style="padding:18px;color:#b91c1c;font-weight:700;">' + err.message + '</td></tr>';
+      }
+    }
+
+    function bukaModal(tabel, row) {
+      itemAktif = { tabel, row };
+      const isAduan = tabel === 'pengaduan';
+
+      $('modal-judul').textContent = isAduan ? 'Tindak Lanjut Pengaduan' : 'Ubah Keterangan Tamu';
+      $('label-m-isi').textContent = isAduan ? 'Jawaban / Tindak Lanjut Resmi Sekolah' : 'Keterangan / Catatan Admin';
+      $('m-isi').value = isAduan ? (row.tanggapan || '') : (row.keterangan || '');
+
+      $('grup-status').hidden = !isAduan;
+      $('modal-info').hidden = !isAduan;
+
+      if (isAduan) {
+        $('m-status').value = row.status || 'Diterima';
+        $('modal-info').innerHTML =
+          '<strong>Tiket:</strong> ' + (row.tiket || '-') + ' (' + (row.kategori || '-') + ')<br>' +
+          '<strong>Kontak:</strong> ' + (row.kontak || '-') + '<br>' +
+          '<strong>Isi:</strong> ' + (row.isi || '-');
+
+        const adaEmail = String(row.kontak || '').includes('@');
+        $('grup-email').hidden = !adaEmail;
+        $('m-kirim-email').checked = adaEmail;
+
+        const adaWa = Boolean(formatWa(row.kontak));
+        $('m-simpan-wa').hidden = !adaWa;
+      } else {
+        $('grup-email').hidden = true;
+        $('m-simpan-wa').hidden = true;
+      }
+
+      $('modal-box').hidden = false;
+    }
+
+    async function simpanModal(bukaWaSetelahnya) {
+      if (!itemAktif) return;
+      const { tabel, row } = itemAktif;
+      const isAduan = tabel === 'pengaduan';
+      const isiTeks = $('m-isi').value.trim();
+
+      const update = isAduan
+        ? { status: $('m-status').value, tanggapan: isiTeks }
+        : { keterangan: isiTeks };
+
+      const kirimEmail = isAduan && !$('grup-email').hidden && $('m-kirim-email').checked;
+
+      $('m-simpan').disabled = true;
+      $('m-simpan').textContent = 'Menyimpan...';
+
+      try {
+        const res = await adminApi('admin_update', {
+          password: getPassword(),
+          tabel: tabel,
+          id: row.id,
+          update: update,
+          kirim_email: kirimEmail
+        });
+
+        $('modal-box').hidden = true;
+
+        if (bukaWaSetelahnya && isAduan) {
+          const urlWa = buatLinkWa(row, $('m-status').value, isiTeks);
+          if (urlWa) window.open(urlWa, '_blank');
+        } else if (res.email_terkirim) {
+          alert('Jawaban berhasil disimpan dan email notifikasi telah dikirim ke pelapor.');
+        }
+
+        muat();
+      } catch (err) {
+        alert('Gagal menyimpan: ' + err.message);
+      } finally {
+        $('m-simpan').disabled = false;
+        $('m-simpan').textContent = 'Simpan';
+      }
+    }
+
+    $('m-simpan').onclick = () => simpanModal(false);
+    $('m-simpan-wa').onclick = () => simpanModal(true);
+    $('m-batal').onclick = () => { $('modal-box').hidden = true; };
+
+    $('csv').onclick = () => {
+      const k = $('pilih').value;
+      const kol = ['created_at', ...T[k][1], ...(T[k][3] ? ['tanda_tangan'] : []), ...(T[k][2] ? [T[k][2]] : [])];
+      const q = v => {
+        let s = String(v ?? '');
+        if (/^[=+\-@]/.test(s)) s = "'" + s;
+        return '"' + s.replace(/"/g, '""') + '"';
+      };
+      const t = [kol.join(',')].concat(rows.map(r => kol.map(c => q(r[c])).join(','))).join('\n');
+      const a = el('a');
+      a.href = URL.createObjectURL(new Blob(['\ufeff' + t], { type: 'text/csv' }));
+      a.download = k + '_sdn05tekarang.csv';
+      a.click();
+    };
+
+    function tampil() {
+      $('login').hidden = true;
+      $('dash').hidden = false;
+      muatBerita();
+    }
+
+    $('masuk').onclick = async () => {
+      const pw = $('pw').value.trim();
+      if (!pw) {
+        $('pl').textContent = 'Masukkan kata sandi admin terlebih dahulu.';
+        return;
+      }
+      $('masuk').disabled = true;
+      $('masuk').textContent = 'Memeriksa...';
+      $('pl').textContent = '';
+
+      try {
+        await adminApi('admin_list', { password: pw, tabel: 'pengaduan' });
+        sessionStorage.setItem('sdn05_admin_pw', pw);
+        tampil();
+      } catch (err) {
+        $('pl').textContent = 'Login gagal: ' + err.message;
+      } finally {
+        $('masuk').disabled = false;
+        $('masuk').textContent = 'Masuk ke Dashboard';
+      }
+    };
+
+    $('pw').addEventListener('keydown', e => {
+      if (e.key === 'Enter') $('masuk').click();
+    });
+
+    $('keluar').onclick = () => {
+      sessionStorage.removeItem('sdn05_admin_pw');
+      location.reload();
+    };
+
+    $('pilih').onchange = muat;
+    $('muat-ulang').onclick = muat;
+
+    if (getPassword()) {
+      tampil();
+    }
+  </script>
+</body>
+</html>
