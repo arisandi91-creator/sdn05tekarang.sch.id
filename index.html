@@ -1109,7 +1109,22 @@
     /* =====================================================================
        FUNGSI NAVIGASI TAB & MENU MOBILE
        ===================================================================== */
-    function pilihTab(namaTab) {
+    function bacaTabDariUrl() {
+      const daftarTabValid = ['beranda', 'profil', 'berita', 'layanan', 'kontak'];
+      const dariHash = window.location.hash.replace('#', '').toLowerCase();
+      if (daftarTabValid.includes(dariHash)) return dariHash;
+
+      const params = new URLSearchParams(window.location.search);
+      const dariQuery = (params.get('tab') || '').toLowerCase();
+      if (daftarTabValid.includes(dariQuery)) return dariQuery;
+
+      return 'beranda';
+    }
+
+    function pilihTab(namaTab, perbaruiUrl = true) {
+      const daftarTabValid = ['beranda', 'profil', 'berita', 'layanan', 'kontak'];
+      if (!daftarTabValid.includes(namaTab)) namaTab = 'beranda';
+
       const semuaPanel = document.querySelectorAll('.halaman-panel');
       semuaPanel.forEach(panel => panel.classList.add('hidden'));
 
@@ -1127,6 +1142,13 @@
           btn.classList.add('text-slate-700', 'hover:bg-slate-100');
         }
       });
+
+      if (perbaruiUrl && window.history && window.history.replaceState) {
+        const urlBaru = namaTab === 'beranda'
+          ? window.location.pathname + window.location.search
+          : `#${namaTab}`;
+        window.history.replaceState(null, '', urlBaru);
+      }
 
       if (namaTab === 'beranda') {
         setTimeout(() => sesuaikanLebarFacebook('wadah-fb-beranda', 'iframe-fb-beranda', 560, true), 60);
@@ -1330,10 +1352,15 @@
     document.addEventListener('DOMContentLoaded', () => {
       try {
         terapkanKonfigurasi();
-        pilihTab('beranda');
+        pilihTab(bacaTabDariUrl(), false);
       } catch (err) {
         console.error('Gagal menginisialisasi halaman:', err);
       }
+    });
+
+    // Tangani perubahan hash URL saat navigasi balik
+    window.addEventListener('hashchange', () => {
+      pilihTab(bacaTabDariUrl(), false);
     });
 
     // Penyesuaian ulang ukuran Facebook saat layar diubah ukurannya
