@@ -1,11 +1,5 @@
-/* =========================================================
-   TEMA MERAH PUTIH & GOLD - FORMULIR LAYANAN & ADMIN
-   SDN 05 TEKARANG (style.css)
-   ========================================================= */
-
 :root {
   --merah: #b91c1c;
-  --merah-terang: #dc2626;
   --merah-gelap: #7f1d1d;
   --merah-lembut: #fef2f2;
   --merah-garis: #fecaca;
@@ -16,7 +10,6 @@
   --latar: #eef2f6;
   --teks: #1f2937;
   --teks-judul: #111827;
-  --teks-redup: #64748b;
   --garis: #e2e8f0;
 }
 
@@ -38,7 +31,6 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-/* KARTU UTAMA FORMULIR */
 .kartu {
   max-width: 680px;
   margin: 0 auto;
@@ -48,7 +40,264 @@ body {
   border-top: 6px solid var(--merah);
   box-shadow: 0 12px 32px rgba(15, 23, 42, 0.07);
   padding: 28px 32px 34px;
-  position: relative;
 }
 
-/* Khusus halaman Admin yang
+body.admin .kartu,
+.kartu.lebar {
+  max-width: 1120px;
+}
+
+.kartu > p:first-child {
+  margin: 0 0 18px;
+}
+
+.kartu > p:first-child a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: var(--merah-lembut);
+  border: 1px solid var(--merah-garis);
+  color: var(--merah);
+  font-size: 0.85rem;
+  font-weight: 700;
+  text-decoration: none;
+  transition: all 0.18s ease;
+}
+
+.kartu > p:first-child a:hover {
+  background: var(--merah);
+  color: var(--putih);
+  border-color: var(--merah);
+}
+
+.kop-sekolah {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  margin-bottom: 12px;
+}
+
+.kop-sekolah img {
+  width: 64px;
+  height: 64px;
+  object-fit: contain;
+  margin-bottom: 8px;
+}
+
+.kop-sekolah .lencana-gold {
+  display: inline-block;
+  padding: 4px 14px;
+  border-radius: 999px;
+  background: var(--emas-muda);
+  border: 1px solid var(--emas-garis);
+  color: #92400e;
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+h1 {
+  margin: 0 0 22px;
+  padding-bottom: 16px;
+  border-bottom: 2px solid #f1f5f9;
+  text-align: center;
+  font-size: clamp(1.25rem, 3.2vw, 1.65rem);
+  font-weight: 800;
+  line-height: 1.35;
+  color: var(--teks-judul);
+}
+
+h1::after {
+  content: '';
+  display: block;
+  width: 64px;
+  height: 3px;
+  margin: 12px auto -18px;
+  border-radius: 99px;
+  background: linear-gradient(90deg, var(--merah), var(--emas));
+}
+
+form {
+  display: flex;
+  flex-direction: column;
+}
+
+label {
+  display: block;
+  margin: 14px 0 6px;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--teks-judul);
+}
+
+input[type="text"],
+input[type="email"],
+input[type="tel"],
+input[type="number"],
+input[type="date"],
+input[type="password"],
+input:not([type]),
+select,
+textarea {
+  display: block;
+  width: 100%;
+  padding: 11px 14px;
+  border: 1.5px solid #cbd5e1;
+  border-radius: 11px;
+  background: #f8fafc;
+  color: var(--teks-judul);
+  font-family: inherit;
+  font-size: 0.95rem;
+  transition: border-color 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  outline: none;
+  background: var(--putih);
+  border-color: var(--merah);
+  box-shadow: 0 0 0 3.5px rgba(185, 28, 28, 0.12);
+}
+
+textarea {
+  resize: vertical;
+  min-height: 88px;
+}
+
+input[type="radio"],
+input[type="checkbox"] {
+  accent-color: var(--merah);
+  width: 17px;
+  height: 17px;
+  cursor: pointer;
+}
+
+.opsi-survei,
+.grup-radio {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 4px;
+}
+
+.opsi-survei label,
+.grup-radio label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 9px 14px;
+  border: 1.5px solid var(--garis);
+  border-radius: 10px;
+  background: #f8fafc;
+  font-weight: 600;
+  font-size: 0.88rem;
+  cursor: pointer;
+}
+
+.opsi-survei label:hover,
+.grup-radio label:hover {
+  border-color: var(--merah-garis);
+  background: var(--merah-lembut);
+}
+
+#ttd {
+  width: 100%;
+  max-width: 100%;
+  height: 165px;
+  display: block;
+  background: #fffdf9;
+  border: 2px dashed #cbd5e1;
+  border-radius: 12px;
+  cursor: crosshair;
+  touch-action: none;
+}
+
+#ttd:hover,
+#ttd:active {
+  border-color: var(--emas);
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 20px;
+  padding: 13px 22px;
+  border: none;
+  border-radius: 12px;
+  background: linear-gradient(135deg, var(--merah) 0%, var(--merah-gelap) 100%);
+  color: var(--putih);
+  font-family: inherit;
+  font-size: 0.96rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 6px 16px rgba(185, 28, 28, 0.22);
+  transition: transform 0.16s ease, box-shadow 0.16s ease;
+}
+
+.btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 8px 20px rgba(185, 28, 28, 0.3);
+}
+
+.btn.kecil {
+  align-self: flex-start;
+  margin-top: 8px;
+  padding: 7px 14px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  border-radius: 9px;
+  background: #f1f5f9;
+  color: #475569;
+  border: 1px solid #cbd5e1;
+  box-shadow: none;
+}
+
+.btn.kecil:hover {
+  background: var(--merah-lembut);
+  color: var(--merah);
+  border-color: var(--merah-garis);
+  box-shadow: none;
+}
+
+#pesan {
+  margin: 16px 0 0;
+  font-size: 0.92rem;
+  font-weight: 700;
+  text-align: center;
+  border-radius: 10px;
+}
+
+#pesan:not(:empty) {
+  padding: 12px 16px;
+  background: var(--emas-muda);
+  border: 1px solid var(--emas-garis);
+  color: #78350f;
+}
+
+@media (max-width: 600px) {
+  body {
+    padding: 0;
+    background: var(--putih);
+  }
+
+  .kartu {
+    border-radius: 0;
+    border-left: none;
+    border-right: none;
+    border-bottom: none;
+    box-shadow: none;
+    padding: 20px 18px 32px;
+  }
+
+  #ttd {
+    height: 150px;
+  }
+}
