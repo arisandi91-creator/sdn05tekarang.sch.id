@@ -3,52 +3,366 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Survei Kepuasan — SDN 05 Tekarang</title>
+  <title>Survei Kepuasan Masyarakat (SKM) — SDN 05 Tekarang</title>
   <link rel="icon" href="logo.png">
-  <link rel="stylesheet" href="style.css?v=2">
+  <link rel="stylesheet" href="style.css?v=3">
+  <style>
+    .sub-judul {
+      text-align: center;
+      font-size: 0.86rem;
+      color: #64748b;
+      margin: -8px 0 18px;
+    }
+
+    .bagian-judul {
+      margin: 22px 0 10px;
+      padding: 8px 14px;
+      border-radius: 10px;
+      background: var(--merah-lembut);
+      border-left: 4px solid var(--merah);
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: var(--merah);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .grid-profil {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0 14px;
+    }
+
+    .kartu-unsur {
+      margin-top: 14px;
+      padding: 14px 16px;
+      border-radius: 14px;
+      background: #f8fafc;
+      border: 1.5px solid var(--garis);
+    }
+
+    .tanya-unsur {
+      margin: 0 0 10px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--teks-judul);
+      line-height: 1.45;
+    }
+
+    .kode-u {
+      display: inline-block;
+      padding: 2px 8px;
+      margin-right: 6px;
+      border-radius: 6px;
+      background: var(--emas-muda);
+      border: 1px solid var(--emas-garis);
+      color: #92400e;
+      font-size: 0.78rem;
+      font-weight: 800;
+    }
+
+    .opsi-skala {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    .pilihan-radio {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      margin: 0;
+      padding: 10px 8px;
+      border-radius: 10px;
+      background: var(--putih);
+      border: 1.5px solid #cbd5e1;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--teks);
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .pilihan-radio input {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .pilihan-radio .angka {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      margin-bottom: 4px;
+      border-radius: 999px;
+      background: #f1f5f9;
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: #475569;
+    }
+
+    .pilihan-radio:has(input:checked) {
+      background: #fef2f2;
+      border-color: var(--merah);
+      color: var(--merah);
+      box-shadow: 0 2px 8px rgba(185, 28, 28, 0.12);
+    }
+
+    .pilihan-radio:has(input:checked) .angka {
+      background: var(--merah);
+      color: var(--putih);
+    }
+
+    .kotak-selesai {
+      margin-top: 20px;
+      padding: 18px;
+      border-radius: 14px;
+      background: #dcfce7;
+      border: 1.5px solid #86efac;
+      color: #166534;
+      text-align: center;
+      font-weight: 700;
+    }
+
+    .kotak-selesai[hidden] {
+      display: none;
+    }
+
+    @media (max-width: 600px) {
+      .grid-profil {
+        grid-template-columns: 1fr;
+      }
+      .opsi-skala {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+  </style>
 </head>
 <body>
   <div class="kartu">
-    <p><a href="index.html#layanan">← Menu layanan</a></p>
+    <p><a href="index.html">← Menu layanan</a></p>
 
     <div class="kop-sekolah">
-      <img src="logo.png" alt="Logo SDN 05 Tekarang" width="64" height="64" style="width:64px;height:64px;object-fit:contain;">
-      <span class="lencana-gold">Layanan Digital Sekolah</span>
+      <img src="logo.png" alt="Logo SDN 05 Tekarang" width="64" height="64">
+      <span class="lencana-gold">Standar PermenPANRB No. 14/2017</span>
     </div>
 
-    <h1>SURVEI KEPUASAN<br>SDN 05 TEKARANG</h1>
+    <h1>SURVEI KEPUASAN MASYARAKAT<br>SDN 05 TEKARANG</h1>
+    <p class="sub-judul">Penilaian Anda menjadi dasar peningkatan mutu pelayanan pendidikan kami.</p>
 
-    <form data-tabel="survei">
-      <div id="nilai"></div>
+    <form id="form-skm">
+      <div class="bagian-judul">A. Profil Responden</div>
 
-      <script>
-        [
-          ['nilai_layanan', 'Kecepatan layanan'],
-          ['nilai_keramahan', 'Keramahan petugas'],
-          ['nilai_kebersihan', 'Kebersihan dan kenyamanan']
-        ].forEach(([n, t]) => {
-          document.getElementById('nilai').insertAdjacentHTML(
-            'beforeend',
-            '<label>' + t + ' (1 = kurang, 5 = sangat baik) *</label>' +
-            '<div class="opsi-survei">' +
-              [1, 2, 3, 4, 5].map(i =>
-                '<label><input type="radio" name="' + n + '" value="' + i + '" required> ' + i + '</label>'
-              ).join('') +
-            '</div>'
-          );
-        });
-      </script>
+      <div class="grid-profil">
+        <div>
+          <label for="jenis_kelamin">Jenis Kelamin *</label>
+          <select id="jenis_kelamin" required>
+            <option value="">-- Pilih --</option>
+            <option value="Laki-laki">Laki-laki</option>
+            <option value="Perempuan">Perempuan</option>
+          </select>
+        </div>
 
-      <label>Saran</label>
-      <textarea name="saran" rows="3" placeholder="Tuliskan saran atau masukan untuk peningkatan mutu layanan sekolah (opsional)"></textarea>
+        <div>
+          <label for="pendidikan">Pendidikan Terakhir *</label>
+          <select id="pendidikan" required>
+            <option value="">-- Pilih --</option>
+            <option value="SD">SD / Sederajat</option>
+            <option value="SMP">SMP / Sederajat</option>
+            <option value="SMA/SMK">SMA / SMK / Sederajat</option>
+            <option value="D1-D3">Diploma (D1 / D2 / D3)</option>
+            <option value="S1">Sarjana (S1 / D4)</option>
+            <option value="S2/S3">Pascasarjana (S2 / S3)</option>
+          </select>
+        </div>
 
-      <button type="submit" class="btn">Kirim Penilaian</button>
+        <div>
+          <label for="pekerjaan">Pekerjaan Utama *</label>
+          <select id="pekerjaan" required>
+            <option value="">-- Pilih --</option>
+            <option value="PNS/ASN">PNS / PPPK / ASN</option>
+            <option value="TNI/Polri">TNI / Polri</option>
+            <option value="Pegawai Swasta">Pegawai Swasta</option>
+            <option value="Wiraswasta/Pedagang">Wiraswasta / Pedagang</option>
+            <option value="Petani/Nelayan">Petani / Pekebun / Nelayan</option>
+            <option value="Ibu Rumah Tangga">Ibu Rumah Tangga</option>
+            <option value="Pelajar/Mahasiswa">Pelajar / Mahasiswa</option>
+            <option value="Lainnya">Lainnya</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="jenis_layanan">Jenis Layanan yang Diterima *</label>
+          <select id="jenis_layanan" required>
+            <option value="">-- Pilih --</option>
+            <option value="Administrasi / Surat Keterangan">Administrasi / Surat Keterangan</option>
+            <option value="Mutasi / PPDB Siswa">Mutasi / PPDB Siswa</option>
+            <option value="Konsultasi / Buku Tamu">Konsultasi / Buku Tamu</option>
+            <option value="Layanan Pengaduan">Layanan Pengaduan</option>
+            <option value="Layanan Informasi Sekolah">Layanan Informasi Sekolah</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="bagian-judul">B. Penilaian 9 Unsur Pelayanan</div>
+      <div id="wadah-unsur"></div>
+
+      <label for="saran">Saran dan Masukan Perbaikan Layanan</label>
+      <textarea id="saran" rows="3" placeholder="Tuliskan kritik, saran, atau harapan Bapak/Ibu untuk pelayanan SDN 05 Tekarang..."></textarea>
+
+      <button type="submit" class="btn" id="btn-kirim">Kirim Survei SKM</button>
     </form>
 
     <p id="pesan"></p>
+    <div class="kotak-selesai" id="kotak-selesai" hidden>
+      Terima kasih! Penilaian Survei Kepuasan Masyarakat (SKM) Anda telah tercatat pada rekapitulasi triwulan sekolah.
+    </div>
   </div>
 
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="app.js"></script>
+  <script>
+    const DAFTAR_UNSUR = [
+      {
+        kode: 'U1',
+        nama: 'u1',
+        tanya: 'Bagaimana pendapat Bapak/Ibu tentang kesesuaian persyaratan pelayanan dengan jenis pelayanannya di SDN 05 Tekarang?',
+        opsi: ['Tidak sesuai', 'Kurang sesuai', 'Sesuai', 'Sangat sesuai']
+      },
+      {
+        kode: 'U2',
+        nama: 'u2',
+        tanya: 'Bagaimana pemahaman Bapak/Ibu tentang kemudahan prosedur pelayanan di sekolah ini?',
+        opsi: ['Tidak mudah', 'Kurang mudah', 'Mudah', 'Sangat mudah']
+      },
+      {
+        kode: 'U3',
+        nama: 'u3',
+        tanya: 'Bagaimana pendapat Bapak/Ibu tentang kecepatan waktu dalam memberikan pelayanan?',
+        opsi: ['Tidak cepat', 'Kurang cepat', 'Cepat', 'Sangat cepat']
+      },
+      {
+        kode: 'U4',
+        nama: 'u4',
+        tanya: 'Bagaimana pendapat Bapak/Ibu tentang kewajaran biaya/tarif dalam pelayanan (kesesuaian ketentuan / bebas pungutan liar)?',
+        opsi: ['Tidak wajar', 'Kurang wajar', 'Wajar', 'Gratis / Sangat wajar']
+      },
+      {
+        kode: 'U5',
+        nama: 'u5',
+        tanya: 'Bagaimana pendapat Bapak/Ibu tentang kesesuaian hasil pelayanan yang diberikan dengan standar yang dijanjikan?',
+        opsi: ['Tidak sesuai', 'Kurang sesuai', 'Sesuai', 'Sangat sesuai']
+      },
+      {
+        kode: 'U6',
+        nama: 'u6',
+        tanya: 'Bagaimana pendapat Bapak/Ibu tentang kemampuan dan kecakapan petugas/guru dalam memberikan pelayanan?',
+        opsi: ['Tidak kompeten', 'Kurang kompeten', 'Kompeten', 'Sangat kompeten']
+      },
+      {
+        kode: 'U7',
+        nama: 'u7',
+        tanya: 'Bagaimana pendapat Bapak/Ibu tentang sikap, kesopanan, dan keramahan petugas/guru saat melayani?',
+        opsi: ['Tidak ramah', 'Kurang ramah', 'Ramah', 'Sangat ramah']
+      },
+      {
+        kode: 'U8',
+        nama: 'u8',
+        tanya: 'Bagaimana pendapat Bapak/Ibu tentang kualitas penanganan pengaduan, saran, dan masukan di sekolah ini?',
+        opsi: ['Tidak ditangani', 'Kurang berfungsi', 'Berfungsi baik', 'Dikelola sangat baik']
+      },
+      {
+        kode: 'U9',
+        nama: 'u9',
+        tanya: 'Bagaimana pendapat Bapak/Ibu tentang kualitas kenyamanan dan kebersihan sarana prasarana pelayanan di sekolah?',
+        opsi: ['Buruk', 'Cukup', 'Baik', 'Sangat baik']
+      }
+    ];
+
+    const wadah = document.getElementById('wadah-unsur');
+
+    DAFTAR_UNSUR.forEach(item => {
+      const box = document.createElement('div');
+      box.className = 'kartu-unsur';
+
+      const judul = document.createElement('p');
+      judul.className = 'tanya-unsur';
+      judul.innerHTML = '<span class="kode-u">' + item.kode + '</span>' + item.tanya + ' *';
+      box.append(judul);
+
+      const grid = document.createElement('div');
+      grid.className = 'opsi-skala';
+
+      item.opsi.forEach((labelTeks, idx) => {
+        const nilai = String(idx + 1);
+        const lbl = document.createElement('label');
+        lbl.className = 'pilihan-radio';
+
+        const radio = document.createElement('input');
+        radio.type = 'radio';
+        radio.name = item.nama;
+        radio.value = nilai;
+        if (idx === 0) radio.required = true;
+
+        const angka = document.createElement('span');
+        angka.className = 'angka';
+        angka.textContent = nilai;
+
+        const ket = document.createElement('span');
+        ket.textContent = labelTeks;
+
+        lbl.append(radio, angka, ket);
+        grid.append(lbl);
+      });
+
+      box.append(grid);
+      wadah.append(box);
+    });
+
+    document.getElementById('form-skm').addEventListener('submit', async function(e) {
+      e.preventDefault();
+      const btn = document.getElementById('btn-kirim');
+      const pesan = document.getElementById('pesan');
+      const kotakSelesai = document.getElementById('kotak-selesai');
+
+      const dataKirim = {
+        jenis_kelamin: document.getElementById('jenis_kelamin').value,
+        pendidikan: document.getElementById('pendidikan').value,
+        pekerjaan: document.getElementById('pekerjaan').value,
+        jenis_layanan: document.getElementById('jenis_layanan').value,
+        saran: document.getElementById('saran').value.trim()
+      };
+
+      for (let i = 1; i <= 9; i++) {
+        const terpilih = document.querySelector('input[name="u' + i + '"]:checked');
+        if (!terpilih) {
+          pesan.textContent = 'Mohon lengkapi penilaian untuk semua unsur (U1 sampai U9).';
+          return;
+        }
+        dataKirim['u' + i] = terpilih.value;
+      }
+
+      btn.disabled = true;
+      btn.textContent = 'Mengirim survei...';
+      pesan.textContent = '';
+      kotakSelesai.hidden = true;
+
+      try {
+        await simpanLayanan('survei', dataKirim);
+        kotakSelesai.hidden = false;
+        this.reset();
+        kotakSelesai.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      } catch (err) {
+        pesan.textContent = 'Gagal mengirim survei: ' + err.message;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Kirim Survei SKM';
+      }
+    });
+  </script>
 </body>
 </html>

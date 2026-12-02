@@ -5,52 +5,161 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Buku Tamu Khusus Pengawas — SDN 05 Tekarang</title>
   <link rel="icon" href="logo.png">
-  <link rel="stylesheet" href="style.css?v=2">
+  <link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
   <div class="kartu">
-    <p><a href="index.html#layanan">← Menu layanan</a></p>
+    <p><a href="index.html">← Menu layanan</a></p>
 
     <div class="kop-sekolah">
-      <img src="logo.png" alt="Logo SDN 05 Tekarang" width="64" height="64" style="width:64px;height:64px;object-fit:contain;">
+      <img src="logo.png" alt="Logo SDN 05 Tekarang" width="64" height="64">
       <span class="lencana-gold">Layanan Digital Sekolah</span>
     </div>
 
     <h1>BUKU TAMU KHUSUS PENGAWAS<br>SDN 05 TEKARANG</h1>
 
-    <form data-tabel="btkp">
-      <label>Nama lengkap *</label>
-      <input name="nama" placeholder="Masukkan nama lengkap pengawas beserta gelar" required>
+    <form id="form-btkp">
+      <label for="nama">Nama lengkap Pengawas *</label>
+      <input id="nama" type="text" placeholder="Masukkan nama lengkap beserta gelar" required>
 
-      <label>NIP</label>
-      <input name="nip" inputmode="numeric" placeholder="Masukkan NIP Pengawas (opsional)">
+      <label for="nip">NIP *</label>
+      <input id="nip" type="text" placeholder="Masukkan NIP Pengawas" required>
 
-      <label>Jabatan *</label>
-      <input name="jabatan" placeholder="Contoh: Pengawas Sekolah Pembina / Pengawas SD" required>
+      <label for="jabatan">Jabatan *</label>
+      <input id="jabatan" type="text" value="Pengawas Sekolah" placeholder="Contoh: Pengawas Sekolah / Pengawas Pembina" required>
 
-      <label>Asal instansi *</label>
-      <input name="asal" placeholder="Contoh: Korwil Kec. Tekarang / Disdikbud Kab. Sambas" required>
+      <label for="asal">Unit kerja / instansi *</label>
+      <input id="asal" type="text" placeholder="Contoh: Dinas Pendidikan dan Kebudayaan" required>
 
-      <label>Maksud kunjungan *</label>
-      <textarea name="maksud" rows="3" placeholder="Contoh: Supervisi manajerial, supervisi akademik, atau pembinaan guru" required></textarea>
+      <label for="maksud">Maksud / tujuan supervisi *</label>
+      <textarea id="maksud" rows="3" placeholder="Contoh: Supervisi Akademik / Manajerial / Monitoring" required></textarea>
 
-      <label>Temuan</label>
-      <textarea name="temuan" rows="3" placeholder="Catatan hasil supervisi atau pembinaan (opsional)"></textarea>
+      <label for="temuan">Temuan / hasil pembinaan</label>
+      <textarea id="temuan" rows="3" placeholder="Tuliskan temuan atau hasil pembinaan pengawas"></textarea>
 
-      <label>Tindak lanjut</label>
-      <textarea name="tindak_lanjut" rows="3" placeholder="Rekomendasi atau saran tindak lanjut bagi sekolah (opsional)"></textarea>
+      <label for="tindak_lanjut">Saran / tindak lanjut pembinaan</label>
+      <textarea id="tindak_lanjut" rows="3" placeholder="Tuliskan rekomendasi atau tindak lanjut untuk sekolah"></textarea>
 
-      <label>Tanda tangan * (gambar dengan jari)</label>
-      <canvas id="ttd" width="400" height="150"></canvas>
-      <button type="button" class="btn kecil" id="hapus-ttd">Hapus tanda tangan</button>
+      <label for="ttd">Tanda tangan * (gambar dengan jari)</label>
+      <canvas id="ttd"></canvas>
+      <button type="button" class="btn kecil" id="hapus-ttd">Hapus Tanda Tangan</button>
 
-      <button type="submit" class="btn">Kirim Buku Tamu Pengawas</button>
+      <button type="submit" class="btn" id="btn-kirim">Kirim Buku Tamu Pengawas</button>
     </form>
 
     <p id="pesan"></p>
   </div>
 
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="app.js"></script>
+  <script>
+    const $ = id => document.getElementById(id);
+    const canvas = $('ttd');
+    const ctx = canvas.getContext('2d');
+    let sedangGambar = false;
+    let sudahTtd = false;
+    let lebarTerakhir = 0;
+
+    function aturCanvas() {
+      const rect = canvas.getBoundingClientRect();
+      if (!rect.width || rect.width === lebarTerakhir) return;
+      lebarTerakhir = rect.width;
+      const ratio = Math.max(window.devicePixelRatio || 1, 1);
+      canvas.width = rect.width * ratio;
+      canvas.height = rect.height * ratio;
+      ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+      ctx.lineWidth = 2.4;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.strokeStyle = '#111827';
+    }
+
+    function posisiTitik(e) {
+      const rect = canvas.getBoundingClientRect();
+      const sumber = e.touches ? e.touches[0] : e;
+      return {
+        x: sumber.clientX - rect.left,
+        y: sumber.clientY - rect.top
+      };
+    }
+
+    function mulaiGambar(e) {
+      e.preventDefault();
+      sedangGambar = true;
+      sudahTtd = true;
+      const p = posisiTitik(e);
+      ctx.beginPath();
+      ctx.moveTo(p.x, p.y);
+    }
+
+    function gerakGambar(e) {
+      if (!sedangGambar) return;
+      e.preventDefault();
+      const p = posisiTitik(e);
+      ctx.lineTo(p.x, p.y);
+      ctx.stroke();
+    }
+
+    function selesaiGambar() {
+      sedangGambar = false;
+    }
+
+    function bersihkanTtd() {
+      ctx.save();
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.restore();
+      sudahTtd = false;
+    }
+
+    aturCanvas();
+    window.addEventListener('resize', aturCanvas);
+
+    canvas.addEventListener('mousedown', mulaiGambar);
+    canvas.addEventListener('mousemove', gerakGambar);
+    window.addEventListener('mouseup', selesaiGambar);
+
+    canvas.addEventListener('touchstart', mulaiGambar, { passive: false });
+    canvas.addEventListener('touchmove', gerakGambar, { passive: false });
+    canvas.addEventListener('touchend', selesaiGambar);
+
+    $('hapus-ttd').addEventListener('click', bersihkanTtd);
+
+    $('form-btkp').addEventListener('submit', async function(e) {
+      e.preventDefault();
+      const pesan = $('pesan');
+      const btn = $('btn-kirim');
+
+      if (!sudahTtd) {
+        pesan.textContent = 'Silakan bubuhkan tanda tangan terlebih dahulu pada kotak yang tersedia.';
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = 'Menyimpan data...';
+      pesan.textContent = '';
+
+      try {
+        await simpanLayanan('btkp', {
+          nama: $('nama').value.trim(),
+          nip: $('nip').value.trim(),
+          jabatan: $('jabatan').value.trim(),
+          asal: $('asal').value.trim(),
+          maksud: $('maksud').value.trim(),
+          temuan: $('temuan').value.trim(),
+          tindak_lanjut: $('tindak_lanjut').value.trim(),
+          tanda_tangan: canvas.toDataURL('image/png')
+        });
+
+        pesan.textContent = 'Terima kasih! Data Buku Tamu Khusus Pengawas berhasil disimpan.';
+        this.reset();
+        bersihkanTtd();
+      } catch (err) {
+        pesan.textContent = 'Gagal menyimpan: ' + err.message;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Kirim Buku Tamu Pengawas';
+      }
+    });
+  </script>
 </body>
 </html>

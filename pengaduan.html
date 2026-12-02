@@ -5,54 +5,213 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Layanan Pengaduan — SDN 05 Tekarang</title>
   <link rel="icon" href="logo.png">
-  <link rel="stylesheet" href="style.css?v=2">
+  <link rel="stylesheet" href="style.css?v=3">
+  <style>
+    .opsi-anonim {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 12px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      background: #f8fafc;
+      border: 1.5px solid var(--garis);
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .kotak-tiket {
+      margin-top: 22px;
+      padding: 20px;
+      border-radius: 16px;
+      background: #fefce8;
+      border: 2px solid var(--emas-garis);
+      text-align: center;
+    }
+
+    .kotak-tiket[hidden] {
+      display: none;
+    }
+
+    .kotak-tiket .judul-sukses {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: #854d0e;
+      margin: 0 0 8px;
+    }
+
+    .nomor-tiket-besar {
+      display: inline-block;
+      padding: 8px 18px;
+      margin: 4px 0 12px;
+      border-radius: 10px;
+      background: var(--putih);
+      border: 1.5px dashed var(--merah);
+      font-size: 1.25rem;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      color: var(--merah);
+    }
+
+    .aksi-tiket {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    .aksi-tiket .btn {
+      margin-top: 0;
+      padding: 10px 16px;
+      font-size: 0.86rem;
+      text-decoration: none;
+    }
+
+    .btn-salin {
+      background: var(--putih) !important;
+      color: var(--teks-judul) !important;
+      border: 1.5px solid #cbd5e1 !important;
+      box-shadow: none !important;
+    }
+
+    .btn-salin:hover {
+      background: #f1f5f9 !important;
+    }
+
+    .info-lacak {
+      margin: 12px 0 0;
+      font-size: 0.82rem;
+      color: #713f12;
+    }
+  </style>
 </head>
 <body>
   <div class="kartu">
-    <p><a href="index.html#layanan">← Menu layanan</a></p>
+    <p><a href="index.html">← Menu layanan</a></p>
 
     <div class="kop-sekolah">
-      <img src="logo.png" alt="Logo SDN 05 Tekarang" width="64" height="64" style="width:64px;height:64px;object-fit:contain;">
+      <img src="logo.png" alt="Logo SDN 05 Tekarang" width="64" height="64">
       <span class="lencana-gold">Layanan Digital Sekolah</span>
     </div>
 
-    <h1>PENGADUAN<br>SDN 05 TEKARANG</h1>
+    <h1>PENGADUAN MASYARAKAT<br>SDN 05 TEKARANG</h1>
 
-    <form data-tabel="pengaduan" data-tiket="1">
-      <label>Kategori *</label>
-      <select name="kategori" required>
-        <option value="">Pilih kategori pengaduan</option>
-        <option>Sarana dan prasarana</option>
-        <option>Pembelajaran</option>
-        <option>Keamanan</option>
-        <option>Pelayanan</option>
-        <option>Perundungan</option>
-        <option>Lainnya</option>
+    <form id="form-pengaduan">
+      <label for="kategori">Kategori Pengaduan *</label>
+      <select id="kategori" required>
+        <option value="">-- Pilih Kategori Pengaduan --</option>
+        <option value="Pelayanan Administrasi">Pelayanan Administrasi</option>
+        <option value="Proses Pembelajaran">Proses Pembelajaran</option>
+        <option value="Sarana dan Prasarana">Sarana dan Prasarana</option>
+        <option value="Kedisiplinan dan Tata Tertib">Kedisiplinan dan Tata Tertib</option>
+        <option value="Saran dan Masukan Umum">Saran dan Masukan Umum</option>
+        <option value="Lainnya">Lainnya</option>
       </select>
 
-      <label>Nama (boleh dikosongkan)</label>
-      <input name="nama" placeholder="Masukkan nama pelapor (opsional)">
+      <label class="opsi-anonim">
+        <input type="checkbox" id="anonim">
+        <span>Kirim sebagai Anonim (rahasiakan nama saya)</span>
+      </label>
 
-      <label>Kontak (HP atau email, boleh dikosongkan)</label>
-      <input name="kontak" placeholder="Contoh: 0812xxxx atau email@contoh.com (opsional)">
+      <label for="nama">Nama Lengkap *</label>
+      <input id="nama" type="text" placeholder="Masukkan nama lengkap Anda" required>
 
-      <label>Isi pengaduan *</label>
-      <textarea name="isi" rows="5" placeholder="Jelaskan detail laporan, waktu kejadian, atau hal yang perlu ditindaklanjuti" required></textarea>
+      <label for="kontak">No. WhatsApp atau Email (untuk menerima balasan) *</label>
+      <input id="kontak" type="text" placeholder="Contoh: 081234567890 atau nama@email.com" required>
 
-      <div class="grup-radio" style="margin-top: 14px;">
-        <label>
-          <input type="checkbox" name="anonim" value="1">
-          Kirim tanpa nama (anonim)
-        </label>
-      </div>
+      <label for="isi">Isi Pengaduan / Laporan *</label>
+      <textarea id="isi" rows="5" placeholder="Tuliskan kronologi, saran, atau pengaduan Anda secara jelas..." required></textarea>
 
-      <button type="submit" class="btn">Kirim Pengaduan</button>
+      <button type="submit" class="btn" id="btn-kirim">Kirim Pengaduan</button>
     </form>
 
     <p id="pesan"></p>
+
+    <div class="kotak-tiket" id="kotak-tiket" hidden>
+      <p class="judul-sukses">Pengaduan Berhasil Dikirim! Simpan Nomor Tiket Anda:</p>
+      <div class="nomor-tiket-besar" id="tampil-tiket">-</div>
+
+      <div class="aksi-tiket">
+        <button type="button" class="btn btn-salin" id="btn-salin">Salin Nomor Tiket</button>
+        <a href="lacak.html" class="btn" id="link-lacak">Lacak Status Pengaduan →</a>
+      </div>
+
+      <p class="info-lacak" id="ket-kontak">Gunakan nomor tiket di atas pada menu Lacak Pengaduan untuk melihat status dan jawaban resmi sekolah.</p>
+    </div>
   </div>
 
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="app.js"></script>
+  <script>
+    const $ = id => document.getElementById(id);
+
+    $('anonim').addEventListener('change', function() {
+      if (this.checked) {
+        $('nama').value = '';
+        $('nama').disabled = true;
+        $('nama').required = false;
+        $('nama').placeholder = 'Identitas dirahasiakan (Anonim)';
+      } else {
+        $('nama').disabled = false;
+        $('nama').required = true;
+        $('nama').placeholder = 'Masukkan nama lengkap Anda';
+      }
+    });
+
+    $('form-pengaduan').addEventListener('submit', async function(e) {
+      e.preventDefault();
+
+      const btn = $('btn-kirim');
+      const pesan = $('pesan');
+      const kotakTiket = $('kotak-tiket');
+      const kontakVal = $('kontak').value.trim();
+
+      btn.disabled = true;
+      btn.textContent = 'Mengirim pengaduan...';
+      pesan.textContent = '';
+      kotakTiket.hidden = true;
+
+      try {
+        const res = await simpanLayanan('pengaduan', {
+          kategori: $('kategori').value,
+          nama: $('anonim').checked ? 'Anonim' : $('nama').value.trim(),
+          kontak: kontakVal,
+          isi: $('isi').value.trim(),
+          anonim: $('anonim').checked ? '1' : '0'
+        });
+
+        const kodeTiket = res.tiket || '-';
+        $('tampil-tiket').textContent = kodeTiket;
+        $('link-lacak').href = 'lacak.html?tiket=' + encodeURIComponent(kodeTiket);
+
+        if (kontakVal.includes('@')) {
+          $('ket-kontak').textContent = 'Bukti nomor tiket juga telah dikirim otomatis ke email Anda. Simpan kode ini untuk memantau balasan sekolah.';
+        } else {
+          $('ket-kontak').textContent = 'Simpan nomor tiket di atas untuk memantau perkembangan dan jawaban resmi sekolah di menu Lacak Pengaduan.';
+        }
+
+        kotakTiket.hidden = false;
+        this.reset();
+        $('nama').disabled = false;
+        $('nama').required = true;
+        $('nama').placeholder = 'Masukkan nama lengkap Anda';
+        kotakTiket.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      } catch (err) {
+        pesan.textContent = 'Gagal mengirim: ' + err.message;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Kirim Pengaduan';
+      }
+    });
+
+    $('btn-salin').addEventListener('click', function() {
+      const kode = $('tampil-tiket').textContent;
+      navigator.clipboard.writeText(kode).then(() => {
+        this.textContent = 'Tersalin!';
+        setTimeout(() => { this.textContent = 'Salin Nomor Tiket'; }, 2000);
+      });
+    });
+  </script>
 </body>
 </html>

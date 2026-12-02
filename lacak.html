@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lacak Pengaduan — SDN 05 Tekarang</title>
+  <link rel="icon" href="logo.png">
+  <link rel="stylesheet" href="style.css?v=3">
+  <style>
+    .kotak-cari {
+      display: flex;
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    .kotak-cari input {
+      flex: 1;
+      text-transform: uppercase;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+
+    .kotak-cari .btn {
+      margin-top: 0;
+      white-space: nowrap;
+      padding: 11px 20px;
+    }
+
+    .hasil-tiket {
+      margin-top: 22px;
+      padding: 20px;
+      border-radius: 16px;
+      background: #f8fafc;
+      border: 1.5px solid var(--garis);
+    }
+
+    .hasil-tiket[hidden] {
+      display: none;
+    }
+
+    .kepala-tiket {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--garis);
+      margin-bottom: 14px;
+    }
+
+    .kode-tampil {
+      font-size: 1.1rem;
+      font-weight: 800;
+      color: var(--teks-judul);
+      letter-spacing: 0.03em;
+    }
+
+    .lencana-status {
+      display: inline-block;
+      padding: 5px 14px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 800;
+    }
+
+    .st-diterima { background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; }
+    .st-diproses { background: #dbeafe; color: #1e40af; border: 1px solid #93c5fd; }
+    .st-selesai  { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+
+    .rincian-grid {
+      display: grid;
+      grid-template-columns: 140px 1fr;
+      gap: 8px 12px;
+      font-size: 0.9rem;
+    }
+
+    .rincian-grid .lbl {
+      color: #64748b;
+      font-weight: 600;
+    }
+
+    .rincian-grid .val {
+      color: var(--teks-judul);
+      font-weight: 700;
+    }
+
+    .kotak-jawaban {
+      margin-top: 16px;
+      padding: 14px 16px;
+      border-radius: 12px;
+      background: var(--putih);
+      border: 1px solid var(--emas-garis);
+      border-left: 4px solid var(--emas);
+    }
+
+    .kotak-jawaban .judul-jwb {
+      font-size: 0.82rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: #92400e;
+      margin-bottom: 6px;
+    }
+
+    .kotak-jawaban .isi-jwb {
+      margin: 0;
+      font-size: 0.93rem;
+      color: var(--teks);
+      white-space: pre-line;
+    }
+
+    .catatan-privasi {
+      margin-top: 14px;
+      font-size: 0.78rem;
+      color: #64748b;
+      text-align: center;
+    }
+
+    @media (max-width: 520px) {
+      .kotak-cari {
+        flex-direction: column;
+      }
+      .rincian-grid {
+        grid-template-columns: 1fr;
+        gap: 2px;
+      }
+      .rincian-grid .val {
+        margin-bottom: 8px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="kartu">
+    <p><a href="index.html">← Menu layanan</a></p>
+
+    <div class="kop-sekolah">
+      <img src="logo.png" alt="Logo SDN 05 Tekarang" width="64" height="64">
+      <span class="lencana-gold">Layanan Digital Sekolah</span>
+    </div>
+
+    <h1>LACAK PENGADUAN<br>SDN 05 TEKARANG</h1>
+
+    <label for="tiket">Nomor Tiket Pengaduan</label>
+    <div class="kotak-cari">
+      <input id="tiket" type="text" placeholder="Contoh: ADU-20261202-481" autocomplete="off">
+      <button type="button" class="btn" id="btn-cari">Cek Status</button>
+    </div>
+
+    <p id="pesan"></p>
+
+    <div class="hasil-tiket" id="hasil" hidden>
+      <div class="kepala-tiket">
+        <span class="kode-tampil" id="h-tiket">-</span>
+        <span class="lencana-status st-diterima" id="h-status">Diterima</span>
+      </div>
+
+      <div class="rincian-grid">
+        <div class="lbl">Kategori</div>
+        <div class="val" id="h-kategori">-</div>
+
+        <div class="lbl">Tanggal Masuk</div>
+        <div class="val" id="h-tanggal">-</div>
+
+        <div class="lbl">Pembaruan</div>
+        <div class="val" id="h-update">-</div>
+      </div>
+
+      <div class="kotak-jawaban">
+        <div class="judul-jwb">Jawaban / Tindak Lanjut Sekolah</div>
+        <p class="isi-jwb" id="h-tanggapan">-</p>
+      </div>
+
+      <p class="catatan-privasi">Demi menjaga kerahasiaan pelapor, nama dan kontak tidak ditampilkan pada halaman ini.</p>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+  <script>
+    const $ = id => document.getElementById(id);
+
+    async function cekTiket() {
+      const kode = $('tiket').value.trim().toUpperCase();
+      $('hasil').hidden = true;
+
+      if (!kode) {
+        $('pesan').textContent = 'Silakan masukkan nomor tiket pengaduan Anda.';
+        return;
+      }
+
+      $('btn-cari').disabled = true;
+      $('btn-cari').textContent = 'Mencari...';
+      $('pesan').textContent = 'Sedang memeriksa status tiket...';
+
+      try {
+        const res = await lacakPengaduan(kode);
+        const d = res.data;
+
+        $('pesan').textContent = '';
+        $('h-tiket').textContent = d.tiket || kode;
+        $('h-kategori').textContent = d.kategori || '-';
+        $('h-tanggal').textContent = d.tanggal || '-';
+        $('h-update').textContent = d.updated_at || d.tanggal || '-';
+
+        const st = d.status || 'Diterima';
+        const badge = $('h-status');
+        badge.textContent = st;
+        badge.className = 'lencana-status ' + (st === 'Selesai' ? 'st-selesai' : st === 'Diproses' ? 'st-diproses' : 'st-diterima');
+
+        if (d.tanggapan && String(d.tanggapan).trim() !== '') {
+          $('h-tanggapan').textContent = d.tanggapan;
+        } else {
+          $('h-tanggapan').textContent = 'Pengaduan Anda telah tercatat dan sedang menunggu peninjauan / tindak lanjut dari pihak sekolah.';
+        }
+
+        $('hasil').hidden = false;
+      } catch (err) {
+        $('pesan').textContent = err.message;
+      } finally {
+        $('btn-cari').disabled = false;
+        $('btn-cari').textContent = 'Cek Status';
+      }
+    }
+
+    $('btn-cari').onclick = cekTiket;
+    $('tiket').addEventListener('keydown', e => {
+      if (e.key === 'Enter') cekTiket();
+    });
+
+    const params = new URLSearchParams(window.location.search);
+    const tiketUrl = params.get('tiket');
+    if (tiketUrl) {
+      $('tiket').value = tiketUrl;
+      cekTiket();
+    }
+  </script>
+</body>
+</html>
