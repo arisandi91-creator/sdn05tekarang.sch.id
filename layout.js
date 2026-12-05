@@ -21,7 +21,7 @@
       const kelas = aktif
         ? 'bg-tema text-white shadow-xs'
         : 'text-slate-700 hover:bg-slate-100';
-      return `<a href="${item.href}" class="px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold transition ${kelas}">${item.label}</a>`;
+      return `<a href="${item.href}" class="px-3 py-1 rounded-full text-xs font-semibold transition ${kelas}">${item.label}</a>`;
     }).join('');
 
     const tombolMobile = MENU_PORTAL.map(item => {
@@ -29,20 +29,20 @@
       const kelas = aktif
         ? 'bg-tema text-white shadow-xs'
         : 'text-slate-700 hover:bg-slate-100';
-      return `<a href="${item.href}" class="w-full text-left px-4 py-2 rounded-xl text-sm font-semibold block transition ${kelas}">${item.labelMobile}</a>`;
+      return `<a href="${item.href}" class="w-full text-left px-3.5 py-2 rounded-xl text-xs font-semibold block transition ${kelas}">${item.labelMobile}</a>`;
     }).join('');
 
     slotHeader.outerHTML = `
-      <!-- 1. PITA IDENTITAS ATAS (RAMPING) -->
-      <div class="bg-tema text-white text-[11px] sm:text-xs border-b-2 border-amber-400/80">
-        <div class="max-w-6xl mx-auto px-4 py-1.5 flex items-center justify-between gap-2">
+      <!-- 1. PITA IDENTITAS ATAS (UKURAN NORMAL) -->
+      <div class="bg-tema text-white text-xs border-b-2 border-amber-400/80">
+        <div class="max-w-6xl mx-auto px-4 py-2 flex items-center justify-between gap-2">
           <div class="flex items-center gap-1.5 min-w-0">
             <span class="inline-flex items-center gap-1.5 font-medium truncate">
               <svg class="w-3.5 h-3.5 shrink-0 text-amber-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
               <span class="truncate">${d.lokasiSingkat}</span>
             </span>
           </div>
-          <div class="hidden sm:flex items-center gap-2.5 text-[11px] opacity-95 shrink-0">
+          <div class="hidden sm:flex items-center gap-2.5 text-xs opacity-95 shrink-0">
             <a href="${d.linkFacebook}" target="_blank" rel="noopener" class="hover:underline font-medium">Facebook</a>
             <span class="opacity-50">•</span>
             <a href="${d.linkInstagram}" target="_blank" rel="noopener" class="hover:underline font-medium">Instagram</a>
@@ -52,23 +52,23 @@
         </div>
       </div>
 
-      <!-- 2. HEADER & NAVIGASI UTAMA (FREEZE / STICKY & RAMPING) -->
+      <!-- 2. HEADER & NAVIGASI UTAMA (PUTIH RAMPING / COMPACT) -->
       <header id="main-header" class="bg-white/95 backdrop-blur-md border-b border-slate-200 sticky top-0 z-50 transition-shadow duration-200 shadow-xs">
-        <div class="max-w-6xl mx-auto px-4 h-14 sm:h-16 flex items-center justify-between gap-3">
-          <a href="index.html" class="flex items-center gap-2.5 group min-w-0">
-            <div class="w-8 h-8 sm:w-10 sm:h-10 flex items-center justify-center shrink-0">
+        <div class="max-w-6xl mx-auto px-4 h-12 flex items-center justify-between gap-3">
+          <a href="index.html" class="flex items-center gap-2 group min-w-0">
+            <div class="w-7 h-7 sm:w-8 sm:h-8 flex items-center justify-center shrink-0">
               <img src="logo.png" alt="Logo ${d.namaSekolah}" class="w-full h-full object-contain"
                    onload="perbaruiFavicon(this.src)"
                    onerror="cobaGambarLain(this, ['logo.png','logo.jpg','logo.jpeg','logo.webp','Logo.png','LOGO.PNG','logo.JPG','logo.JPEG'], () => { this.style.display='none'; this.nextElementSibling.style.display='flex'; });">
-              <div class="hidden w-full h-full items-center justify-center text-tema font-extrabold text-sm sm:text-base">
+              <div class="hidden w-full h-full items-center justify-center text-tema font-extrabold text-xs">
                 SD
               </div>
             </div>
             <div class="min-w-0">
-              <div class="font-extrabold text-slate-900 text-sm sm:text-base leading-tight truncate group-hover-text-tema transition">
+              <div class="font-extrabold text-slate-900 text-xs sm:text-sm leading-tight truncate group-hover-text-tema transition">
                 ${d.namaSekolah}
               </div>
-              <div class="text-[11px] sm:text-xs text-slate-500 font-medium truncate leading-tight">
+              <div class="text-[10px] sm:text-[11px] text-slate-500 font-medium truncate leading-tight">
                 ${d.subjudul}
               </div>
             </div>
@@ -80,14 +80,14 @@
           </nav>
 
           <!-- Tombol Menu Mobile -->
-          <button id="btn-menu-mobile" onclick="toggleMenuMobile()" aria-label="Buka Menu" class="md:hidden p-2 rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-50 active:scale-95 transition cursor-pointer">
-            <svg id="ikon-buka" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
-            <svg id="ikon-tutup" class="w-5 h-5 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+          <button id="btn-menu-mobile" onclick="toggleMenuMobile()" aria-label="Buka Menu" class="md:hidden p-1.5 rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-50 active:scale-95 transition cursor-pointer">
+            <svg id="ikon-buka" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+            <svg id="ikon-tutup" class="w-4 h-4 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
           </button>
         </div>
 
         <!-- Dropdown Menu Mobile -->
-        <div id="menu-mobile" class="hidden md:hidden bg-white border-t border-slate-100 px-4 py-2.5 space-y-1 shadow-lg">
+        <div id="menu-mobile" class="hidden md:hidden bg-white border-t border-slate-100 px-4 py-2 space-y-1 shadow-lg">
           ${tombolMobile}
         </div>
       </header>
