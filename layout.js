@@ -138,10 +138,10 @@
           <!-- Kolom 3: Kanal Resmi -->
           <div class="lg:col-span-3 space-y-2.5">
             <div class="font-bold text-amber-300 text-xs uppercase tracking-wider">Kanal Resmi</div>
-            <ul class="space-y-2 text-rose-100/80 text-xs sm:text-sm">
-              <li><a href="${d.linkFacebook}" target="_blank" rel="noopener" class="hover:text-white transition inline-flex items-center gap-2">Facebook (${d.handleFacebook})</a></li>
-              <li><a href="${d.linkInstagram}" target="_blank" rel="noopener" class="hover:text-white transition inline-flex items-center gap-2">Instagram (${d.handleInstagram})</a></li>
-              <li><a href="${d.linkYouTube}" target="_blank" rel="noopener" class="hover:text-white transition inline-flex items-center gap-2">YouTube (${d.handleYouTube})</a></li>
+            <ul class="space-y-1 text-rose-100/80 text-xs sm:text-sm">
+              <li><a href="${d.linkFacebook}" target="_blank" rel="noopener" class="py-1.5 hover:text-white transition inline-flex items-center gap-2">Facebook (${d.handleFacebook})</a></li>
+              <li><a href="${d.linkInstagram}" target="_blank" rel="noopener" class="py-1.5 hover:text-white transition inline-flex items-center gap-2">Instagram (${d.handleInstagram})</a></li>
+              <li><a href="${d.linkYouTube}" target="_blank" rel="noopener" class="py-1.5 hover:text-white transition inline-flex items-center gap-2">YouTube (${d.handleYouTube})</a></li>
             </ul>
           </div>
         </div>
