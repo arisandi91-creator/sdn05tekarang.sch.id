@@ -69,3 +69,26 @@ body {
   from { opacity: 0; transform: translateY(4px); }
   to { opacity: 1; transform: translateY(0); }
 }
+
+/* Cadangan tinggi header agar halaman tidak melompat saat dimuat (CLS = 0) */
+#slot-header {
+  display: block;
+  min-height: 83px;
+}
+
+/* Penguatan kontras warna merah tema untuk skor Accessibility 100 */
+.bg-tema {
+  background-color: #991b1b !important;
+}
+.bg-tema-gelap,
+.hover-bg-tema-gelap:hover {
+  background-color: #7f1d1d !important;
+}
+.text-tema,
+.group:hover .group-hover-text-tema {
+  color: #991b1b !important;
+}
+.border-tema,
+.hover-border-tema:hover {
+  border-color: #991b1b !important;
+}

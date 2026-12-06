@@ -91,7 +91,7 @@
           <!-- Kolom Foto Gedung Sekolah -->
           <div class="lg:col-span-5">
             <div class="relative rounded-2xl overflow-hidden bg-white border-2 border-amber-200/80 shadow-md aspect-[4/3]">
-              <img id="hero-gambar" src="gedung.jpg" alt="Gedung SDN 05 Tekarang" class="w-full h-full object-cover"
+              <img id="hero-gambar" src="gedung.jpg" alt="Gedung SDN 05 Tekarang" width="900" height="675" fetchpriority="high" decoding="async" class="w-full h-full object-cover"
                    onerror="cobaGambarLain(this, ['gedung.jpg','gedung.jpeg','gedung.png','gedung.webp','Gedung.jpg','GEDUNG.JPG','gedung.JPEG','foto-gedung.jpg','sekolah.jpg'], () => { this.style.display='none'; document.getElementById('hero-placeholder').style.display='flex'; });">
 
               <!-- Placeholder jika foto gedung belum diunggah -->
@@ -159,10 +159,11 @@
 
             <div id="wadah-fb-beranda" class="w-full max-w-full flex justify-center overflow-hidden rounded-xl bg-slate-50 min-h-[540px]">
               <iframe id="iframe-fb-beranda"
-                title="Facebook SDN 05 Tekarang"
-                src="https://www.facebook.com/plugins/page.php?href=https%3A%2F%2Fwww.facebook.com%2Fsdn05tekarang&tabs=timeline&width=300&height=560&small_header=true&adapt_container_width=true&hide_cover=false&show_facepile=false"
-                width="300" height="560" class="max-w-full" style="border:none;overflow:hidden" scrolling="no" frameborder="0"
-                allowfullscreen="true" allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share">
+              title="Linimasa Facebook SDN 05 Tekarang"
+              loading="lazy"
+              src="https://www.facebook.com/plugins/page.php?href=https%3A%2F%2Fwww.facebook.com%2Fsdn05tekarang&tabs=timeline&width=300&height=560&small_header=true&adapt_container_width=true&hide_cover=false&show_facepile=false"
+              width="300" height="560" class="max-w-full" style="border:none; overflow:hidden" scrolling="no" frameborder="0"
+              allowfullscreen="true" allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share">
               </iframe>
             </div>
 
