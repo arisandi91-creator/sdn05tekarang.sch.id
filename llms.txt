@@ -1,0 +1,18 @@
+# SDN 05 Tekarang
+
+> Portal resmi informasi publik, profil sekolah, berita kegiatan, dan layanan administrasi digital Sekolah Dasar Negeri 05 Tekarang (NPSN: 30100630), Kecamatan Tekarang, Kabupaten Sambas, Kalimantan Barat.
+
+## Halaman Utama Portal
+- [Beranda SDN 05 Tekarang](https://sdn05tekarang.sch.id/index.html): Informasi umum, visi sekolah, kabar terbaru, dan akses cepat layanan publik.
+- [Profil Sekolah](https://sdn05tekarang.sch.id/profil.html): Identitas satuan pendidikan, visi misi, sejarah berdiri, dan data akreditasi B.
+- [Berita & Media Sosial](https://sdn05tekarang.sch.id/berita.html): Dokumentasi kegiatan sekolah dan linimasa resmi SDN 05 Tekarang.
+- [Layanan Digital](https://sdn05tekarang.sch.id/layanan.html): Daftar layanan buku tamu daring, pengaduan masyarakat, dan survei kepuasan.
+- [Kontak & Lokasi](https://sdn05tekarang.sch.id/kontak.html): Alamat lengkap di Desa Tekarang, jam operasional pelayanan, dan peta lokasi.
+
+## Layanan Publik Daring
+- [Buku Tamu Umum](https://sdn05tekarang.sch.id/btu.html): Formulir kunjungan daring untuk orang tua murid dan tamu umum.
+- [Buku Tamu Khusus](https://sdn05tekarang.sch.id/btk.html): Formulir kunjungan untuk tamu dinas dan instansi mitra.
+- [Buku Tamu Pengawas](https://sdn05tekarang.sch.id/btkp.html): Formulir kunjungan supervisi dan pembinaan pengawas sekolah.
+- [Pengaduan & Aspirasi](https://sdn05tekarang.sch.id/pengaduan.html): Kanal penyampaian masukan dan laporan dengan nomor tiket pantauan.
+- [Lacak Status Pengaduan](https://sdn05tekarang.sch.id/lacak.html): Pemantauan tindak lanjut pengaduan menggunakan nomor tiket.
+- [Survei Kepuasan Masyarakat (SKM)](https://sdn05tekarang.sch.id/survei.html): Penilaian mutu pelayanan publik SDN 05 Tekarang.

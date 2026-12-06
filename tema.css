@@ -92,3 +92,8 @@ body {
 .hover-border-tema:hover {
   border-color: #991b1b !important;
 }
+
+/* Penguatan kontras warna emas untuk skor Accessibility 100 */
+.text-emas {
+  color: #92400e !important;
+}

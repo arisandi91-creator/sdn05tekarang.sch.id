@@ -29,7 +29,7 @@
       const kelas = aktif
         ? 'bg-tema text-white shadow-xs'
         : 'text-slate-700 hover:bg-slate-100';
-      return `<a href="${item.href}" class="w-full text-left px-3.5 py-2 rounded-xl text-xs font-semibold block transition ${kelas}">${item.labelMobile}</a>`;
+      return `<a href="${item.href}" class="w-full text-left px-3.5 py-3 rounded-xl text-xs font-semibold block transition ${kelas}">${item.labelMobile}</a>`;
     }).join('');
 
     slotHeader.outerHTML = `
@@ -80,9 +80,9 @@
           </nav>
 
           <!-- Tombol Menu Mobile -->
-          <button id="btn-menu-mobile" onclick="toggleMenuMobile()" aria-label="Buka Menu" class="md:hidden p-1.5 rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-50 active:scale-95 transition cursor-pointer">
-            <svg id="ikon-buka" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
-            <svg id="ikon-tutup" class="w-4 h-4 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+          <button id="btn-menu-mobile" onclick="toggleMenuMobile()" aria-label="Buka Menu" class="md:hidden w-10 h-10 flex items-center justify-center rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-50 active:scale-95 transition cursor-pointer shrink-0">
+            <svg id="ikon-buka" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+            <svg id="ikon-tutup" class="w-5 h-5 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
           </button>
         </div>
 
