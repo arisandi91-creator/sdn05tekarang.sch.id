@@ -8,6 +8,7 @@
     { id: 'beranda', label: 'Beranda', labelMobile: 'Beranda', href: 'index.html' },
     { id: 'profil', label: 'Profil', labelMobile: 'Profil Sekolah', href: 'profil.html' },
     { id: 'berita', label: 'Berita', labelMobile: 'Berita & Media Sosial', href: 'berita.html' },
+    { id: 'kalender', label: 'Kalender', labelMobile: 'Kalender Pendidikan', href: 'kalender.html' },
     { id: 'layanan', label: 'Layanan Digital', labelMobile: 'Layanan Digital', href: 'layanan.html' },
     { id: 'kontak', label: 'Kontak', labelMobile: 'Kontak & Lokasi', href: 'kontak.html' }
   ];

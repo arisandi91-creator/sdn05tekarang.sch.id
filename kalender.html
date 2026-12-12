@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kalender Pendidikan — SDN 05 Tekarang</title>
+  <meta name="description" content="Kalender Pendidikan, Jadwal Ulangan/Asesmen, Hari Libur, dan Kalender Hijriah SDN 05 Tekarang.">
+  <link id="favicon-utama" rel="icon" href="logo.png">
+  <link rel="shortcut icon" href="logo.png">
+  <link rel="apple-touch-icon" href="logo.png">
+
+  <!-- Font Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS & Pusat Tema -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="tema.css">
+
+  <!-- Pusat Data Sekolah, Layout & API -->
+  <script src="data-sekolah.js"></script>
+  <script src="layout.js" defer></script>
+  <script src="app.js" defer></script>
+
+  <style>
+    .sel-kalender {
+      min-height: 68px;
+    }
+    @media (min-width: 640px) {
+      .sel-kalender {
+        min-height: 92px;
+      }
+    }
+  </style>
+</head>
+<body data-halaman="kalender" class="min-h-screen flex flex-col">
+
+  <!-- Header & Menu Otomatis dari layout.js -->
+  <div id="slot-header"></div>
+
+  <!-- KONTEN UTAMA KALENDER PENDIDIKAN -->
+  <main class="flex-1 overflow-x-clip">
+    <section class="halaman-panel">
+      <div class="max-w-5xl mx-auto px-4 py-8 sm:py-12 space-y-6">
+
+        <!-- Judul & Penunjuk Hari Ini (Masehi + Hijriah) -->
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+          <div>
+            <span class="text-xs font-extrabold uppercase tracking-wider text-tema">Agenda &amp; Jadwal Akademik</span>
+            <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">Kalender Pendidikan</h1>
+            <p class="text-slate-600 mt-1.5 text-sm sm:text-base">Jadwal kegiatan belajar, periode ulangan/asesmen, hari libur sekolah, serta penanggalan Hijriah.</p>
+          </div>
+
+          <div class="bg-white border border-slate-200 rounded-2xl px-4 py-3 shadow-2xs flex items-center justify-between md:justify-end gap-4 shrink-0">
+            <div>
+              <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Hari Ini</div>
+              <div id="info-hari-ini-masehi" class="text-xs sm:text-sm font-extrabold text-slate-900">Memuat tanggal...</div>
+              <div id="info-hari-ini-hijriah" class="text-xs font-semibold text-tema mt-0.5">—</div>
+            </div>
+            <button type="button" id="btn-hari-ini" class="px-3 py-2 rounded-xl bg-tema-lembut text-tema hover:bg-tema hover:text-white text-xs font-bold transition cursor-pointer shrink-0">
+              Hari Ini
+            </button>
+          </div>
+        </div>
+
+        <!-- Bar Filter Kategori & Legenda Bentuk -->
+        <div class="bg-white border border-slate-200/90 rounded-2xl p-3.5 sm:p-4 shadow-2xs flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-1.5" id="grup-filter-kalender">
+            <button type="button" data-filter="semua" class="btn-filter px-3 py-1.5 rounded-xl text-xs font-bold bg-tema text-white transition cursor-pointer">
+              Semua Agenda
+            </button>
+            <button type="button" data-filter="ulangan" class="btn-filter px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-amber-50 hover:text-amber-900 transition cursor-pointer">
+              Ulangan / Asesmen
+            </button>
+            <button type="button" data-filter="libur" class="btn-filter px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-rose-50 hover:text-rose-900 transition cursor-pointer">
+              Libur / Cuti
+            </button>
+            <button type="button" data-filter="kegiatan" class="btn-filter px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-emerald-50 hover:text-emerald-900 transition cursor-pointer">
+              Kegiatan Sekolah
+            </button>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-3 text-[11px] font-semibold text-slate-600">
+            <span class="inline-flex items-center gap-1.5">
+              <span class="w-4 h-2.5 rounded-full bg-amber-200 border border-amber-500 inline-block"></span>
+              Ulangan / Asesmen
+            </span>
+            <span class="inline-flex items-center gap-1.5">
+              <span class="w-4 h-2.5 rounded-full bg-rose-200 border border-rose-500 inline-block"></span>
+              Libur / Cuti
+            </span>
+            <span class="inline-flex items-center gap-1.5">
+              <span class="w-4 h-2.5 rounded-full bg-emerald-200 border border-emerald-500 inline-block"></span>
+              Kegiatan Sekolah
+            </span>
+          </div>
+        </div>
+
+        <!-- KARTU GRID KALENDER BULANAN -->
+        <div class="bg-white border border-slate-200 rounded-2xl shadow-xs overflow-hidden">
+          <!-- Navigasi Bulan -->
+          <div class="px-4 py-3.5 sm:px-6 sm:py-4 bg-slate-50/80 border-b border-slate-200 flex items-center justify-between gap-2">
+            <button type="button" id="btn-bulan-lalu" aria-label="Bulan Sebelumnya" class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-white border border-slate-200 hover:border-tema text-slate-700 hover:text-tema flex items-center justify-center font-bold transition cursor-pointer shrink-0">
+              ←
+            </button>
+
+            <div class="text-center min-w-0">
+              <h2 id="judul-bulan-masehi" class="text-base sm:text-xl font-extrabold text-slate-900 truncate">
+                Memuat Kalender...
+              </h2>
+              <div id="subjudul-bulan-hijriah" class="text-xs font-semibold text-slate-500 truncate mt-0.5">
+                —
+              </div>
+            </div>
+
+            <button type="button" id="btn-bulan-depan" aria-label="Bulan Berikutnya" class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-white border border-slate-200 hover:border-tema text-slate-700 hover:text-tema flex items-center justify-center font-bold transition cursor-pointer shrink-0">
+              →
+            </button>
+          </div>
+
+          <!-- Nama Hari (Senin - Minggu) -->
+          <div class="grid grid-cols-7 bg-slate-100/80 border-b border-slate-200 text-center text-[11px] sm:text-xs font-extrabold uppercase tracking-wider text-slate-600 py-2.5">
+            <div>Sen</div>
+            <div>Sel</div>
+            <div>Rab</div>
+            <div>Kam</div>
+            <div>Jum</div>
+            <div>Sab</div>
+            <div class="text-rose-700">Min</div>
+          </div>
+
+          <!-- Grid Tanggal -->
+          <div id="grid-kalender" class="grid grid-cols-7 divide-x divide-y divide-slate-100 bg-white">
+            <div class="col-span-7 py-14 text-center text-sm text-slate-500">
+              Memuat jadwal kalender pendidikan...
+            </div>
+          </div>
+        </div>
+
+        <!-- PANEL RINCIAN TANGGAL DIPILIH & DAFTAR AGENDA BULAN INI -->
+        <div class="grid lg:grid-cols-12 gap-5 items-start">
+          <!-- Kolom Kiri: Rincian Tanggal yang Diklik -->
+          <div class="lg:col-span-5 bg-white border border-slate-200 rounded-2xl p-5 shadow-2xs space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[11px] font-extrabold uppercase tracking-wider text-tema">Rincian Tanggal Dipilih</span>
+              <a href="admin.html" class="text-[11px] font-semibold text-slate-400 hover:text-tema transition">Kelola (Admin) →</a>
+            </div>
+            <div class="border-b border-slate-100 pb-3">
+              <h3 id="detail-tgl-masehi" class="text-base sm:text-lg font-extrabold text-slate-900">-</h3>
+              <p id="detail-tgl-hijriah" class="text-xs font-semibold text-slate-500 mt-0.5">-</p>
+            </div>
+            <div id="daftar-agenda-tanggal" class="space-y-2.5 text-sm">
+              <p class="text-xs text-slate-500">Klik salah satu tanggal pada kalender untuk melihat rincian kegiatannya.</p>
+            </div>
+          </div>
+
+          <!-- Kolom Kanan: Seluruh Agenda pada Bulan yang Ditampilkan -->
+          <div class="lg:col-span-7 bg-white border border-slate-200 rounded-2xl p-5 shadow-2xs space-y-3">
+            <div class="flex items-center justify-between gap-2 border-b border-slate-100 pb-3">
+              <div>
+                <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">Daftar Jadwal</span>
+                <h3 id="judul-daftar-bulan" class="text-base sm:text-lg font-extrabold text-slate-900">Agenda Bulan Ini</h3>
+              </div>
+              <span id="jumlah-agenda-bulan" class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 text-xs font-bold shrink-0">
+                0 Agenda
+              </span>
+            </div>
+            <div id="daftar-agenda-bulan" class="space-y-2.5">
+              <p class="text-xs text-slate-500 py-4 text-center">Memuat daftar agenda...</p>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer Otomatis dari layout.js -->
+  <div id="slot-footer"></div>
+
+  <script>
+    (function () {
+      const NAMA_BULAN = [
+        'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+        'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
+      ];
+      const NAMA_HARI = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+
+      const sekarang = new Date();
+      let tahunTampil = sekarang.getFullYear();
+      let bulanTampil = sekarang.getMonth();
+      let tanggalDipilihISO = keISO(sekarang.getFullYear(), sekarang.getMonth(), sekarang.getDate());
+      let filterAktif = 'semua';
+      let semuaAgenda = [];
+      let koreksiHijriah = 0;
+
+      function pad2(n) {
+        return String(n).padStart(2, '0');
+      }
+
+      function keISO(thn, blnZero, tgl) {
+        return thn + '-' + pad2(blnZero + 1) + '-' + pad2(tgl);
+      }
+
+      function dariISO(iso) {
+        const [y, m, d] = String(iso).split('-').map(Number);
+        return new Date(y, (m || 1) - 1, d || 1, 12, 0, 0);
+      }
+
+      function escapeHtml(teks) {
+        return String(teks || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function jenisKategori(kat) {
+        const k = String(kat || '').toLowerCase();
+        if (k.includes('libur') || k.includes('cuti')) return 'libur';
+        if (k.includes('ulangan') || k.includes('asesmen') || k.includes('ujian')) return 'ulangan';
+        return 'kegiatan';
+      }
+
+      function gayaKategori(jenis) {
+        if (jenis === 'libur') {
+          return {
+            pita: 'bg-rose-100 border-rose-400 text-rose-900',
+            titik: 'bg-rose-600',
+            lencana: 'bg-rose-100 text-rose-800 border-rose-200',
+            kartu: 'border-l-4 border-l-rose-600 bg-rose-50/40'
+          };
+        }
+        if (jenis === 'ulangan') {
+          return {
+            pita: 'bg-amber-100 border-amber-500 text-amber-950',
+            titik: 'bg-amber-500',
+            lencana: 'bg-amber-100 text-amber-900 border-amber-300',
+            kartu: 'border-l-4 border-l-amber-500 bg-amber-50/50'
+          };
+        }
+        return {
+          pita: 'bg-emerald-100 border-emerald-500 text-emerald-950',
+          titik: 'bg-emerald-600',
+          lencana: 'bg-emerald-100 text-emerald-800 border-emerald-200',
+          kartu: 'border-l-4 border-l-emerald-600 bg-emerald-50/40'
+        };
+      }
+
+      function agendaTersaring() {
+        if (filterAktif === 'semua') return semuaAgenda;
+        return semuaAgenda.filter(item => jenisKategori(item.kategori) === filterAktif);
+      }
+
+      function agendaPadaTanggal(iso) {
+        return agendaTersaring().filter(item => {
+          const mulai = item.tanggal_mulai;
+          const selesai = item.tanggal_selesai || mulai;
+          return iso >= mulai && iso <= selesai;
+        });
+      }
+
+      function pilihAgendaUtama(daftar) {
+        if (!daftar.length) return null;
+        const urutan = { libur: 1, ulangan: 2, kegiatan: 3 };
+        return daftar.slice().sort((a, b) => {
+          const pa = urutan[jenisKategori(a.kategori)] || 9;
+          const pb = urutan[jenisKategori(b.kategori)] || 9;
+          return pa - pb;
+        })[0];
+      }
+
+      function formatRentangIndo(mulai, selesai) {
+        const d1 = dariISO(mulai);
+        const teks1 = d1.getDate() + ' ' + NAMA_BULAN[d1.getMonth()] + ' ' + d1.getFullYear();
+        if (!selesai || selesai <= mulai) return teks1;
+
+        const d2 = dariISO(selesai);
+        const jmlHari = Math.round((Date.UTC(d2.getFullYear(), d2.getMonth(), d2.getDate()) - Date.UTC(d1.getFullYear(), d1.getMonth(), d1.getDate())) / 86400000) + 1;
+        const teks2 = d2.getDate() + ' ' + NAMA_BULAN[d2.getMonth()] + ' ' + d2.getFullYear();
+        return teks1 + ' – ' + teks2 + ' (' + jmlHari + ' hari)';
+      }
+
+      function formatHijriahSel(dateObj) {
+        const teks = formatTanggalHijriah(dateObj, koreksiHijriah, { day: 'numeric', month: 'short' });
+        const bersih = teks.replace(/\s*H$/i, '').trim();
+        const isAwalBulan = /^1\s/.test(bersih);
+        return { teks: bersih, isAwalBulan };
+      }
+
+      function perbaruiHeaderHariIni() {
+        const tglNoon = new Date(sekarang.getFullYear(), sekarang.getMonth(), sekarang.getDate(), 12, 0, 0);
+        const teksMasehi = NAMA_HARI[tglNoon.getDay()] + ', ' + tglNoon.getDate() + ' ' + NAMA_BULAN[tglNoon.getMonth()] + ' ' + tglNoon.getFullYear();
+        const teksHijriah = formatTanggalHijriah(tglNoon, koreksiHijriah, { day: 'numeric', month: 'long', year: 'numeric' });
+        document.getElementById('info-hari-ini-masehi').textContent = teksMasehi;
+        document.getElementById('info-hari-ini-hijriah').textContent = teksHijriah;
+      }
+
+      function renderKalender() {
+        const grid = document.getElementById('grid-kalender');
+        const hariIniISO = keISO(sekarang.getFullYear(), sekarang.getMonth(), sekarang.getDate());
+
+        document.getElementById('judul-bulan-masehi').textContent = NAMA_BULAN[bulanTampil] + ' ' + tahunTampil;
+
+        const awalBulanDate = new Date(tahunTampil, bulanTampil, 1, 12, 0, 0);
+        const jmlHariBulan = new Date(tahunTampil, bulanTampil + 1, 0).getDate();
+        const akhirBulanDate = new Date(tahunTampil, bulanTampil, jmlHariBulan, 12, 0, 0);
+
+        const hAwal = formatTanggalHijriah(awalBulanDate, koreksiHijriah, { month: 'long', year: 'numeric' });
+        const hAkhir = formatTanggalHijriah(akhirBulanDate, koreksiHijriah, { month: 'long', year: 'numeric' });
+        document.getElementById('subjudul-bulan-hijriah').textContent = hAwal === hAkhir ? hAwal : (hAwal.replace(/\s+\d+\s*H$/i, '') + ' – ' + hAkhir);
+
+        const offsetHariPertama = (awalBulanDate.getDay() + 6) % 7;
+        const totalSel = Math.ceil((offsetHariPertama + jmlHariBulan) / 7) * 7;
+
+        let html = '';
+
+        for (let idx = 0; idx < totalSel; idx++) {
+          const nomorTanggal = idx - offsetHariPertama + 1;
+          const kolomHari = idx % 7; // 0=Senin ... 6=Minggu
+
+          if (nomorTanggal < 1 || nomorTanggal > jmlHariBulan) {
+            html += '<div class="sel-kalender bg-slate-50/60 p-1.5 sm:p-2"></div>';
+            continue;
+          }
+
+          const iso = keISO(tahunTampil, bulanTampil, nomorTanggal);
+          const dateObj = new Date(tahunTampil, bulanTampil, nomorTanggal, 12, 0, 0);
+          const agendaHari = agendaPadaTanggal(iso);
+          const utama = pilihAgendaUtama(agendaHari);
+          const hijriah = formatHijriahSel(dateObj);
+
+          const isHariIni = iso === hariIniISO;
+          const isDipilih = iso === tanggalDipilihISO;
+          const isMinggu = kolomHari === 6;
+
+          // Bentuk pita menyambung (range pill) untuk periode panjang
+          let kelasShape = 'rounded-full border border-transparent';
+          let kelasWarnaAngka = isMinggu ? 'text-rose-600' : 'text-slate-800';
+          let marginShape = 'mx-auto w-7 sm:w-8';
+
+          if (utama) {
+            const gaya = gayaKategori(jenisKategori(utama.kategori));
+            const mulai = utama.tanggal_mulai;
+            const selesai = utama.tanggal_selesai || mulai;
+            const isAwalRange = iso === mulai || kolomHari === 0 || nomorTanggal === 1;
+            const isAkhirRange = iso === selesai || kolomHari === 6 || nomorTanggal === jmlHariBulan;
+
+            let radius = 'rounded-none border-y';
+            let margin = '-mx-1.5 sm:-mx-2 px-1';
+            if (isAwalRange && isAkhirRange) {
+              radius = 'rounded-full border';
+              margin = 'mx-auto w-7 sm:w-8';
+            } else if (isAwalRange) {
+              radius = 'rounded-l-full border-y border-l';
+              margin = 'ml-0.5 -mr-1.5 sm:-mr-2 pr-1.5';
+            } else if (isAkhirRange) {
+              radius = 'rounded-r-full border-y border-r';
+              margin = '-ml-1.5 sm:-ml-2 mr-0.5 pl-1.5';
+            }
+
+            kelasShape = radius + ' ' + gaya.pita;
+            kelasWarnaAngka = '';
+            marginShape = margin;
+          }
+
+          if (isHariIni) {
+            kelasShape += ' ring-2 ring-rose-800 ring-offset-1 font-extrabold';
+          }
+
+          const kelasSelAktif = isDipilih
+            ? 'bg-amber-50/70 ring-2 ring-inset ring-amber-400'
+            : 'hover:bg-slate-50';
+
+          const titikHtml = agendaHari.slice(0, 3).map(ag => {
+            const g = gayaKategori(jenisKategori(ag.kategori));
+            return `<span class="w-1.5 h-1.5 rounded-full ${g.titik}"></span>`;
+          }).join('');
+
+          const labelDesktopHtml = utama
+            ? `<div class="hidden sm:block mt-1 px-1.5 py-0.5 rounded text-[10px] font-bold truncate ${gayaKategori(jenisKategori(utama.kategori)).lencana}">${escapeHtml(utama.judul)}</div>`
+            : '';
+
+          html += `
+            <button type="button" data-iso="${iso}" class="sel-kalender p-1.5 sm:p-2 text-left flex flex-col justify-between transition cursor-pointer overflow-hidden ${kelasSelAktif}">
+              <div class="w-full">
+                <div class="h-7 sm:h-7 flex items-center justify-center text-xs sm:text-sm font-bold ${marginShape} ${kelasShape} ${kelasWarnaAngka}">
+                  ${nomorTanggal}
+                </div>
+                <div class="text-center text-[9px] sm:text-[10px] mt-1 leading-tight truncate ${hijriah.isAwalBulan ? 'font-extrabold text-tema' : 'text-slate-400 font-medium'}">
+                  ${escapeHtml(hijriah.teks)}
+                </div>
+              </div>
+              <div class="w-full mt-1">
+                <div class="flex items-center justify-center gap-1 sm:hidden">${titikHtml}</div>
+                ${labelDesktopHtml}
+              </div>
+            </button>
+          `;
+        }
+
+        grid.innerHTML = html;
+
+        grid.querySelectorAll('button[data-iso]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            tanggalDipilihISO = btn.dataset.iso;
+            renderKalender();
+            renderDetailTanggal();
+          });
+        });
+
+        renderDetailTanggal();
+        renderDaftarBulan();
+      }
+
+      function renderDetailTanggal() {
+        const d = dariISO(tanggalDipilihISO);
+        document.getElementById('detail-tgl-masehi').textContent =
+          NAMA_HARI[d.getDay()] + ', ' + d.getDate() + ' ' + NAMA_BULAN[d.getMonth()] + ' ' + d.getFullYear();
+        document.getElementById('detail-tgl-hijriah').textContent =
+          formatTanggalHijriah(d, koreksiHijriah, { day: 'numeric', month: 'long', year: 'numeric' });
+
+        const daftar = agendaPadaTanggal(tanggalDipilihISO);
+        const wadah = document.getElementById('daftar-agenda-tanggal');
+
+        if (!daftar.length) {
+          wadah.innerHTML = '<div class="p-3.5 rounded-xl bg-slate-50 border border-slate-100 text-xs text-slate-500">Tidak ada agenda khusus pada tanggal ini.</div>';
+          return;
+        }
+
+        wadah.innerHTML = daftar.map(item => {
+          const gaya = gayaKategori(jenisKategori(item.kategori));
+          return `
+            <div class="p-3.5 rounded-xl border border-slate-200/80 ${gaya.kartu} space-y-1">
+              <div class="flex flex-wrap items-center justify-between gap-1.5">
+                <span class="px-2 py-0.5 rounded-full border text-[10px] font-bold ${gaya.lencana}">${escapeHtml(item.kategori || 'Kegiatan Sekolah')}</span>
+                <span class="text-[11px] font-semibold text-slate-500">${escapeHtml(formatRentangIndo(item.tanggal_mulai, item.tanggal_selesai))}</span>
+              </div>
+              <div class="font-bold text-slate-900 text-sm">${escapeHtml(item.judul)}</div>
+              ${item.keterangan ? `<p class="text-xs text-slate-600 leading-relaxed">${escapeHtml(item.keterangan)}</p>` : ''}
+            </div>
+          `;
+        }).join('');
+      }
+
+      function renderDaftarBulan() {
+        const namaBulanTahun = NAMA_BULAN[bulanTampil] + ' ' + tahunTampil;
+        document.getElementById('judul-daftar-bulan').textContent = 'Agenda ' + namaBulanTahun;
+
+        const awalISO = keISO(tahunTampil, bulanTampil, 1);
+        const jmlHari = new Date(tahunTampil, bulanTampil + 1, 0).getDate();
+        const akhirISO = keISO(tahunTampil, bulanTampil, jmlHari);
+
+        const daftarBulan = agendaTersaring().filter(item => {
+          const mulai = item.tanggal_mulai;
+          const selesai = item.tanggal_selesai || mulai;
+          return mulai <= akhirISO && selesai >= awalISO;
+        });
+
+        document.getElementById('jumlah-agenda-bulan').textContent = daftarBulan.length + ' Agenda';
+        const wadah = document.getElementById('daftar-agenda-bulan');
+
+        if (!daftarBulan.length) {
+          wadah.innerHTML = '<div class="p-5 rounded-xl bg-slate-50 border border-slate-100 text-xs text-slate-500 text-center">Belum ada agenda terjadwal pada bulan ' + namaBulanTahun + '.</div>';
+          return;
+        }
+
+        wadah.innerHTML = daftarBulan.map(item => {
+          const gaya = gayaKategori(jenisKategori(item.kategori));
+          return `
+            <button type="button" data-lompat="${escapeHtml(item.tanggal_mulai)}" class="w-full text-left p-3.5 rounded-xl border border-slate-200/80 hover:border-tema transition cursor-pointer ${gaya.kartu}">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="text-xs font-extrabold text-slate-800">${escapeHtml(formatRentangIndo(item.tanggal_mulai, item.tanggal_selesai))}</span>
+                <span class="px-2 py-0.5 rounded-full border text-[10px] font-bold ${gaya.lencana}">${escapeHtml(item.kategori || 'Kegiatan Sekolah')}</span>
+              </div>
+              <div class="font-bold text-slate-900 text-sm mt-1">${escapeHtml(item.judul)}</div>
+              ${item.keterangan ? `<p class="text-xs text-slate-600 mt-0.5">${escapeHtml(item.keterangan)}</p>` : ''}
+            </button>
+          `;
+        }).join('');
+
+        wadah.querySelectorAll('button[data-lompat]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const targetISO = btn.dataset.lompat;
+            if (targetISO >= awalISO && targetISO <= akhirISO) {
+              tanggalDipilihISO = targetISO;
+            } else {
+              tanggalDipilihISO = awalISO;
+            }
+            renderKalender();
+          });
+        });
+      }
+
+      document.getElementById('btn-bulan-lalu').addEventListener('click', () => {
+        bulanTampil--;
+        if (bulanTampil < 0) {
+          bulanTampil = 11;
+          tahunTampil--;
+        }
+        tanggalDipilihISO = keISO(tahunTampil, bulanTampil, 1);
+        renderKalender();
+      });
+
+      document.getElementById('btn-bulan-depan').addEventListener('click', () => {
+        bulanTampil++;
+        if (bulanTampil > 11) {
+          bulanTampil = 0;
+          tahunTampil++;
+        }
+        tanggalDipilihISO = keISO(tahunTampil, bulanTampil, 1);
+        renderKalender();
+      });
+
+      document.getElementById('btn-hari-ini').addEventListener('click', () => {
+        const kini = new Date();
+        tahunTampil = kini.getFullYear();
+        bulanTampil = kini.getMonth();
+        tanggalDipilihISO = keISO(tahunTampil, bulanTampil, kini.getDate());
+        renderKalender();
+      });
+
+      document.querySelectorAll('.btn-filter').forEach(btn => {
+        btn.addEventListener('click', () => {
+          filterAktif = btn.dataset.filter;
+          document.querySelectorAll('.btn-filter').forEach(b => {
+            b.className = 'btn-filter px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition cursor-pointer';
+          });
+          btn.className = 'btn-filter px-3 py-1.5 rounded-xl text-xs font-bold bg-tema text-white transition cursor-pointer';
+          renderKalender();
+        });
+      });
+
+      async function mulai() {
+        perbaruiHeaderHariIni();
+        renderKalender();
+        try {
+          const res = await ambilKalenderPendidikan(false);
+          semuaAgenda = res.data || [];
+          koreksiHijriah = Number(res.koreksi_hijriah || 0);
+          perbaruiHeaderHariIni();
+          renderKalender();
+        } catch (err) {
+          document.getElementById('daftar-agenda-bulan').innerHTML =
+            '<div class="p-4 rounded-xl bg-rose-50 border border-rose-200 text-xs font-semibold text-rose-800">Gagal memuat jadwal dari server: ' + escapeHtml(err.message) + '</div>';
+        }
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', mulai);
+      } else {
+        mulai();
+      }
+    })();
+  </script>
+</body>
+</html>

@@ -90,6 +90,41 @@
       background: var(--putih);
     }
 
+    .box-koreksi-hijriah {
+      background: #fffbeb;
+      border: 1px solid var(--emas-garis);
+      border-radius: 14px;
+      padding: 14px 16px;
+      margin-bottom: 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .box-koreksi-hijriah .info-hijriah {
+      flex: 1 1 260px;
+      font-size: 0.85rem;
+      color: #78350f;
+    }
+
+    .box-koreksi-hijriah .kontrol-hijriah {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .box-koreksi-hijriah select {
+      width: auto;
+      margin: 0;
+      padding: 8px 12px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      background: var(--putih);
+    }
+
     .toolbar-admin {
       display: flex;
       flex-wrap: wrap;
@@ -190,6 +225,7 @@
     .st-diterima { background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; }
     .st-diproses { background: #dbeafe; color: #1e40af; border: 1px solid #93c5fd; }
     .st-selesai  { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+    .st-libur    { background: #fee2e2; color: #991b1b; border: 1px solid #fecaca; }
 
     .aksi-sel {
       display: flex;
@@ -361,6 +397,7 @@
     <!-- NAVIGASI TAB ADMIN -->
     <div class="tab-menu-admin">
       <button type="button" class="tab-btn aktif" data-tab="tab-berita">Kelola Berita Sekolah</button>
+      <button type="button" class="tab-btn" data-tab="tab-kalender">Kalender Pendidikan</button>
       <button type="button" class="tab-btn" data-tab="tab-layanan">Rekap Data Layanan</button>
       <button type="button" class="tab-btn" data-tab="tab-sandi">Ganti Kata Sandi</button>
       <button type="button" class="tab-btn keluar-tab" id="keluar">Keluar</button>
@@ -417,7 +454,7 @@
         <textarea id="b-isi" rows="6" placeholder="Tuliskan isi berita, waktu kegiatan, peserta, dan informasi lengkap lainnya di sini..."></textarea>
 
         <div class="grup-aksi" style="margin-top:14px;">
-          <button type="button" class="btn kecil" id="btn-terbit-berita">Simpan & Terbitkan Berita</button>
+          <button type="button" class="btn kecil" id="btn-terbit-berita">Simpan &amp; Terbitkan Berita</button>
           <button type="button" class="btn kecil btn-csv" id="btn-reset-berita" hidden>Batal Edit</button>
         </div>
         <p class="pesan-info" id="pesan-berita"></p>
@@ -435,7 +472,79 @@
       </div>
     </div>
 
-    <!-- TAB 2: REKAP DATA LAYANAN -->
+    <!-- TAB 2: KALENDER PENDIDIKAN -->
+    <div class="panel-tab" id="tab-kalender" hidden>
+      <!-- Penyesuaian Tanggal Hijriah -->
+      <div class="box-koreksi-hijriah">
+        <div class="info-hijriah">
+          <strong>Penyesuaian Kalender Hijriah:</strong>
+          <span id="pratinjau-hijriah-admin">Memuat tanggal Hijriah...</span><br>
+          <span style="font-size:0.78rem;">Gunakan koreksi ±1 hari jika awal Ramadan, Idulfitri, atau Iduladha berbeda dari hitungan otomatis.</span>
+        </div>
+        <div class="kontrol-hijriah">
+          <select id="k-koreksi" aria-label="Koreksi Hari Hijriah">
+            <option value="-1">Mundur 1 Hari (-1)</option>
+            <option value="0" selected>Normal / Otomatis (0)</option>
+            <option value="1">Maju 1 Hari (+1)</option>
+          </select>
+          <button type="button" class="btn kecil btn-csv" id="btn-simpan-koreksi" style="margin-top:0;padding:8px 14px;font-size:0.82rem;">Simpan Koreksi</button>
+        </div>
+        <p class="pesan-info" id="pesan-koreksi" style="width:100%;margin-top:4px;"></p>
+      </div>
+
+      <!-- Form Tambah / Edit Agenda -->
+      <div class="box-form-berita">
+        <h2 id="judul-form-kalender">Tambah Agenda Kalender Pendidikan</h2>
+        <p style="font-size:0.84rem;color:#64748b;margin:0 0 12px;">Agenda yang disimpan langsung tampil di Beranda dan halaman Kalender Pendidikan. Untuk periode panjang (ulangan/libur semester), isi Tanggal Mulai dan Tanggal Selesai.</p>
+
+        <input type="hidden" id="k-id">
+
+        <label for="k-judul">Nama Kegiatan / Agenda *</label>
+        <input type="text" id="k-judul" placeholder="Contoh: Sumatif Akhir Semester (SAS) Ganjil atau Libur Semester">
+
+        <div class="grid-2">
+          <div>
+            <label for="k-mulai">Tanggal Mulai *</label>
+            <input type="date" id="k-mulai">
+          </div>
+          <div>
+            <label for="k-selesai">Tanggal Selesai (Samakan jika 1 hari)</label>
+            <input type="date" id="k-selesai">
+          </div>
+          <div>
+            <label for="k-kategori">Kategori &amp; Penanda Bentuk</label>
+            <select id="k-kategori">
+              <option value="Ulangan / Asesmen">Ulangan / Asesmen (Penanda Emas)</option>
+              <option value="Libur / Cuti">Libur / Cuti (Penanda Merah)</option>
+              <option value="Kegiatan Sekolah">Kegiatan Sekolah (Penanda Hijau)</option>
+            </select>
+          </div>
+          <div>
+            <label for="k-keterangan">Keterangan Singkat (Opsional)</label>
+            <input type="text" id="k-keterangan" placeholder="Contoh: Seluruh siswa kelas I–VI">
+          </div>
+        </div>
+
+        <div class="grup-aksi" style="margin-top:14px;">
+          <button type="button" class="btn kecil" id="btn-simpan-kalender">Simpan Agenda Kalender</button>
+          <button type="button" class="btn kecil btn-csv" id="btn-reset-kalender" hidden>Batal Edit</button>
+        </div>
+        <p class="pesan-info" id="pesan-kalender"></p>
+      </div>
+
+      <div class="toolbar-admin">
+        <strong>Daftar Agenda Kalender Pendidikan</strong>
+        <div class="grup-aksi">
+          <button type="button" class="btn kecil" id="muat-kalender">Muat Ulang Kalender</button>
+        </div>
+      </div>
+
+      <div class="sc">
+        <table class="tabel-admin" id="tb-kalender"></table>
+      </div>
+    </div>
+
+    <!-- TAB 3: REKAP DATA LAYANAN -->
     <div class="panel-tab" id="tab-layanan" hidden>
       <div class="toolbar-admin">
         <select id="pilih" aria-label="Pilih kategori data layanan"></select>
@@ -450,7 +559,7 @@
       </div>
     </div>
 
-    <!-- TAB 3: GANTI KATA SANDI -->
+    <!-- TAB 4: GANTI KATA SANDI -->
     <div class="panel-tab" id="tab-sandi" hidden>
       <div class="box-form-berita" style="max-width:480px;margin:0 auto;">
         <h2>Ganti Kata Sandi Admin</h2>
@@ -496,7 +605,7 @@
 
       <div class="modal-tombol">
         <button type="button" class="btn" id="m-simpan">Simpan</button>
-        <button type="button" class="btn" id="m-simpan-wa" style="background:#16a34a;" hidden>Simpan & Kirim WA</button>
+        <button type="button" class="btn" id="m-simpan-wa" style="background:#16a34a;" hidden>Simpan &amp; Kirim WA</button>
         <button type="button" class="btn kecil" id="m-batal">Batal</button>
       </div>
     </div>
@@ -521,6 +630,7 @@
 
     let rows = [];
     let daftarBerita = [];
+    let daftarKalender = [];
     let itemAktif = null;
     let dataFotoBaru = '';
 
@@ -546,6 +656,7 @@
         });
 
         if (target === 'tab-berita') muatBerita();
+        if (target === 'tab-kalender') muatKalender();
         if (target === 'tab-layanan') muat();
       });
     });
@@ -774,6 +885,249 @@
 
     $('muat-berita').onclick = muatBerita;
 
+    /* ---------------- KELOLA KALENDER PENDIDIKAN ---------------- */
+    function formatHijriahHariIni(offsetHari) {
+      const tglGeser = new Date(Date.now() + (Number(offsetHari) || 0) * 86400000);
+      try {
+        return new Intl.DateTimeFormat('id-ID-u-ca-islamic-umalqura', {
+          day: 'numeric',
+          month: 'long',
+          year: 'numeric'
+        }).format(tglGeser);
+      } catch (e) {
+        return new Intl.DateTimeFormat('id-ID-u-ca-islamic', {
+          day: 'numeric',
+          month: 'long',
+          year: 'numeric'
+        }).format(tglGeser);
+      }
+    }
+
+    function perbaruiPratinjauHijriah() {
+      const offset = Number($('k-koreksi').value || 0);
+      $('pratinjau-hijriah-admin').textContent = 'Hari ini terbaca ' + formatHijriahHariIni(offset);
+    }
+
+    $('k-koreksi').addEventListener('change', perbaruiPratinjauHijriah);
+
+    $('btn-simpan-koreksi').onclick = async () => {
+      const pesan = $('pesan-koreksi');
+      pesan.className = 'pesan-info';
+      pesan.textContent = '';
+      $('btn-simpan-koreksi').disabled = true;
+
+      try {
+        await adminApi('admin_koreksi_hijriah', {
+          password: getPassword(),
+          koreksi_hijriah: Number($('k-koreksi').value || 0)
+        });
+        perbaruiPratinjauHijriah();
+        pesan.className = 'pesan-info pesan-sukses';
+        pesan.textContent = 'Penyesuaian tanggal Hijriah berhasil disimpan!';
+      } catch (err) {
+        pesan.textContent = 'Gagal menyimpan koreksi Hijriah: ' + err.message;
+      } finally {
+        $('btn-simpan-koreksi').disabled = false;
+      }
+    };
+
+    $('k-mulai').addEventListener('change', () => {
+      const mulai = $('k-mulai').value;
+      if (!mulai) return;
+      $('k-selesai').min = mulai;
+      if (!$('k-selesai').value || $('k-selesai').value < mulai) {
+        $('k-selesai').value = mulai;
+      }
+    });
+
+    function formatTanggalPendek(isoStr) {
+      if (!isoStr || !/^\d{4}-\d{2}-\d{2}$/.test(isoStr)) return isoStr || '-';
+      const bulan = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+      const [y, m, d] = isoStr.split('-').map(Number);
+      return d + ' ' + bulan[m - 1] + ' ' + y;
+    }
+
+    function hitungRentangHari(mulai, selesai) {
+      if (!mulai || !selesai || selesai <= mulai) return formatTanggalPendek(mulai);
+      const [y1, m1, d1] = mulai.split('-').map(Number);
+      const [y2, m2, d2] = selesai.split('-').map(Number);
+      const t1 = Date.UTC(y1, m1 - 1, d1);
+      const t2 = Date.UTC(y2, m2 - 1, d2);
+      const jmlHari = Math.round((t2 - t1) / 86400000) + 1;
+      return formatTanggalPendek(mulai) + ' – ' + formatTanggalPendek(selesai) + ' (' + jmlHari + ' hari)';
+    }
+
+    function resetFormKalender() {
+      $('k-id').value = '';
+      $('k-judul').value = '';
+      $('k-mulai').value = '';
+      $('k-selesai').value = '';
+      $('k-selesai').min = '';
+      $('k-kategori').value = 'Ulangan / Asesmen';
+      $('k-keterangan').value = '';
+      $('judul-form-kalender').textContent = 'Tambah Agenda Kalender Pendidikan';
+      $('btn-simpan-kalender').textContent = 'Simpan Agenda Kalender';
+      $('btn-reset-kalender').hidden = true;
+    }
+
+    $('btn-reset-kalender').onclick = resetFormKalender;
+
+    $('btn-simpan-kalender').onclick = async () => {
+      const judul = $('k-judul').value.trim();
+      const mulai = $('k-mulai').value;
+      const selesai = $('k-selesai').value || mulai;
+      const pesan = $('pesan-kalender');
+      pesan.className = 'pesan-info';
+      pesan.textContent = '';
+
+      if (!judul || !mulai) {
+        pesan.textContent = 'Nama kegiatan dan tanggal mulai wajib diisi.';
+        return;
+      }
+      if (selesai < mulai) {
+        pesan.textContent = 'Tanggal selesai tidak boleh lebih awal dari tanggal mulai.';
+        return;
+      }
+
+      $('btn-simpan-kalender').disabled = true;
+      $('btn-simpan-kalender').textContent = 'Menyimpan agenda...';
+
+      try {
+        await adminApi('admin_simpan_kalender', {
+          password: getPassword(),
+          data: {
+            id: $('k-id').value.trim(),
+            judul: judul,
+            tanggal_mulai: mulai,
+            tanggal_selesai: selesai,
+            kategori: $('k-kategori').value,
+            keterangan: $('k-keterangan').value.trim()
+          }
+        });
+
+        pesan.className = 'pesan-info pesan-sukses';
+        pesan.textContent = 'Agenda kalender pendidikan berhasil disimpan!';
+        resetFormKalender();
+        muatKalender();
+      } catch (err) {
+        pesan.textContent = 'Gagal menyimpan agenda: ' + err.message;
+      } finally {
+        $('btn-simpan-kalender').disabled = false;
+        $('btn-simpan-kalender').textContent = 'Simpan Agenda Kalender';
+      }
+    };
+
+    async function muatKalender() {
+      const tb = $('tb-kalender');
+      tb.innerHTML = '<tr><td style="padding:18px;text-align:center;">Memuat agenda kalender...</td></tr>';
+
+      try {
+        const res = await adminApi('admin_list', {
+          password: getPassword(),
+          tabel: 'kalender'
+        });
+
+        if (res.koreksi_hijriah !== undefined) {
+          $('k-koreksi').value = String(res.koreksi_hijriah);
+        }
+        perbaruiPratinjauHijriah();
+
+        daftarKalender = res.data || [];
+        tb.replaceChildren();
+
+        const h = el('tr');
+        ['No', 'Tanggal & Durasi', 'Nama Kegiatan', 'Kategori', 'Keterangan', 'Aksi']
+          .forEach(c => h.append(el('th', c.toUpperCase())));
+        tb.append(h);
+
+        if (daftarKalender.length === 0) {
+          const tr = el('tr');
+          const td = el('td', 'Belum ada agenda kalender pendidikan. Silakan tambahkan jadwal kegiatan, ulangan, atau libur di formulir atas.');
+          td.colSpan = 6;
+          td.style.textAlign = 'center';
+          td.style.padding = '20px';
+          tr.append(td);
+          tb.append(tr);
+          return;
+        }
+
+        daftarKalender.forEach((item, idx) => {
+          const tr = el('tr');
+          tr.append(el('td', idx + 1));
+
+          const tdTgl = el('td', hitungRentangHari(item.tanggal_mulai, item.tanggal_selesai));
+          tdTgl.style.fontWeight = '600';
+          tdTgl.style.whiteSpace = 'nowrap';
+          tr.append(tdTgl);
+
+          const tdJudul = el('td', item.judul || '-');
+          tdJudul.style.fontWeight = '700';
+          tr.append(tdJudul);
+
+          const tdKat = el('td');
+          const kat = item.kategori || 'Kegiatan Sekolah';
+          const badge = el('span', kat);
+          const kelasBadge = kat.toLowerCase().includes('libur')
+            ? 'st-libur'
+            : kat.toLowerCase().includes('ulangan') || kat.toLowerCase().includes('asesmen')
+              ? 'st-diterima'
+              : 'st-selesai';
+          badge.className = 'lencana-status ' + kelasBadge;
+          tdKat.append(badge);
+          tr.append(tdKat);
+
+          tr.append(el('td', item.keterangan || '-'));
+
+          const tdAksi = el('td');
+          const boxBtn = el('div');
+          boxBtn.className = 'aksi-sel';
+
+          const btnEdit = el('button', 'Edit');
+          btnEdit.type = 'button';
+          btnEdit.className = 'btn-ubah';
+          btnEdit.onclick = () => {
+            $('k-id').value = item.id || '';
+            $('k-judul').value = item.judul || '';
+            $('k-mulai').value = item.tanggal_mulai || '';
+            $('k-selesai').value = item.tanggal_selesai || item.tanggal_mulai || '';
+            $('k-selesai').min = item.tanggal_mulai || '';
+            $('k-kategori').value = item.kategori || 'Kegiatan Sekolah';
+            $('k-keterangan').value = item.keterangan || '';
+            $('judul-form-kalender').textContent = 'Edit Agenda Kalender Pendidikan';
+            $('btn-simpan-kalender').textContent = 'Simpan Perubahan Agenda';
+            $('btn-reset-kalender').hidden = false;
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          };
+
+          const btnHapus = el('button', 'Hapus');
+          btnHapus.type = 'button';
+          btnHapus.className = 'btn-hapus';
+          btnHapus.onclick = async () => {
+            if (!confirm('Hapus agenda "' + (item.judul || '') + '" dari kalender?')) return;
+            try {
+              await adminApi('admin_hapus_kalender', {
+                password: getPassword(),
+                id: item.id
+              });
+              muatKalender();
+            } catch (err) {
+              alert('Gagal menghapus agenda: ' + err.message);
+            }
+          };
+
+          boxBtn.append(btnEdit, btnHapus);
+          tdAksi.append(boxBtn);
+          tr.append(tdAksi);
+
+          tb.append(tr);
+        });
+      } catch (err) {
+        tb.innerHTML = '<tr><td style="padding:18px;color:#b91c1c;font-weight:700;">' + err.message + '</td></tr>';
+      }
+    }
+
+    $('muat-kalender').onclick = muatKalender;
+
     /* ---------------- GANTI KATA SANDI ---------------- */
     $('btn-simpan-pw').onclick = async () => {
       const pwLama = $('pw-lama').value.trim();
@@ -996,95 +1350,112 @@
 
       $('m-simpan').disabled = true;
       $('m-simpan').textContent = 'Menyimpan...';
+      $('m-simpan-wa').disabled = true;
 
       try {
-        const res = await adminApi('admin_update', {
+        await adminApi('admin_update', {
           password: getPassword(),
-          tabel: tabel,
+          tabel,
           id: row.id,
-          update: update,
+          update,
           kirim_email: kirimEmail
         });
 
         $('modal-box').hidden = true;
+        await muat();
 
         if (bukaWaSetelahnya && isAduan) {
-          const urlWa = buatLinkWa(row, $('m-status').value, isiTeks);
-          if (urlWa) window.open(urlWa, '_blank');
-        } else if (res.email_terkirim) {
-          alert('Jawaban berhasil disimpan dan email notifikasi telah dikirim ke pelapor.');
+          const linkWa = buatLinkWa(row, $('m-status').value, isiTeks);
+          if (linkWa) window.open(linkWa, '_blank', 'noopener');
         }
-
-        muat();
       } catch (err) {
         alert('Gagal menyimpan: ' + err.message);
       } finally {
         $('m-simpan').disabled = false;
         $('m-simpan').textContent = 'Simpan';
+        $('m-simpan-wa').disabled = false;
       }
     }
 
     $('m-simpan').onclick = () => simpanModal(false);
     $('m-simpan-wa').onclick = () => simpanModal(true);
-    $('m-batal').onclick = () => { $('modal-box').hidden = true; };
+    $('m-batal').onclick = () => {
+      $('modal-box').hidden = true;
+      itemAktif = null;
+    };
+    $('modal-box').addEventListener('click', e => {
+      if (e.target === $('modal-box')) {
+        $('modal-box').hidden = true;
+        itemAktif = null;
+      }
+    });
+
+    $('pilih').onchange = muat;
+    $('muat-ulang').onclick = muat;
 
     $('csv').onclick = () => {
+      if (!rows.length) {
+        alert('Belum ada data untuk diunduh.');
+        return;
+      }
       const k = $('pilih').value;
-      const kol = ['created_at', ...T[k][1], ...(T[k][3] ? ['tanda_tangan'] : []), ...(T[k][2] ? [T[k][2]] : [])];
-      const q = v => {
-        let s = String(v ?? '');
-        if (/^[=+\-@]/.test(s)) s = "'" + s;
-        return '"' + s.replace(/"/g, '""') + '"';
-      };
-      const t = [kol.join(',')].concat(rows.map(r => kol.map(c => q(r[c])).join(','))).join('\n');
-      const a = el('a');
-      a.href = URL.createObjectURL(new Blob(['\ufeff' + t], { type: 'text/csv' }));
-      a.download = k + '_sdn05tekarang.csv';
+      const [, kol, ket] = T[k];
+      const header = ['created_at', ...kol, ...(ket ? [ket] : [])];
+      const isiCsv = [
+        header.join(','),
+        ...rows.map(r => header.map(h => '"' + String(r[h] ?? '').replace(/"/g, '""') + '"').join(','))
+      ].join('\r\n');
+
+      const blob = new Blob(['\uFEFF' + isiCsv], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'rekap_' + k + '_' + new Date().toISOString().slice(0, 10) + '.csv';
       a.click();
     };
 
-    function tampil() {
-      $('login').hidden = true;
-      $('dash').hidden = false;
-      muatBerita();
-    }
+    /* ---------------- LOGIN & KELUAR ---------------- */
+    $('pw').addEventListener('keydown', e => {
+      if (e.key === 'Enter') $('masuk').click();
+    });
 
     $('masuk').onclick = async () => {
       const pw = $('pw').value.trim();
+      const pl = $('pl');
+      pl.textContent = '';
+
       if (!pw) {
-        $('pl').textContent = 'Masukkan kata sandi admin terlebih dahulu.';
+        pl.textContent = 'Masukkan kata sandi admin terlebih dahulu.';
         return;
       }
+
       $('masuk').disabled = true;
       $('masuk').textContent = 'Memeriksa...';
-      $('pl').textContent = '';
 
       try {
-        await adminApi('admin_list', { password: pw, tabel: 'pengaduan' });
+        await adminApi('admin_list', { password: pw, tabel: 'berita' });
         sessionStorage.setItem('sdn05_admin_pw', pw);
-        tampil();
+        $('login').hidden = true;
+        $('dash').hidden = false;
+        muatBerita();
       } catch (err) {
-        $('pl').textContent = 'Login gagal: ' + err.message;
+        pl.textContent = err.message || 'Kata sandi admin salah.';
       } finally {
         $('masuk').disabled = false;
         $('masuk').textContent = 'Masuk ke Dashboard';
       }
     };
 
-    $('pw').addEventListener('keydown', e => {
-      if (e.key === 'Enter') $('masuk').click();
-    });
-
     $('keluar').onclick = () => {
       sessionStorage.removeItem('sdn05_admin_pw');
-      location.reload();
+      $('pw').value = '';
+      $('dash').hidden = true;
+      $('login').hidden = false;
     };
 
-    $('pilih').onchange = muat;
-    $('muat-ulang').onclick = muat;
-
     if (getPassword()) {
-      tampil();
+      $('login').hidden = true;
+      $('dash').hidden = false;
+      muatBerita();
     }
   </script>
 </body>

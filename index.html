@@ -23,7 +23,13 @@
   <!-- Pusat Data Sekolah, Layout & Koneksi Sheets (Defer agar cepat di Mobile) -->
   <script src="data-sekolah.js" defer></script>
   <script src="layout.js" defer></script>
-  <script src="app.js?v=2" defer></script>
+  <script src="app.js?v=3" defer></script>
+
+  <style>
+    .agenda-libur { border-left: 4px solid #e11d48; }
+    .agenda-ulangan { border-left: 4px solid #f59e0b; }
+    .agenda-kegiatan { border-left: 4px solid #059669; }
+  </style>
 </head>
 <body data-halaman="beranda" class="min-h-screen flex flex-col">
 
@@ -123,7 +129,7 @@
         </div>
       </div>
 
-      <!-- KABAR TERBARU & SEKILAS INFO SEKOLAH -->
+      <!-- KABAR TERBARU, KALENDER PENDIDIKAN & SEKILAS INFO SEKOLAH -->
       <div class="max-w-6xl mx-auto px-4 py-10 sm:py-12 space-y-6">
         <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
           <div>
@@ -138,6 +144,33 @@
 
         <!-- 3 ARTIKEL BERITA TERBARU (OTOMATIS MUNCUL JIKA ADA BERITA TERBIT) -->
         <div id="wadah-berita-beranda" class="hidden grid sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+
+        <!-- WIDGET RINGKAS KALENDER PENDIDIKAN & PENANGGALAN HIJRIAH -->
+        <div class="bg-white rounded-2xl border border-slate-200/80 p-4 sm:p-5 shadow-xs space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100">
+            <div class="space-y-1">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="text-xs font-extrabold uppercase tracking-wider text-tema">Kalender Pendidikan</span>
+                <span id="beranda-tgl-hijriah" class="px-2.5 py-0.5 rounded-full bg-emas-lembut border border-emas text-emas text-[11px] font-bold">
+                  Memuat Hijriah...
+                </span>
+              </div>
+              <h3 id="beranda-tgl-masehi" class="text-base sm:text-lg font-extrabold text-slate-900">
+                Agenda &amp; Jadwal Akademik Sekolah
+              </h3>
+            </div>
+            <a href="kalender.html" class="self-start sm:self-auto px-3.5 py-2 rounded-xl bg-tema-lembut border border-slate-200 hover-border-tema text-tema text-xs font-bold transition inline-flex items-center gap-1.5 shrink-0">
+              <span>Buka Kalender Lengkap</span>
+              <span>→</span>
+            </a>
+          </div>
+
+          <div id="wadah-agenda-beranda" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-500">
+              Memuat agenda terdekat dari kalender pendidikan...
+            </div>
+          </div>
+        </div>
 
         <div class="grid lg:grid-cols-12 gap-6 items-start">
           <!-- Kolom Kiri: Linimasa Facebook Otomatis -->
@@ -259,7 +292,7 @@
         </div>
       </div>
 
-      <!-- AKSES CEPAT LAYANAN DIGITAL (6 LAYANAN) -->
+      <!-- AKSES CEPAT LAYANAN DIGITAL -->
       <div class="bg-slate-200/60 border-t border-slate-300/60 py-12">
         <div class="max-w-6xl mx-auto px-4">
           <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-6">
@@ -268,7 +301,7 @@
               <h2 class="text-2xl font-extrabold text-slate-900 mt-0.5">Layanan Digital Sekolah</h2>
             </div>
             <a href="layanan.html" class="self-start sm:self-auto py-2 inline-block text-sm font-bold text-tema hover:underline">
-              Lihat detail 6 layanan →
+              Lihat detail 7 layanan →
             </a>
           </div>
 
@@ -471,6 +504,153 @@
       }
     }
 
+    function perbaruiTanggalHariIniBeranda(koreksiHijriah) {
+      const namaHari = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+      const namaBulan = [
+        'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+        'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
+      ];
+      const kini = new Date();
+      const tglNoon = new Date(kini.getFullYear(), kini.getMonth(), kini.getDate(), 12, 0, 0);
+
+      const elMasehi = document.getElementById('beranda-tgl-masehi');
+      if (elMasehi) {
+        elMasehi.textContent =
+          namaHari[tglNoon.getDay()] + ', ' +
+          tglNoon.getDate() + ' ' +
+          namaBulan[tglNoon.getMonth()] + ' ' +
+          tglNoon.getFullYear();
+      }
+
+      const elHijriah = document.getElementById('beranda-tgl-hijriah');
+      if (elHijriah && typeof formatTanggalHijriah === 'function') {
+        elHijriah.textContent = formatTanggalHijriah(tglNoon, koreksiHijriah || 0, {
+          day: 'numeric',
+          month: 'long',
+          year: 'numeric'
+        });
+      }
+    }
+
+    async function muatKalenderBeranda() {
+      const wadah = document.getElementById('wadah-agenda-beranda');
+      if (!wadah || typeof ambilKalenderPendidikan !== 'function') return;
+
+      const namaBulanSingkat = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+      const pad2 = n => String(n).padStart(2, '0');
+      const dariISO = iso => {
+        const [y, m, d] = String(iso).split('-').map(Number);
+        return new Date(y, (m || 1) - 1, d || 1, 12, 0, 0);
+      };
+      const formatRentang = (mulai, selesai) => {
+        const d1 = dariISO(mulai);
+        const t1 = d1.getDate() + ' ' + namaBulanSingkat[d1.getMonth()] + ' ' + d1.getFullYear();
+        if (!selesai || selesai <= mulai) return t1;
+        const d2 = dariISO(selesai);
+        const t2 = d2.getDate() + ' ' + namaBulanSingkat[d2.getMonth()] + ' ' + d2.getFullYear();
+        return t1 + ' – ' + t2;
+      };
+
+      try {
+        const res = await ambilKalenderPendidikan(false);
+        perbaruiTanggalHariIniBeranda(res.koreksi_hijriah || 0);
+
+        const kini = new Date();
+        const hariIniISO = kini.getFullYear() + '-' + pad2(kini.getMonth() + 1) + '-' + pad2(kini.getDate());
+        const tglHariIniUTC = Date.UTC(kini.getFullYear(), kini.getMonth(), kini.getDate());
+
+        const daftarAktif = (res.data || [])
+          .filter(item => {
+            const selesai = item.tanggal_selesai || item.tanggal_mulai;
+            return selesai >= hariIniISO;
+          })
+          .sort((a, b) => String(a.tanggal_mulai).localeCompare(String(b.tanggal_mulai)))
+          .slice(0, 3);
+
+        if (daftarAktif.length === 0) {
+          wadah.innerHTML = '<div class="sm:col-span-2 lg:col-span-3 p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-600 flex items-center justify-between gap-3"><span>Belum ada agenda terdekat dalam beberapa hari ke depan.</span><a href="kalender.html" class="font-bold text-tema hover:underline shrink-0">Lihat Bulan Lain →</a></div>';
+          return;
+        }
+
+        wadah.replaceChildren();
+        daftarAktif.forEach(item => {
+          const mulai = item.tanggal_mulai;
+          const selesai = item.tanggal_selesai || mulai;
+          const kat = String(item.kategori || 'Kegiatan Sekolah');
+          const katLower = kat.toLowerCase();
+
+          let kelasAksen = 'agenda-kegiatan';
+          let kelasKategori = 'bg-emerald-50 border-emerald-200 text-emerald-700';
+          if (katLower.includes('libur') || katLower.includes('cuti')) {
+            kelasAksen = 'agenda-libur';
+            kelasKategori = 'bg-tema-lembut border-slate-200 text-tema';
+          } else if (katLower.includes('ulangan') || katLower.includes('asesmen') || katLower.includes('ujian')) {
+            kelasAksen = 'agenda-ulangan';
+            kelasKategori = 'bg-emas-lembut border-emas text-emas';
+          }
+
+          let teksStatus = 'Terjadwal';
+          let kelasStatus = 'bg-white border-slate-200 text-slate-600';
+          if (hariIniISO >= mulai && hariIniISO <= selesai) {
+            teksStatus = 'Sedang Berlangsung';
+            kelasStatus = 'bg-tema text-white';
+          } else {
+            const [y, m, d] = mulai.split('-').map(Number);
+            const selisih = Math.round((Date.UTC(y, m - 1, d) - tglHariIniUTC) / 86400000);
+            if (selisih === 1) {
+              teksStatus = 'Besok';
+              kelasStatus = 'bg-emas-lembut border-emas text-emas';
+            } else if (selisih > 1 && selisih <= 14) {
+              teksStatus = selisih + ' Hari Lagi';
+              kelasStatus = 'bg-emas-lembut border-emas text-emas';
+            }
+          }
+
+          const kartu = document.createElement('a');
+          kartu.href = 'kalender.html';
+          kartu.className = 'p-3.5 rounded-xl bg-slate-50 border border-slate-200 hover-border-tema transition flex flex-col justify-between gap-2 ' + kelasAksen;
+
+          const atas = document.createElement('div');
+          atas.className = 'space-y-1.5';
+
+          const barisBadge = document.createElement('div');
+          barisBadge.className = 'flex flex-wrap items-center justify-between gap-1.5';
+
+          const badgeKat = document.createElement('span');
+          badgeKat.className = 'px-2 py-0.5 rounded-md border text-[11px] font-bold ' + kelasKategori;
+          badgeKat.textContent = kat;
+
+          const badgeSt = document.createElement('span');
+          badgeSt.className = 'px-2 py-0.5 rounded-full border text-[11px] font-bold ' + kelasStatus;
+          badgeSt.textContent = teksStatus;
+
+          barisBadge.append(badgeKat, badgeSt);
+
+          const judul = document.createElement('div');
+          judul.className = 'font-bold text-slate-900 text-sm line-clamp-2';
+          judul.textContent = item.judul || '-';
+
+          atas.append(barisBadge, judul);
+
+          if (item.keterangan) {
+            const ket = document.createElement('p');
+            ket.className = 'text-xs text-slate-600 line-clamp-2';
+            ket.textContent = item.keterangan;
+            atas.appendChild(ket);
+          }
+
+          const bawah = document.createElement('div');
+          bawah.className = 'text-xs font-semibold text-slate-500 pt-1.5 border-t border-slate-200/80';
+          bawah.textContent = formatRentang(mulai, selesai);
+
+          kartu.append(atas, bawah);
+          wadah.appendChild(kartu);
+        });
+      } catch (e) {
+        wadah.innerHTML = '<div class="sm:col-span-2 lg:col-span-3 p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-600 flex items-center justify-between gap-3"><span>Lihat jadwal lengkap kegiatan belajar, ulangan, dan libur sekolah di halaman kalender.</span><a href="kalender.html" class="font-bold text-tema hover:underline shrink-0">Buka Kalender →</a></div>';
+      }
+    }
+
     document.addEventListener('DOMContentLoaded', () => {
       const d = window.DATA_SEKOLAH;
       if (d) {
@@ -490,25 +670,27 @@
         }
       }
 
+      perbaruiTanggalHariIniBeranda(0);
+      setTimeout(muatKalenderBeranda, 600);
       setTimeout(muatBeritaBeranda, 1000);
 
       const muatWidgetFb = () => {
-            if (typeof sesuaikanLebarFacebook === 'function') {
-              sesuaikanLebarFacebook('wadah-fb-beranda', 'iframe-fb-beranda', 560, true);
-            }
-          };
-          const wadahFb = document.getElementById('wadah-fb-beranda');
-          if ('IntersectionObserver' in window && wadahFb) {
-            const obsFb = new IntersectionObserver(entries => {
-              if (entries[0].isIntersecting) {
-                muatWidgetFb();
-                obsFb.disconnect();
-              }
-            }, { rootMargin: '200px' });
-            obsFb.observe(wadahFb);
-          } else {
-            setTimeout(muatWidgetFb, 3000);
+        if (typeof sesuaikanLebarFacebook === 'function') {
+          sesuaikanLebarFacebook('wadah-fb-beranda', 'iframe-fb-beranda', 560, true);
+        }
+      };
+      const wadahFb = document.getElementById('wadah-fb-beranda');
+      if ('IntersectionObserver' in window && wadahFb) {
+        const obsFb = new IntersectionObserver(entries => {
+          if (entries[0].isIntersecting) {
+            muatWidgetFb();
+            obsFb.disconnect();
           }
+        }, { rootMargin: '200px' });
+        obsFb.observe(wadahFb);
+      } else {
+        setTimeout(muatWidgetFb, 3000);
+      }
     });
 
     let timerResizeFb;
