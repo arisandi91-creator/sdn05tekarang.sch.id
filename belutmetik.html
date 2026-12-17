@@ -515,6 +515,7 @@
             <label for="k-kategori">Kategori &amp; Penanda Bentuk</label>
             <select id="k-kategori">
               <option value="Ulangan / Asesmen">Ulangan / Asesmen (Penanda Emas)</option>
+              <option value="Libur Nasional">Libur Nasional (Penanda Merah)</option>
               <option value="Libur / Cuti">Libur / Cuti (Penanda Merah)</option>
               <option value="Kegiatan Sekolah">Kegiatan Sekolah (Penanda Hijau)</option>
             </select>
@@ -611,7 +612,7 @@
     </div>
   </div>
 
-  <script src="app.js?v=2"></script>
+  <script src="app.js?v=3"></script>
   <script>
     const T = {
       pengaduan: ['Pengaduan Masyarakat', ['tiket', 'kategori', 'nama', 'kontak', 'isi', 'anonim', 'status'], 'tanggapan', 0],
@@ -1067,7 +1068,7 @@
           const tdKat = el('td');
           const kat = item.kategori || 'Kegiatan Sekolah';
           const badge = el('span', kat);
-          const kelasBadge = kat.toLowerCase().includes('libur')
+          const kelasBadge = kat.toLowerCase().includes('libur') || kat.toLowerCase().includes('cuti')
             ? 'st-libur'
             : kat.toLowerCase().includes('ulangan') || kat.toLowerCase().includes('asesmen')
               ? 'st-diterima'

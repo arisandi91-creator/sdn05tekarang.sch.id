@@ -21,7 +21,7 @@
   <!-- Pusat Data Sekolah, Layout & API -->
   <script src="data-sekolah.js"></script>
   <script src="layout.js" defer></script>
-  <script src="app.js" defer></script>
+  <script src="app.js?v=3" defer></script>
 
   <style>
     .sel-kalender {
@@ -74,7 +74,7 @@
               Ulangan / Asesmen
             </button>
             <button type="button" data-filter="libur" class="btn-filter px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-rose-50 hover:text-rose-900 transition cursor-pointer">
-              Libur / Cuti
+              Libur Nasional &amp; Cuti
             </button>
             <button type="button" data-filter="kegiatan" class="btn-filter px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-emerald-50 hover:text-emerald-900 transition cursor-pointer">
               Kegiatan Sekolah
@@ -88,7 +88,7 @@
             </span>
             <span class="inline-flex items-center gap-1.5">
               <span class="w-4 h-2.5 rounded-full bg-rose-200 border border-rose-500 inline-block"></span>
-              Libur / Cuti
+              Libur Nasional / Cuti
             </span>
             <span class="inline-flex items-center gap-1.5">
               <span class="w-4 h-2.5 rounded-full bg-emerald-200 border border-emerald-500 inline-block"></span>
@@ -320,7 +320,24 @@
           const kolomHari = idx % 7; // 0=Senin ... 6=Minggu
 
           if (nomorTanggal < 1 || nomorTanggal > jmlHariBulan) {
-            html += '<div class="sel-kalender bg-slate-50/60 p-1.5 sm:p-2"></div>';
+            const tglLuar = new Date(tahunTampil, bulanTampil, nomorTanggal, 12, 0, 0);
+            const nomorLuar = tglLuar.getDate();
+            const isoLuar = keISO(tglLuar.getFullYear(), tglLuar.getMonth(), nomorLuar);
+            const hijriahLuar = formatHijriahSel(tglLuar);
+
+            html += `
+              <button type="button" data-pindah-iso="${isoLuar}" class="sel-kalender bg-slate-50/80 hover:bg-slate-100/80 p-1.5 sm:p-2 text-left flex flex-col justify-between transition cursor-pointer overflow-hidden opacity-75">
+                <div class="w-full">
+                  <div class="h-7 flex items-center justify-center text-xs sm:text-sm font-semibold text-slate-400">
+                    ${nomorLuar}
+                  </div>
+                  <div class="text-center text-[9px] sm:text-[10px] mt-1 leading-tight truncate text-slate-400">
+                    ${escapeHtml(hijriahLuar.teks)}
+                  </div>
+                </div>
+                <div class="w-full mt-1"></div>
+              </button>
+            `;
             continue;
           }
 
@@ -406,6 +423,16 @@
             tanggalDipilihISO = btn.dataset.iso;
             renderKalender();
             renderDetailTanggal();
+          });
+        });
+
+        grid.querySelectorAll('button[data-pindah-iso]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const target = dariISO(btn.dataset.pindahIso);
+            tahunTampil = target.getFullYear();
+            bulanTampil = target.getMonth();
+            tanggalDipilihISO = btn.dataset.pindahIso;
+            renderKalender();
           });
         });
 
