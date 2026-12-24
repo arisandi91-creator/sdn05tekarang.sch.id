@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cek Keaslian Surat — SDN 05 Tekarang</title>
+<link rel="stylesheet" href="tema-bersama.css">
+<style>
+body{margin:0;color:#0f172a}
+header{background:var(--tema);color:#fff;border-bottom:3px solid #fbbf24;padding:14px 16px;text-align:center}
+header a{color:#fff;font-weight:800;text-decoration:none}
+main{max-width:460px;margin:20px auto;padding:0 16px}
+.kartu{background:#fff;border-radius:16px;padding:20px;margin-bottom:16px;box-shadow:0 4px 14px #0f172a14}
+h1{font-size:20px;margin:0 0 12px}
+input,button,label.tombol{box-sizing:border-box;width:100%;padding:12px;border-radius:10px;font:inherit;margin-top:8px}
+input{border:1px solid #cbd5e1}
+button,label.tombol{display:block;border:0;background:var(--tema);color:#fff;font-weight:700;text-align:center;cursor:pointer}
+dt{font-size:12px;color:#64748b;margin-top:10px}dd{margin:0;font-weight:700;overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<header><a href="./">SDN 05 Tekarang</a></header>
+<main>
+  <div class="kartu">
+    <h1>Cek keaslian surat</h1>
+    <input id="nomor" placeholder="Nomor surat, contoh 400.3.5/001/SDN.05/2026" aria-label="Nomor surat">
+    <button id="periksa">Periksa nomor</button>
+    <label class="tombol">Foto QR pada surat<input id="foto" type="file" accept="image/*" capture="environment" hidden></label>
+  </div>
+  <div class="kartu" id="hasil" role="status" hidden></div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
+<script>
+const API = 'https://sdn05-api.arisandi91.workers.dev/';
+const $ = id => document.getElementById(id);
+function tampil(judul, data = {}) {
+  const h = $('hasil'), dl = document.createElement('dl'), b = document.createElement('b');
+  b.textContent = judul;
+  for (const [k, v] of Object.entries(data)) {
+    const dt = document.createElement('dt'), dd = document.createElement('dd');
+    dt.textContent = k; dd.textContent = v; dl.append(dt, dd);
+  }
+  h.replaceChildren(b, dl);
+  h.hidden = false;
+}
+async function cek(param) {
+  tampil('Memeriksa...');
+  try {
+    const h = await (await fetch(API + '?' + new URLSearchParams({ action: 'cek_surat', ...param }))).json();
+    if (h.ok) tampil('✓ Surat terdaftar di agenda sekolah. Cocokkan isinya dengan surat di tangan Anda.', h.data);
+    else tampil(h.error ? 'Pemeriksaan gagal. Coba lagi.' : '✕ Surat tidak ditemukan di agenda sekolah.');
+  } catch (e) { tampil('Gagal terhubung. Coba lagi.'); }
+}
+$('periksa').onclick = () => $('nomor').value.trim() && cek({ nomor: $('nomor').value });
+$('nomor').onkeydown = e => e.key === 'Enter' && $('periksa').click();
+$('foto').onchange = async e => {
+  const file = e.target.files[0];
+  e.target.value = '';
+  if (!file) return;
+  try {
+    const gbr = await createImageBitmap(file);
+    const skala = Math.min(1, 1400 / Math.max(gbr.width, gbr.height));
+    const c = document.createElement('canvas');
+    c.width = gbr.width * skala; c.height = gbr.height * skala;
+    const x = c.getContext('2d');
+    x.drawImage(gbr, 0, 0, c.width, c.height);
+    const qr = jsQR(x.getImageData(0, 0, c.width, c.height).data, c.width, c.height);
+    const m = qr && qr.data.match(/[?&](?:kode|cek)=([0-9a-f]{16})/);
+    if (m) cek({ kode: m[1] });
+    else tampil('QR surat tidak terbaca. Foto lebih dekat dan terang.');
+  } catch (err) { tampil('Foto tidak bisa dibaca.'); }
+};
+const awal = new URLSearchParams(location.search).get('kode');
+if (awal) cek({ kode: awal });
+</script>
+</body>
+</html>
