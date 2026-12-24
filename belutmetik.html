@@ -362,6 +362,10 @@
       font-size: 0.88rem;
     }
   </style>
+<style>
+  .btn, .btn.kecil { box-sizing: border-box; min-height: 44px; margin: 8px 8px 0 0; padding: 10px 18px; font-size: .9rem; border-radius: 10px; align-self: center; }
+  .btn[hidden] { display: none !important; }
+</style>
 </head>
 <body class="admin">
 
@@ -464,7 +468,7 @@
         <textarea id="b-isi" rows="6" placeholder="Tuliskan isi berita, waktu kegiatan, peserta, dan informasi lengkap lainnya di sini..."></textarea>
 
         <div class="grup-aksi" style="margin-top:14px;">
-          <button type="button" class="btn kecil" id="btn-terbit-berita">Simpan &amp; Terbitkan Berita</button>
+          <button type="button" class="btn" id="btn-terbit-berita">Simpan &amp; Terbitkan Berita</button>
           <button type="button" class="btn kecil btn-csv" id="btn-reset-berita" hidden>Batal Edit</button>
         </div>
         <p class="pesan-info" id="pesan-berita"></p>
@@ -497,7 +501,7 @@
             <option value="0" selected>Normal / Otomatis (0)</option>
             <option value="1">Maju 1 Hari (+1)</option>
           </select>
-          <button type="button" class="btn kecil btn-csv" id="btn-simpan-koreksi" style="margin-top:0;padding:8px 14px;font-size:0.82rem;">Simpan Koreksi</button>
+          <button type="button" class="btn" id="btn-simpan-koreksi">Simpan Koreksi</button>
         </div>
         <p class="pesan-info" id="pesan-koreksi" style="width:100%;margin-top:4px;"></p>
       </div>
@@ -537,7 +541,7 @@
         </div>
 
         <div class="grup-aksi" style="margin-top:14px;">
-          <button type="button" class="btn kecil" id="btn-simpan-kalender">Simpan Agenda Kalender</button>
+          <button type="button" class="btn" id="btn-simpan-kalender">Simpan Agenda Kalender</button>
           <button type="button" class="btn kecil btn-csv" id="btn-reset-kalender" hidden>Batal Edit</button>
         </div>
         <p class="pesan-info" id="pesan-kalender"></p>
@@ -1518,11 +1522,27 @@
       i.style.cssText = 'flex:1;min-width:180px;width:auto';
       div.append(i);
     });
+    [['↑', 'Naikkan', -1], ['↓', 'Turunkan', 1]].forEach(([tanda, nama, arah]) => {
+      const t = document.createElement('button');
+      t.type = 'button';
+      t.className = 'btn kecil';
+      t.textContent = tanda;
+      t.title = nama;
+      t.setAttribute('aria-label', nama);
+      t.style.margin = '0';
+      t.onclick = () => {
+        const lain = arah < 0 ? div.previousElementSibling : div.nextElementSibling;
+        if (!lain) return;
+        arah < 0 ? lain.before(div) : lain.after(div);
+        pesan('Urutan diubah. Tekan Simpan link.');
+      };
+      div.append(t);
+    });
     const h = document.createElement('button');
     h.type = 'button';
     h.className = 'btn kecil';
     h.textContent = 'Hapus';
-    h.style.marginTop = '0';
+    h.style.margin = '0';
     h.onclick = () => div.remove();
     div.append(h);
     q('daftar-link').append(div);

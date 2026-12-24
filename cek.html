@@ -25,7 +25,9 @@ dt{font-size:12px;color:#64748b;margin-top:10px}dd{margin:0;font-weight:700;over
     <h1>Cek Keaslian Surat Sekolah</h1>
     <input id="nomor" placeholder="Nomor surat, contoh 400.3.5/001/SDN.05/2026" aria-label="Nomor surat">
     <button id="periksa">Periksa Nomor</button>
-    <label class="tombol">Foto QR pada Surat<input id="foto" type="file" accept="image/*" capture="environment" hidden></label>
+    <button id="kamera">Pindai dengan kamera</button>
+    <video id="video" playsinline muted hidden style="width:100%;margin-top:8px;border-radius:10px"></video>
+    <label class="tombol">Pilih foto QR<input id="foto" type="file" accept="image/*" hidden></label>
   </div>
   <div class="kartu" id="hasil" role="status" hidden></div>
 </main>
@@ -52,24 +54,66 @@ async function cek(param) {
   } catch (e) { tampil('Gagal terhubung. Coba lagi.'); }
 }
 $('periksa').onclick = () => $('nomor').value.trim() && cek({ nomor: $('nomor').value });
-$('nomor').onkeydown = e => e.key === 'Enter' && $('periksa').click();
+$('nomor').onkeydown = e => { if (e.key === 'Enter') $('periksa').click(); };
+const kanvas = document.createElement('canvas');
+const pena = kanvas.getContext('2d', { willReadFrequently: true });
+// membaca sebagian gambar (sx, sy, sw, sh) pada lebar tertentu
+function baca(sumber, sx, sy, sw, sh, lebar) {
+  kanvas.width = lebar; kanvas.height = Math.round(lebar * sh / sw);
+  pena.drawImage(sumber, sx, sy, sw, sh, 0, 0, kanvas.width, kanvas.height);
+  const qr = jsQR(pena.getImageData(0, 0, kanvas.width, kanvas.height).data, kanvas.width, kanvas.height);
+  const m = qr && qr.data.match(/[?&](?:kode|cek)=([0-9a-f]{16})/);
+  return m && m[1];
+}
+let aliran;
+function matikan() {
+  aliran?.getTracks().forEach(t => t.stop());
+  aliran = null;
+  $('video').hidden = true;
+  $('kamera').textContent = 'Pindai dengan kamera';
+}
+function pindai() {
+  if (!aliran) return;
+  const v = $('video');
+  if (v.videoWidth) {
+    const w = v.videoWidth, h = v.videoHeight;
+    const kode = baca(v, 0, 0, w, h, Math.min(w, 1000)) || baca(v, w / 4, h / 4, w / 2, h / 2, 700);
+    if (kode) { matikan(); return cek({ kode }); }
+  }
+  setTimeout(pindai, 200);
+}
+$('kamera').onclick = async () => {
+  if (aliran) return matikan();
+  try {
+    aliran = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment', width: { ideal: 1920 } } });
+    $('video').srcObject = aliran;
+    $('video').hidden = false;
+    await $('video').play();
+    $('kamera').textContent = 'Tutup kamera';
+    tampil('Arahkan kamera ke QR sampai memenuhi sebagian layar.');
+    pindai();
+  } catch (e) { matikan(); tampil('Kamera tidak bisa dibuka. Izinkan akses kamera atau pilih foto.'); }
+};
 $('foto').onchange = async e => {
   const file = e.target.files[0];
   e.target.value = '';
   if (!file) return;
+  matikan();
+  tampil('Membaca foto...');
+  await new Promise(r => setTimeout(r, 50));
   try {
-    const gbr = await createImageBitmap(file);
-    const skala = Math.min(1, 1400 / Math.max(gbr.width, gbr.height));
-    const c = document.createElement('canvas');
-    c.width = gbr.width * skala; c.height = gbr.height * skala;
-    const x = c.getContext('2d');
-    x.drawImage(gbr, 0, 0, c.width, c.height);
-    const qr = jsQR(x.getImageData(0, 0, c.width, c.height).data, c.width, c.height);
-    const m = qr && qr.data.match(/[?&](?:kode|cek)=([0-9a-f]{16})/);
-    if (m) cek({ kode: m[1] });
-    else tampil('QR surat tidak terbaca. Foto lebih dekat dan terang.');
+    const g = await createImageBitmap(file);
+    const W = g.width, H = g.height;
+    let kode = null;
+    for (const lebar of [800, 1400, 2200]) if (!kode) kode = baca(g, 0, 0, W, H, Math.min(lebar, W));
+    // QR kecil pada foto satu halaman: periksa per bagian
+    for (let y = 0; y < 4 && !kode; y++)
+      for (let x = 0; x < 4 && !kode; x++) kode = baca(g, x * W / 5, y * H / 5, W * 0.4, H * 0.4, 900);
+    if (kode) cek({ kode });
+    else tampil('QR tidak terbaca. Foto lebih dekat ke QR, atau ketik nomor surat.');
   } catch (err) { tampil('Foto tidak bisa dibaca.'); }
 };
+$('foto').removeAttribute('capture');
 const awal = new URLSearchParams(location.search).get('kode');
 if (awal) cek({ kode: awal });
 </script>
