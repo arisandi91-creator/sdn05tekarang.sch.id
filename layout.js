@@ -58,7 +58,7 @@
         <div class="max-w-6xl mx-auto px-4 h-12 flex items-center justify-between gap-3">
           <a href="index.html" class="flex items-center gap-2 group min-w-0">
             <div class="w-7 h-7 sm:w-8 sm:h-8 flex items-center justify-center shrink-0">
-              <img src="logo.png" alt="Logo ${d.namaSekolah}" class="w-full h-full object-contain"
+              <img src="logo.webp" alt="Logo ${d.namaSekolah}" class="w-full h-full object-contain"
                    onload="perbaruiFavicon(this.src)"
                    onerror="cobaGambarLain(this, ['logo.png','logo.jpg','logo.jpeg','logo.webp','Logo.png','LOGO.PNG','logo.JPG','logo.JPEG'], () => { this.style.display='none'; this.nextElementSibling.style.display='flex'; });">
               <div class="hidden w-full h-full items-center justify-center text-tema font-extrabold text-xs">
@@ -119,7 +119,7 @@
           <!-- Kolom 1: Identitas Singkat -->
           <div class="lg:col-span-5 space-y-3">
             <div class="flex items-center gap-3">
-              <img src="logo.png" alt="Logo ${d.namaSekolah}" class="w-9 h-9 object-contain shrink-0" onerror="this.style.display='none'">
+              <img src="logo.webp" alt="Logo ${d.namaSekolah}" class="w-9 h-9 object-contain shrink-0" onerror="this.style.display='none'">
               <div>
                 <div class="font-extrabold text-white text-base">${d.namaSekolah}</div>
                 <div class="text-xs text-amber-300 font-semibold">NPSN: ${d.npsn} · Terakreditasi ${d.nilaiAkreditasi}</div>
@@ -206,15 +206,16 @@
       const daftar = await (await fetch(d.apiLink)).json();
       if (!daftar.length) return;
       const kotak = document.createElement('div');
-      kotak.className = 'sm:col-span-2 lg:col-span-12';
-      kotak.innerHTML = '<div class="font-bold text-amber-300">Aplikasi sekolah</div>';
+      kotak.style.gridColumn = '1 / -1';
+      kotak.innerHTML = '<div class="font-bold text-amber-300 text-xs uppercase tracking-wider">Aplikasi Sekolah</div>';
       daftar.forEach(x => {
         const a = document.createElement('a');
         a.textContent = x.nama;
         a.href = x.url;
         a.target = '_blank';
         a.rel = 'noopener';
-        a.style.cssText = 'display:inline-block;margin:8px 8px 0 0;padding:6px 14px;border:1px solid #ffffff40;border-radius:99px';
+        a.className = 'hover:text-white transition';
+        a.style.cssText = 'display:inline-block;margin:10px 24px 0 0';
         kotak.append(a);
       });
       grid.append(kotak);

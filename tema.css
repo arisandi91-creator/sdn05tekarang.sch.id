@@ -97,3 +97,7 @@ body {
 .text-emas {
   color: #92400e !important;
 }
+
+/* Samakan jarak footer di beranda dengan halaman lain */
+#slot-footer .py-1\.5 { padding-top: .375rem; padding-bottom: .375rem; }
+#slot-footer .space-y-1 > li + li { margin-top: .25rem; }
