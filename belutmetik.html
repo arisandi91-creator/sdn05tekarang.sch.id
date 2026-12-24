@@ -399,8 +399,18 @@
       <button type="button" class="tab-btn aktif" data-tab="tab-berita">Kelola Berita Sekolah</button>
       <button type="button" class="tab-btn" data-tab="tab-kalender">Kalender Pendidikan</button>
       <button type="button" class="tab-btn" data-tab="tab-layanan">Rekap Data Layanan</button>
+      <button type="button" class="tab-btn" data-tab="tab-link">Link Aplikasi</button>
       <button type="button" class="tab-btn" data-tab="tab-sandi">Ganti Kata Sandi</button>
       <button type="button" class="tab-btn keluar-tab" id="keluar">Keluar</button>
+    </div>
+
+    <div class="panel-tab" id="tab-link" hidden>
+      <h2>Link aplikasi sekolah</h2>
+      <p>Tampil di bagian bawah website. Alamat harus diawali https://</p>
+      <div id="daftar-link"></div>
+      <button type="button" class="btn kecil" id="tambah-link">Tambah link</button>
+      <button type="button" class="btn" id="simpan-link" disabled>Simpan link</button>
+      <p id="pesan-link" role="status"></p>
     </div>
 
     <!-- TAB 1: KELOLA BERITA SEKOLAH -->
@@ -1459,5 +1469,63 @@
       muatBerita();
     }
   </script>
+<script src="data-sekolah.js"></script>
+<script>
+(() => {
+  const q = id => document.getElementById(id);
+  const api = () => (window.DATA_SEKOLAH || {}).apiLink;
+  const pesan = t => q('pesan-link').textContent = t;
+  function baris(x = {}) {
+    const div = document.createElement('div');
+    div.style.cssText = 'display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px';
+    [['nama', 'Nama aplikasi'], ['url', 'https://...']].forEach(([k, teks]) => {
+      const i = document.createElement('input');
+      i.type = 'text';
+      i.dataset.k = k;
+      i.placeholder = teks;
+      i.value = x[k] || '';
+      i.style.cssText = 'flex:1;min-width:180px;width:auto';
+      div.append(i);
+    });
+    const h = document.createElement('button');
+    h.type = 'button';
+    h.className = 'btn kecil';
+    h.textContent = 'Hapus';
+    h.style.marginTop = '0';
+    h.onclick = () => div.remove();
+    div.append(h);
+    q('daftar-link').append(div);
+  }
+  async function muat() {
+    q('simpan-link').disabled = true;
+    if (!api()) return pesan('Isi dulu apiLink di data-sekolah.js.');
+    try {
+      const r = await fetch(api(), { cache: 'no-store' });
+      if (!r.ok) throw new Error();
+      const daftar = await r.json();
+      q('daftar-link').replaceChildren();
+      daftar.forEach(baris);
+      q('simpan-link').disabled = false;
+      pesan('');
+    } catch (e) { pesan('Daftar link gagal dimuat. Buka tab ini lagi.'); }
+  }
+  document.querySelector('[data-tab="tab-link"]').addEventListener('click', muat);
+  q('tambah-link').onclick = () => baris();
+  q('simpan-link').onclick = async () => {
+    const data = [...q('daftar-link').children].map(div =>
+      Object.fromEntries([...div.querySelectorAll('input')].map(i => [i.dataset.k, i.value.trim()])));
+    pesan('Menyimpan...');
+    try {
+      const r = await fetch(api(), {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + encodeURIComponent(sessionStorage.getItem('sdn05_admin_pw') || '') },
+        body: JSON.stringify(data)
+      });
+      const j = await r.json();
+      pesan(r.ok ? 'Link tersimpan.' : j.error);
+    } catch (e) { pesan('Gagal terhubung.'); }
+  };
+})();
+</script>
 </body>
 </html>

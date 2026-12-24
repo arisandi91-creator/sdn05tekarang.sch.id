@@ -196,6 +196,29 @@
     const halamanAktif = (document.body.dataset.halaman || 'beranda').toLowerCase();
     renderHeader(d, halamanAktif);
     renderFooter(d);
+    tampilkanLink(d);
+  }
+
+  async function tampilkanLink(d) {
+    const grid = document.querySelector('#slot-footer footer > div');
+    if (!d.apiLink || !grid) return;
+    try {
+      const daftar = await (await fetch(d.apiLink)).json();
+      if (!daftar.length) return;
+      const kotak = document.createElement('div');
+      kotak.className = 'sm:col-span-2 lg:col-span-12';
+      kotak.innerHTML = '<div class="font-bold text-amber-300">Aplikasi sekolah</div>';
+      daftar.forEach(x => {
+        const a = document.createElement('a');
+        a.textContent = x.nama;
+        a.href = x.url;
+        a.target = '_blank';
+        a.rel = 'noopener';
+        a.style.cssText = 'display:inline-block;margin:8px 8px 0 0;padding:6px 14px;border:1px solid #ffffff40;border-radius:99px';
+        kotak.append(a);
+      });
+      grid.append(kotak);
+    } catch (e) {}
   }
 
   if (document.readyState === 'loading') {

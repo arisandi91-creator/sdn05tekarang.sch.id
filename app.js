@@ -1,4 +1,4 @@
-const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbyVEEtas-gF17KxPAJ0GdcO7ZVR_RCyyTy9YpYSslp8WUONTqhKCzcy8grSX5JbdVYx/exec';
+const WEB_APP_URL = 'https://sdn05-api.arisandi91.workers.dev/';
 
 async function kirimKeSheets(payload) {
   const respon = await fetch(WEB_APP_URL, {
