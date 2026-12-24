@@ -366,6 +366,14 @@
   .btn, .btn.kecil { box-sizing: border-box; min-height: 44px; margin: 8px 8px 0 0; padding: 10px 18px; font-size: .9rem; border-radius: 10px; align-self: center; }
   .btn[hidden] { display: none !important; }
 </style>
+<style media="print">
+  body * { visibility: hidden; }
+  #tab-layanan .sc, #tab-layanan .sc * { visibility: visible; }
+  #tab-layanan .sc { position: absolute; left: 0; top: 0; width: 100%; overflow: visible; }
+  #tb { font-size: 9pt; width: 100%; }
+  #tb button { display: none; }
+  @page { size: A4 landscape; margin: 10mm; }
+</style>
 </head>
 <body class="admin">
 
@@ -401,6 +409,7 @@
     <!-- NAVIGASI TAB ADMIN -->
     <div class="tab-menu-admin">
       <button type="button" class="tab-btn aktif" data-tab="tab-berita">Kelola Berita Sekolah</button>
+      <button type="button" class="tab-btn" data-tab="tab-umum">Pengumuman</button>
       <button type="button" class="tab-btn" data-tab="tab-kalender">Kalender Pendidikan</button>
       <button type="button" class="tab-btn" data-tab="tab-layanan">Rekap Data Layanan</button>
       <button type="button" class="tab-btn" data-tab="tab-link">Link Aplikasi</button>
@@ -415,6 +424,20 @@
       <button type="button" class="btn kecil" id="tambah-link">Tambah link</button>
       <button type="button" class="btn" id="simpan-link" disabled>Simpan link</button>
       <p id="pesan-link" role="status"></p>
+    </div>
+
+    <div class="panel-tab" id="tab-umum" hidden>
+      <h2>Pengumuman / Broadcast</h2>
+      <form id="form-umum">
+        <input type="hidden" name="id">
+        <label>Judul<input type="text" name="judul" required></label>
+        <label>Isi pengumuman<textarea name="isi" rows="5" required></textarea></label>
+        <label>Status<select name="status"><option>Terbit</option><option>Draf</option></select></label>
+        <button class="btn">Simpan pengumuman</button>
+        <button type="reset" class="btn kecil">Batal</button>
+      </form>
+      <p id="pesan-umum" role="status"></p>
+      <div class="sc"><table class="tabel-admin" id="tb-umum"></table></div>
     </div>
 
     <!-- TAB 1: KELOLA BERITA SEKOLAH -->
@@ -568,6 +591,7 @@
         <div class="grup-aksi">
           <button type="button" class="btn kecil" id="muat-ulang">Muat Ulang</button>
           <button type="button" class="btn kecil btn-csv" id="csv">Unduh CSV</button>
+          <button type="button" class="btn kecil" id="cetak">Cetak / PDF</button>
         </div>
       </div>
 
@@ -1576,6 +1600,49 @@
       pesan(r.ok ? 'Link tersimpan.' : j.error);
     } catch (e) { pesan('Gagal terhubung.'); }
   };
+})();
+</script>
+<script>
+(() => {
+  const q = id => document.getElementById(id);
+  const form = q('form-umum');
+  const pesan = t => q('pesan-umum').textContent = t;
+  q('cetak').onclick = () => window.print();
+  async function kirim(data) {
+    const h = await (await fetch(window.DATA_SEKOLAH.apiLink, { method: 'POST', body: JSON.stringify({ ...data, password: sessionStorage.getItem('sdn05_admin_pw') }) })).json();
+    if (!h.ok) throw new Error(h.error);
+    return h;
+  }
+  async function muat() {
+    try {
+      const h = await kirim({ action: 'admin_list', tabel: 'pengumuman' });
+      q('tb-umum').replaceChildren(...h.data.map(x => {
+        const tr = document.createElement('tr');
+        [x.tanggal, x.judul, x.status].forEach(t => tr.insertCell().textContent = t);
+        const sel = tr.insertCell();
+        [['Edit', () => { for (const k of ['id', 'judul', 'isi', 'status']) form.elements[k].value = x[k]; form.scrollIntoView(); }],
+         ['Hapus', async () => {
+           if (!confirm('Hapus pengumuman "' + x.judul + '"?')) return;
+           try { await kirim({ action: 'admin_hapus_pengumuman', id: x.id }); muat(); } catch (e) { pesan(e.message); }
+         }]].forEach(([teks, kerja]) => {
+          const t = document.createElement('button');
+          t.type = 'button'; t.className = 'btn kecil'; t.textContent = teks; t.onclick = kerja;
+          sel.append(t);
+        });
+        return tr;
+      }));
+    } catch (e) { pesan(e.message); }
+  }
+  form.onreset = () => { form.elements.id.value = ''; };
+  form.onsubmit = async e => {
+    e.preventDefault();
+    pesan('Menyimpan...');
+    try {
+      await kirim({ action: 'admin_simpan_pengumuman', data: Object.fromEntries(new FormData(form)) });
+      form.reset(); pesan('Pengumuman tersimpan.'); muat();
+    } catch (err) { pesan(err.message); }
+  };
+  document.querySelector('[data-tab="tab-umum"]').addEventListener('click', muat);
 })();
 </script>
 </body>

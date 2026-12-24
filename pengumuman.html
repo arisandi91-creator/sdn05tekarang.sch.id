@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pengumuman — SDN 05 Tekarang</title>
+  <meta name="description" content="Pengumuman resmi SDN 05 Tekarang.">
+  <link id="favicon-utama" rel="icon" href="logo.webp">
+  <link rel="shortcut icon" href="logo.webp">
+  <link rel="apple-touch-icon" href="logo.webp">
+
+  <!-- Font Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS & Pusat Tema -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="tema.css?v=5">
+
+  <!-- Pusat Data Sekolah & Pusat Layout -->
+  <script src="data-sekolah.js?v=4"></script>
+  <script src="layout.js?v=5" defer></script>
+</head>
+<body data-halaman="pengumuman" class="min-h-screen flex flex-col">
+  <div id="slot-header"></div>
+  <main class="flex-1 w-full max-w-3xl mx-auto px-4 py-10 space-y-4">
+    <h1 class="text-2xl font-extrabold">Pengumuman Sekolah</h1>
+    <div id="daftar" class="space-y-4" role="status">Memuat pengumuman...</div>
+  </main>
+  <div id="slot-footer"></div>
+  <script src="data-sekolah.js?v=4"></script>
+  <script src="layout.js?v=6" defer></script>
+  <script>
+    (async () => {
+      const wadah = document.getElementById('daftar');
+      try {
+        const h = await (await fetch(window.DATA_SEKOLAH.apiLink + '?action=pengumuman_list')).json();
+        if (!h.ok) throw new Error();
+        wadah.replaceChildren(...h.data.map(x => {
+          const a = document.createElement('article');
+          a.style.cssText = 'background:#fff;border-radius:16px;padding:20px;border-left:5px solid var(--tema)';
+          [['h2', x.judul, 'font-weight:800;font-size:18px'], ['small', x.tanggal, 'color:#64748b'], ['p', x.isi, 'margin-top:8px;white-space:pre-wrap;overflow-wrap:anywhere']].forEach(([tag, teks, gaya]) => {
+            const el = document.createElement(tag);
+            el.textContent = teks;
+            el.style.cssText = gaya;
+            a.append(el);
+          });
+          return a;
+        }));
+        if (!h.data.length) wadah.textContent = 'Belum ada pengumuman.';
+      } catch (e) { wadah.textContent = 'Pengumuman gagal dimuat. Coba muat ulang halaman.'; }
+    })();
+  </script>
+</body>
+</html>
