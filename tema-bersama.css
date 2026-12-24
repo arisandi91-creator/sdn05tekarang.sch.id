@@ -1,0 +1,22 @@
+/* Tema bersama SDN 05 Tekarang: dipakai sch.id, e-surat, dan aset.
+   Ubah warna di sini, semua ikut. */
+:root {
+  --tema: #991b1b;
+  --tema-gelap: #7f1d1d;
+  --tema-lembut: #fef2f2;
+  --tema-aksen: #d97706;
+  --tema-latar: #eef2f6;
+  /* nama variabel yang dipakai aplikasi aset */
+  --m: var(--tema);
+  --mg: #450a0a;
+  --ml: var(--tema-lembut);
+  --e: var(--tema-aksen);
+}
+body { font-family: Inter, system-ui, sans-serif !important; background-color: var(--tema-latar) !important; }
+.bg-tema, .pita { background-color: var(--tema) !important; }
+.hover-bg-tema-gelap:hover { background-color: var(--tema-gelap) !important; }
+.text-tema { color: var(--tema) !important; }
+.border-tema { border-color: var(--tema) !important; }
+.bg-tema-lembut { background-color: var(--tema-lembut) !important; }
+nav button.on { background: var(--tema) !important; }
+.a { background: var(--tema) !important; }

@@ -1,11 +1,12 @@
+@import url("tema-bersama.css");
 /* =====================================================================
    PUSAT PENGATUR WARNA & DESAIN PORTAL SDN 05 TEKARANG
    (Ubah kode warna di bawah ini untuk mengganti tema seluruh halaman)
    ===================================================================== */
 :root {
   /* Warna Utama (Saat ini: Merah Bendera) */
-  --merah-utama: #dc2626;
-  --merah-gelap: #991b1b;
+  --merah-utama: var(--tema);
+  --merah-gelap: var(--tema);
   --merah-lembut: #fef2f2;
   --merah-garis: #fecaca;
 
@@ -78,19 +79,19 @@ body {
 
 /* Penguatan kontras warna merah tema untuk skor Accessibility 100 */
 .bg-tema {
-  background-color: #991b1b !important;
+  background-color: var(--tema) !important;
 }
 .bg-tema-gelap,
 .hover-bg-tema-gelap:hover {
-  background-color: #7f1d1d !important;
+  background-color: var(--tema-gelap) !important;
 }
 .text-tema,
 .group:hover .group-hover-text-tema {
-  color: #991b1b !important;
+  color: var(--tema) !important;
 }
 .border-tema,
 .hover-border-tema:hover {
-  border-color: #991b1b !important;
+  border-color: var(--tema) !important;
 }
 
 /* Penguatan kontras warna emas untuk skor Accessibility 100 */

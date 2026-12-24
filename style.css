@@ -1,6 +1,7 @@
+@import url("tema-bersama.css");
 :root {
-  --merah: #b91c1c;
-  --merah-gelap: #7f1d1d;
+  --merah: var(--tema);
+  --merah-gelap: var(--tema-gelap);
   --merah-lembut: #fef2f2;
   --merah-garis: #fecaca;
   --emas: #d97706;
