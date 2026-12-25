@@ -1,11 +1,11 @@
 /* Tema bersama SDN 05 Tekarang: dipakai sch.id, e-surat, dan aset.
    Ubah warna di sini, semua ikut. */
 :root {
-  --tema: #991b1b;
-  --tema-gelap: #7f1d1d;
+  --tema: #b91c1c;
+  --tema-gelap: #991b1b;
   --tema-lembut: #fef2f2;
   --tema-aksen: #d97706;
-  --tema-latar: #eef2f6;
+  --tema-latar: #f1f5f9;
   /* nama variabel yang dipakai aplikasi aset */
   --m: var(--tema);
   --mg: #450a0a;

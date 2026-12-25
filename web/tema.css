@@ -1,4 +1,4 @@
-@import url("tema-bersama.css");
+@import url("tema-bersama.css?v=6");
 /* =====================================================================
    PUSAT PENGATUR WARNA & DESAIN PORTAL SDN 05 TEKARANG
    (Ubah kode warna di bawah ini untuk mengganti tema seluruh halaman)
@@ -6,7 +6,7 @@
 :root {
   /* Warna Utama (Saat ini: Merah Bendera) */
   --merah-utama: var(--tema);
-  --merah-gelap: var(--tema);
+  --merah-gelap: var(--tema-gelap);
   --merah-lembut: #fef2f2;
   --merah-garis: #fecaca;
 
