@@ -302,3 +302,19 @@ input[type="checkbox"] {
     height: 150px;
   }
 }
+
+/* Public service forms: restrained red-white institutional styling. */
+body { --tema:#881c28; --tema-gelap:#65141e; --tema-latar:#f5f3ee; background-image:none; }
+.kartu { border-radius:5px; border-top-width:4px; box-shadow:none; }
+.kartu > p:first-child a { border-radius:4px; }
+.kop-sekolah .lencana-gold { border-radius:3px; }
+h1 { font-family:Georgia,serif; font-weight:400; }
+h1::after { background:var(--merah);border-radius:0; }
+input[type="text"],input[type="email"],input[type="tel"],input[type="number"],input[type="date"],input[type="password"],input:not([type]),select,textarea { border-radius:4px;background:#fff; }
+.opsi-survei label,.grup-radio label,#ttd,#pesan { border-radius:4px; }
+.btn { border-radius:4px;background:var(--merah);box-shadow:none; }
+.btn:hover { background:var(--merah-gelap);box-shadow:none;transform:none; }
+.btn.kecil { border-radius:4px; }
+a:focus-visible,button:focus-visible { outline:3px solid #b69b65;outline-offset:3px; }
+@media(max-width:600px){body{--tema-latar:#fff;}.kartu{border-radius:0;}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important;}}
