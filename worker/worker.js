@@ -47,7 +47,7 @@ async function siapkan() {
   ]);
 }
 const H = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'GET, POST, PUT', 'Access-Control-Allow-Headers': 'Content-Type, Authorization' };
-const out = (d, status = 200) => Response.json(d, { status, headers: H });
+const out = (d, status = 200) => Response.json(d, { status, headers: { ...H, 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' } });
 const gagal = e => ({ ok: false, error: e });
 const waktu = () => new Date(Date.now() + 7 * 36e5).toISOString().replace(/^(\d+)-(\d+)-(\d+)T([\d:]+).*/, '$3/$2/$1 $4 WIB');
 const sha = async t => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)))].map(b => b.toString(16).padStart(2, '0')).join('');
@@ -426,6 +426,12 @@ export default {
           const attempt = (await semua('INSERT INTO admin_attempts (ip, count, expires) VALUES (?, 1, ?) ON CONFLICT(ip) DO UPDATE SET count = CASE WHEN expires <= ? THEN 1 ELSE count + 1 END, expires = CASE WHEN expires <= ? THEN excluded.expires ELSE expires END WHERE expires <= ? OR count < 5 RETURNING count', ip, now + 900000, now, now, now))[0];
           if (!attempt) return out(gagal('Terlalu banyak percobaan. Coba kembali dalam 15 menit.'));
           if (!await cekSandi(b.password)) return out(gagal('Kunci akses salah.'));
+          const stored = await setelan('pw');
+          if (!stored || !stored.startsWith('pbkdf2:')) {
+            const upgraded = await hashSandi(b.password);
+            if (stored) await run('UPDATE setelan SET v = ? WHERE k = ? AND v = ?', upgraded, 'pw', stored);
+            else await run('INSERT OR IGNORE INTO setelan (k, v) VALUES (?, ?)', 'pw', upgraded);
+          }
           await run('DELETE FROM admin_attempts WHERE ip = ?', ip);
           return out({ ok: true, token: await sesiBaru() });
         }
@@ -452,7 +458,7 @@ export default {
       if (['lacak', 'berita_list', 'kalender_list', 'pengumuman_list'].includes(q.action)) return out(await aksi(q, u.origin));
       return out(await semua('SELECT nama, url FROM link ORDER BY id'));
     } catch (err) {
-      return out(gagal(err.message));
+      return out(gagal('Terjadi kesalahan pada server.'), 500);
     }
   }
 };
