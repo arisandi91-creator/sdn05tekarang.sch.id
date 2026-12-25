@@ -24,11 +24,9 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
   <noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"></noscript>
 
-  <!-- Tailwind CSS & Pusat Tema -->
   <link rel="stylesheet" href="tailwind-beranda.css">
   <link rel="stylesheet" href="tema.css?v=6">
 
-  <!-- Pusat Data Sekolah, Layout & Koneksi Sheets (Defer agar cepat di Mobile) -->
   <script src="data-sekolah.js?v=4" defer></script>
   <script src="layout.js?v=6" defer></script>
   <script src="app.js?v=4" defer></script>
@@ -100,10 +98,8 @@ body[data-halaman="beranda"] #beranda-visi{font-family:Inter,system-ui,sans-seri
 </head>
 <body data-halaman="beranda" class="min-h-screen flex flex-col">
 
-  <!-- Header & Menu Otomatis dari layout.js -->
   <div id="slot-header"></div>
 
-  <!-- KONTEN UTAMA BERANDA -->
   <main class="flex-1 overflow-x-clip">
     <section class="halaman-panel">
 
@@ -186,7 +182,6 @@ body[data-halaman="beranda"] #beranda-visi{font-family:Inter,system-ui,sans-seri
           <!-- Kolom Kanan: Identitas Ringkas, Media Sosial, & Jam Operasional -->
           <div class="lg:col-span-5 min-w-0 space-y-4">
 
-            <!-- Kartu Sekilas Info Sekolah -->
             <div class="p-5 rounded-2xl bg-white border border-amber-200/80 shadow-xs space-y-3">
               <div class="flex items-center justify-between gap-2">
                 <h3 class="font-extrabold text-slate-900 text-base">Sekilas Sekolah</h3>
@@ -215,7 +210,6 @@ body[data-halaman="beranda"] #beranda-visi{font-family:Inter,system-ui,sans-seri
               </a>
             </div>
 
-            <!-- Kartu Media Sosial -->
             <div class="p-5 rounded-2xl bg-white border border-slate-200/80 shadow-xs space-y-3">
               <h3 class="font-extrabold text-slate-900 text-base">Media Sosial</h3>
 
@@ -262,7 +256,6 @@ body[data-halaman="beranda"] #beranda-visi{font-family:Inter,system-ui,sans-seri
               </a>
             </div>
 
-            <!-- Kartu Jam Operasional -->
             <div class="p-5 rounded-2xl bg-gradient-to-br from-rose-50 to-white border border-rose-200/80 shadow-xs space-y-2">
               <div class="text-xs font-extrabold uppercase tracking-wider text-tema">Jam Operasional Layanan</div>
               <div id="beranda-jam" class="text-xs sm:text-sm text-slate-700 space-y-1 font-medium">
