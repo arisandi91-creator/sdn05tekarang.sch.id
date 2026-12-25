@@ -679,7 +679,7 @@
     }
 
     function getPassword() {
-      return sessionStorage.getItem('sdn05_admin_pw') || '';
+      return sessionStorage.getItem('sdn05_admin_session') || '';
     }
 
     /* ---------------- NAVIGASI TAB ADMIN ---------------- */
@@ -1222,11 +1222,15 @@
 
       try {
         await adminApi('admin_ganti_password', {
+          password: getPassword(),
           password_lama: pwLama,
           password_baru: pwBaru
         });
 
-        sessionStorage.setItem('sdn05_admin_pw', pwBaru);
+        sessionStorage.removeItem('sdn05_admin_session');
+        $('dash').hidden = true;
+        $('login').hidden = false;
+        $('pl').textContent = 'Kunci akses diperbarui. Silakan masuk kembali.';
         $('pw-lama').value = '';
         $('pw-baru').value = '';
         $('pw-konfirmasi').value = '';
@@ -1513,8 +1517,8 @@
       $('masuk').textContent = 'Memeriksa...';
 
       try {
-        await adminApi('admin_login', { password: pw, turnstile: widgetLogin === undefined ? '' : turnstile.getResponse(widgetLogin) });
-        sessionStorage.setItem('sdn05_admin_pw', pw);
+        const hasilLogin = await adminApi('admin_login', { password: pw, turnstile: widgetLogin === undefined ? '' : turnstile.getResponse(widgetLogin) });
+        sessionStorage.setItem('sdn05_admin_session', hasilLogin.token);
         $('login').hidden = true;
         $('dash').hidden = false;
         muatBerita();
@@ -1527,18 +1531,16 @@
       }
     };
 
-    $('keluar').onclick = () => {
-      sessionStorage.removeItem('sdn05_admin_pw');
+    $('keluar').onclick = async () => {
+      try { await adminApi('admin_logout', { password: getPassword() }); } catch {}
+      sessionStorage.removeItem('sdn05_admin_session');
       $('pw').value = '';
       $('dash').hidden = true;
       $('login').hidden = false;
     };
 
-    if (getPassword()) {
-      $('login').hidden = true;
-      $('dash').hidden = false;
-      muatBerita();
-    }
+    sessionStorage.removeItem('sdn05_admin_pw');
+    if (getPassword()) adminApi('admin_list', { password: getPassword(), tabel: 'berita' }).then(() => { $('login').hidden = true; $('dash').hidden = false; muatBerita(); }).catch(() => sessionStorage.removeItem('sdn05_admin_session'));
   </script>
 <script src="data-sekolah.js?v=4"></script>
 <script>
@@ -1605,7 +1607,7 @@
     try {
       const r = await fetch(api(), {
         method: 'PUT',
-        headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + encodeURIComponent(sessionStorage.getItem('sdn05_admin_pw') || '') },
+        headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + encodeURIComponent(sessionStorage.getItem('sdn05_admin_session') || '') },
         body: JSON.stringify(data)
       });
       const j = await r.json();
@@ -1621,7 +1623,7 @@
   const pesan = t => q('pesan-umum').textContent = t;
   q('cetak').onclick = () => window.print();
   async function kirim(data) {
-    const h = await (await fetch(window.DATA_SEKOLAH.apiLink, { method: 'POST', body: JSON.stringify({ ...data, password: sessionStorage.getItem('sdn05_admin_pw') }) })).json();
+    const h = await (await fetch(window.DATA_SEKOLAH.apiLink, { method: 'POST', body: JSON.stringify({ ...data, password: sessionStorage.getItem('sdn05_admin_session') }) })).json();
     if (!h.ok) throw new Error(h.error);
     return h;
   }
