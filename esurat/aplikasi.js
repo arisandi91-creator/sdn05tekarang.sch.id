@@ -1,4 +1,17 @@
-    const KUNCI_SESI_PIN = 'esurat_pin_sdn05tekarang';
+    async function aksesWidget(scope, target, api) {
+ const config=await (await fetch(api+'?action=turnstile_config')).json();
+ if(!config.sitekey)throw Error('Verifikasi keamanan belum tersedia.');
+ if(!window.turnstile)await new Promise((resolve,reject)=>{const s=document.createElement('script');s.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';s.onload=resolve;s.onerror=reject;document.head.appendChild(s)});
+ return turnstile.render(target,{sitekey:config.sitekey,action:scope+'_login'});
+}
+async function aksesMasuk(scope,pin,widget,api){
+ if(widget===undefined)throw Error('Verifikasi keamanan belum siap.');
+ try{const r=await (await fetch(api,{method:'POST',body:JSON.stringify({action:scope+'_login',pin,turnstile:turnstile.getResponse(widget)})})).json();if(!r.ok)throw Error(r.error);return r.token}finally{turnstile.reset(widget)}
+}
+
+let widgetEs;
+const KUNCI_SESI_PIN = 'esurat_session_sdn05tekarang';
+sessionStorage.removeItem('esurat_pin_sdn05tekarang');
     let PIN_AKTIF = '';
 
     let STATE = {
@@ -28,19 +41,22 @@
       } catch (e) {
         PIN_AKTIF = '';
       }
+      const input=document.getElementById('input-pin-sekolah');
+      input.insertAdjacentHTML('afterend','<div id="es-turnstile"></div>');
+      aksesWidget('esurat','#es-turnstile',API).then(w=>widgetEs=w).catch(err=>{const el=document.getElementById('pesan-error-pin');el.textContent=err.message;el.classList.remove('hidden')});
       muatDataAwal(true);
     });
 
-    function prosesBukaKunciPin(e) {
+    async function prosesBukaKunciPin(e) {
       e.preventDefault();
       const inputEl = document.getElementById('input-pin-sekolah');
       const errEl = document.getElementById('pesan-error-pin');
       errEl.classList.add('hidden');
-      PIN_AKTIF = inputEl.value.trim();
-      muatDataAwal(false);
+      try { PIN_AKTIF=await aksesMasuk('esurat',inputEl.value.trim(),widgetEs,API);inputEl.value='';muatDataAwal(false); } catch(err){errEl.textContent=err.message;errEl.classList.remove('hidden');}
     }
 
     function kunciAplikasi() {
+      fetch(API,{method:'POST',body:JSON.stringify({action:'esurat_logout',pin:PIN_AKTIF})}).catch(()=>{});
       PIN_AKTIF = '';
       try { sessionStorage.removeItem(KUNCI_SESI_PIN); } catch (e) {}
       document.getElementById('input-pin-sekolah').value = '';

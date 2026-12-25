@@ -74,7 +74,7 @@ button:focus-visible,a:focus-visible{outline:3px solid #b69b65;outline-offset:3p
 <section id="dokumen"><h2>Template KIB dinas</h2><p id="stat">Memuat template...</p><input type="file" id="tpl" accept=".xlsx"><div class="r"><label>Tahun<select id="thn"><option>2026</option><option>2027</option><option>2025</option><option>2024</option><option>2023</option></select></label><label>Periode<select id="smt"><option value="0">Setahun penuh</option><option value="1">Semester 1 (Januari sampai Juni)</option><option value="2">Semester 2 (Juli sampai Desember)</option></select></label></div><button class="a" id="unduh">Unduh template terisi</button><h2>Tanda tangan</h2><div class="r" id="ttd"></div></section>
 <section id="atur"><h2>Database</h2><div id="hub"><button class="k" id="keluar">Keluar dan bersihkan perangkat ini</button><button class="k" id="ambil">Ambil ulang dari database</button></div>
 <h2>Cadangan</h2><button class="k" id="cadang">Unduh cadangan data</button><label>Pulihkan dari cadangan<input type="file" id="pulih" accept=".json"></label></section>
-</main><p id="pesan" role="status"></p><div id="kertas"></div><div id="kunci" hidden><div><div>Akses Internal Sekolah</div><h1>Kelola BMD SDN 05 Tekarang</h1><p>Masukkan kunci akses untuk mengelola barang.</p><label for="kpin">Kunci Akses Sekolah</label><input id="kpin" type="password" autocomplete="current-password" placeholder="••••••••"><button class="a" id="buka">Buka Aplikasi →</button><p id="kmsg" role="status"></p></div></div>
+</main><p id="pesan" role="status"></p><div id="kertas"></div><div id="kunci" hidden><div><div>Akses Internal Sekolah</div><h1>Kelola BMD SDN 05 Tekarang</h1><p>Masukkan kunci akses untuk mengelola barang.</p><label for="kpin">Kunci Akses Sekolah</label><input id="kpin" type="password" autocomplete="current-password" placeholder="••••••••"><div id="bmd-turnstile"></div><button class="a" id="buka">Buka Aplikasi →</button><p id="kmsg" role="status"></p></div></div>
 <script>
 const $=s=>document.querySelector(s),NS='http://schemas.openxmlformats.org/spreadsheetml/2006/main';
 const KOL={B:'pemilik skpd . aset . tgl tahun nilai jumlah asal satuan pengguna ket kondisi merek ukuran bahan warna pabrik rangka polisi bpkb mesin kontrak tglKontrak bast tglBast bap tglBap kecamatan harga toko direktur npwp rekening bank alamat',
@@ -83,13 +83,26 @@ const SH={B:{f:'sheet4',awal:4,akhir:193,ttd:194},E:{f:'sheet5',awal:2,akhir:649
 const UTAMA='tgl jumlah harga satuan asal kondisi ket',DOK='toko direktur alamat npwp rekening bank kontrak tglKontrak bast tglBast bap tglBap';
 const NAMA={tgl:'Tanggal beli',jumlah:'Jumlah',harga:'Harga per unit (Rp)',satuan:'Satuan',asal:'Asal usul',kondisi:'Kondisi',ket:'Keterangan',toko:'Nama toko',direktur:'Pemilik toko',alamat:'Alamat toko',npwp:'NPWP',rekening:'Nomor rekening',bank:'Nama bank',kontrak:'Nomor kontrak',tglKontrak:'Tanggal kontrak',bast:'Nomor BAST',tglBast:'Tanggal BAST',bap:'Nomor BAP',tglBap:'Tanggal BAP',merek:'Merek/tipe',ukuran:'Ukuran',bahan:'Bahan',warna:'Warna',pabrik:'Nomor pabrik',rangka:'Nomor rangka',polisi:'Nomor polisi',bpkb:'Nomor BPKB',mesin:'Nomor mesin',pengguna:'Pengguna',judul:'Judul dan penerbit buku',pencipta:'Pencipta/penulis buku',spek:'Spesifikasi buku (misal ISBN, tahun terbit)',seniAsal:'Asal daerah seni',seniPencipta:'Pencipta seni',seniBahan:'Bahan seni',hewanJenis:'Jenis hewan/tumbuhan',hewanUkuran:'Ukuran hewan/tumbuhan',kepala:'Nama kepala sekolah',nipK:'NIP kepala',bend:'Nama bendahara',nipB:'NIP bendahara',tempat:'Tempat dan tanggal'};
 let data={barang:[],ttd:{kepala:'Diniyah, S.Pd.I',tempat:'Sambas,  Desember 2026'}},aset={B:[],E:[]},buf,satuan=['BUAH','Unit','SET','Exp','Paket'],pilihan,edit=-1;
+async function aksesWidget(scope, target, api) {
+ const config=await (await fetch(api+'?action=turnstile_config')).json();
+ if(!config.sitekey)throw Error('Verifikasi keamanan belum tersedia.');
+ if(!window.turnstile)await new Promise((resolve,reject)=>{const s=document.createElement('script');s.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';s.onload=resolve;s.onerror=reject;document.head.appendChild(s)});
+ return turnstile.render(target,{sitekey:config.sitekey,action:scope+'_login'});
+}
+async function aksesMasuk(scope,pin,widget,api){
+ if(widget===undefined)throw Error('Verifikasi keamanan belum siap.');
+ try{const r=await (await fetch(api,{method:'POST',body:JSON.stringify({action:scope+'_login',pin,turnstile:turnstile.getResponse(widget)})})).json();if(!r.ok)throw Error(r.error);return r.token}finally{turnstile.reset(widget)}
+}
+
+let widgetBmd;
+sessionStorage.removeItem('pin');
 const API_URL='https://sdn05-api.arisandi91.workers.dev/';
 localStorage.removeItem('url');localStorage.removeItem('aset');
 
 const info=t=>$('#pesan').textContent=t;
 let timer,ubah=0,antre=Promise.resolve();
 const status=t=>$('#sync').textContent=t;
-async function api(q){const r=await fetch(API_URL,{method:'POST',body:JSON.stringify({...q,pin:sessionStorage.pin})}),j=await r.json();if(j.error)throw Error(j.error);return j}
+async function api(q){const r=await fetch(API_URL,{method:'POST',body:JSON.stringify({...q,pin:sessionStorage.bmd_session})}),j=await r.json();if(j.error)throw Error(j.error);return j}
 function simpanData(){data.barang.forEach(b=>{if(String(b.aset).startsWith('1.3.5.01.01.')&&b.merek){b.judul=[b.merek,b.judul].filter(Boolean).join(', ');b.merek=''}});ubah++;data.kotor=1;clearTimeout(timer);timer=setTimeout(kirim,800)}
 function kirim(){return antre=antre.then(async()=>{
  status('Menyimpan ke database...');const u=ubah,j=await api({aksi:'simpan',rev:data.rev||0,barang:data.barang,ttd:data.ttd});
@@ -238,11 +251,12 @@ localStorage.removeItem('pin');
 $('#ambil').onclick=()=>{if(data.kotor){if(confirm('Coba simpan perubahan yang belum tersimpan?'))kirim();return}sinkron(true)};
 window.addEventListener('beforeunload',e=>{if(data.kotor){e.preventDefault();e.returnValue=''}});
 fetch('template.xlsx').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(muat).catch(()=>db().then(b=>{if(!b)throw 0;return muat(b)}).catch(()=>$('#stat').textContent='Pilih file template .xlsx yang asli.'));
-$('#buka').onclick=async()=>{sessionStorage.pin=$('#kpin').value;$('#kmsg').textContent='Memeriksa kunci akses...';
- try{await api({aksi:'muat'});$('#kunci').hidden=true;$('#kpin').value=$('#kmsg').textContent='';sinkron()}
- catch(e){sessionStorage.removeItem('pin');$('#kmsg').textContent=e.message}};
+$('#buka').onclick=async()=>{$('#kmsg').textContent='Memeriksa kunci akses...';
+ try{sessionStorage.bmd_session=await aksesMasuk('bmd',$('#kpin').value,widgetBmd,API_URL);await api({aksi:'muat'});$('#kunci').hidden=true;$('#kpin').value=$('#kmsg').textContent='';sinkron()}
+ catch(e){sessionStorage.removeItem('bmd_session');$('#kmsg').textContent=e.message}};
 $('#kpin').onkeydown=e=>{if(e.key==='Enter')$('#buka').click()};
-$('#keluar').onclick=()=>{if(data.kotor)return info('Masih ada data yang belum tersimpan di database.');localStorage.removeItem('aset');sessionStorage.removeItem('pin');location.reload()};
-if(!sessionStorage.pin)$('#kunci').hidden=false;else sinkron();
+$('#keluar').onclick=async()=>{if(data.kotor)return info('Masih ada data yang belum tersimpan di database.');await fetch(API_URL,{method:'POST',body:JSON.stringify({action:'bmd_logout',pin:sessionStorage.bmd_session})}).catch(()=>{});sessionStorage.removeItem('bmd_session');location.reload()};
+aksesWidget('bmd','#bmd-turnstile',API_URL).then(w=>widgetBmd=w).catch(e=>$('#kmsg').textContent=e.message);
+if(!sessionStorage.bmd_session)$('#kunci').hidden=false;else api({aksi:'muat'}).then(()=>sinkron()).catch(()=>{sessionStorage.removeItem('bmd_session');$('#kunci').hidden=false});
 </script><script src="https://sdn05tekarang.sch.id/panel.js?v=5"></script>
 </body></html>

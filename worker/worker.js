@@ -63,15 +63,15 @@ async function hashSandi(pw, salt = hex(crypto.getRandomValues(new Uint8Array(16
   const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: new TextEncoder().encode(salt), iterations: 100000 }, key, 256);
   return ['pbkdf2', salt, hex(new Uint8Array(bits))].join(':');
 }
-async function sesiValid(token) {
+async function sesiValid(token, scope = 'admin') {
   if (typeof token !== 'string' || !/^[a-f0-9]{64}$/.test(token)) return false;
-  const row = (await semua('SELECT expires FROM admin_sessions WHERE token = ?', await sha(token)))[0];
+  const row = (await semua('SELECT expires FROM admin_sessions WHERE token = ?', await sha(scope === 'admin' ? token : scope + ':' + token)))[0];
   return !!row && row.expires > Date.now();
 }
-async function sesiBaru() {
+async function sesiBaru(scope = 'admin') {
   const token = hex(crypto.getRandomValues(new Uint8Array(32)));
   await run('DELETE FROM admin_sessions WHERE expires <= ?', Date.now());
-  await run('INSERT INTO admin_sessions (token, expires) VALUES (?, ?)', await sha(token), Date.now() + 8 * 3600000);
+  await run('INSERT INTO admin_sessions (token, expires) VALUES (?, ?)', await sha(scope === 'admin' ? token : scope + ':' + token), Date.now() + 8 * 3600000);
   return token;
 }
 async function cekSandi(pw) {
@@ -225,7 +225,7 @@ const MASTER = {
 const urutBaru = (l, tahun) => Math.max(0, ...l.filter(r => r.Nomor_Surat?.endsWith('/' + tahun)).map(r => parseInt(r.No_Urut) || 0)) + 1;
 
 async function esurat(p, a, asal) {
-  if (!env.ESURAT_KEY || p.pin !== env.ESURAT_KEY) {
+  if (!await sesiValid(p.pin, 'esurat')) {
     if (a === 'es_muat') return { sukses: false, terkunci: true, pesan: p.pin ? 'Kunci akses salah.' : 'Masukkan kunci akses sekolah.' };
     throw Error('Sesi terkunci. Masukkan ulang kunci akses.');
   }
@@ -384,7 +384,7 @@ async function cekSurat(q) {
 
 // Kelola BMD: satu baris per barang, isi lengkap di kolom "isi"
 async function bmd(b) {
-  if (!env.BMD_KEY || b.pin !== env.BMD_KEY) return { error: 'Kunci akses salah.' };
+  if (!await sesiValid(b.pin, 'bmd')) return { error: 'Kunci akses salah.' };
   await run('CREATE TABLE IF NOT EXISTS bmd_barang (urut INTEGER PRIMARY KEY, kib TEXT, kode TEXT, nama TEXT, jumlah TEXT, harga TEXT, tanggal TEXT, isi TEXT)');
   const rev = Number(await setelan('bmd_rev') || 0);
   const barang = (await semua('SELECT isi FROM bmd_barang ORDER BY urut')).map(x => JSON.parse(x.isi));
@@ -419,6 +419,25 @@ export default {
       if (req.method === 'POST') {
         const b = JSON.parse(await req.text());
         const a = String(b.action || '');
+        if (['esurat_login','bmd_login','esurat_logout','bmd_logout'].includes(a)) {
+          const scope = a.split('_')[0];
+          if (a.endsWith('_logout')) {
+            if (await sesiValid(b.pin, scope)) await run('DELETE FROM admin_sessions WHERE token = ?', await sha(scope + ':' + b.pin));
+            return out({ok:true});
+          }
+          if (!e.TURNSTILE_SECRET || typeof b.turnstile !== 'string' || !b.turnstile) return out(gagal('Verifikasi keamanan diperlukan.'));
+          const check = await (await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify',{method:'POST',body:new URLSearchParams({secret:e.TURNSTILE_SECRET,response:b.turnstile,remoteip:req.headers.get('CF-Connecting-IP')||''})})).json();
+          const hosts = scope === 'esurat' ? ['sdn05-esurat.pages.dev'] : ['bmd.sdn05tekarang.sch.id','sdn05-bmd.pages.dev'];
+          if (!check.success || !hosts.includes(check.hostname) || check.action !== a) return out(gagal('Verifikasi keamanan gagal.'));
+          const ip = await sha(scope + ':' + (req.headers.get('CF-Connecting-IP') || 'unknown'));
+          const now = Date.now();
+          const attempt = (await semua('INSERT INTO admin_attempts (ip, count, expires) VALUES (?, 1, ?) ON CONFLICT(ip) DO UPDATE SET count = CASE WHEN expires <= ? THEN 1 ELSE count + 1 END, expires = CASE WHEN expires <= ? THEN excluded.expires ELSE expires END WHERE expires <= ? OR count < 5 RETURNING count', ip, now + 900000, now, now, now))[0];
+          if (!attempt) return out(gagal('Terlalu banyak percobaan. Coba kembali dalam 15 menit.'));
+          const key = scope === 'esurat' ? e.ESURAT_KEY : e.BMD_KEY;
+          if (!key || typeof b.pin !== 'string' || b.pin !== key) return out(gagal('Kunci akses salah.'));
+          await run('DELETE FROM admin_attempts WHERE ip = ?', ip);
+          return out({ok:true,token:await sesiBaru(scope)});
+        }
         if (a === 'admin_login') {
           if (!e.TURNSTILE_SECRET || typeof b.turnstile !== 'string' || !b.turnstile) return out(gagal('Verifikasi keamanan diperlukan.'));
           const verification = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', { method: 'POST', body: new URLSearchParams({ secret: e.TURNSTILE_SECRET, response: b.turnstile, remoteip: req.headers.get('CF-Connecting-IP') || '' }) });
