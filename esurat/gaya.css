@@ -26,10 +26,7 @@
       border-color: #991b1b;
       box-shadow: 0 0 0 3px rgba(153, 27, 27, 0.12);
     }
-  
 
-
-/* Administrative interface — red-white identity, compact controls. */
 body { background:#f5f3ee; color:#202b35; }
 .bg-tema { background-color:#881c28; }
 .bg-tema-gelap,.hover-bg-tema-gelap:hover { background-color:#65141e; }
@@ -47,7 +44,6 @@ main .shadow-xs,main .shadow-2xs { box-shadow:none; }
 button:focus-visible,a:focus-visible { outline:3px solid #b69b65;outline-offset:3px; }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;}}
 
-/* Application visual consistency */
 body{background:#f1f5f9;color:#1f2937}.bg-tema{background-color:#b91c1c}.bg-tema-gelap,.hover-bg-tema-gelap:hover{background-color:#991b1b}.text-tema{color:#b91c1c}.border-tema{border-color:#b91c1c}
 main .rounded-2xl{border-radius:12px}main .rounded-xl{border-radius:8px}.input-baku{border-radius:8px;min-height:44px}header .tab-btn{border-radius:8px}button:focus-visible,a:focus-visible{outline-color:#b91c1c}
 @media(max-width:640px){.input-baku{font-size:16px}}

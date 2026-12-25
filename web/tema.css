@@ -1,26 +1,20 @@
 @import url("tema-bersama.css?v=6");
-/* =====================================================================
-   PUSAT PENGATUR WARNA & DESAIN PORTAL SDN 05 TEKARANG
-   (Ubah kode warna di bawah ini untuk mengganti tema seluruh halaman)
-   ===================================================================== */
+
 :root {
-  /* Warna Utama (Saat ini: Merah Bendera) */
+  
   --merah-utama: var(--tema);
   --merah-gelap: var(--tema-gelap);
   --merah-lembut: #fef2f2;
   --merah-garis: #fecaca;
 
-  /* Warna Aksen Kedua (Saat ini: Emas / Gold) */
   --emas-utama: #b45309;
   --emas-cerah: #d97706;
   --emas-lembut: #fffbeb;
   --emas-garis: #fde68a;
 
-  /* Warna Latar Belakang & Teks Halaman */
   --latar-halaman: #eef2f6;
   --teks-utama: #1e293b;
 
-  /* Gradasi Hero Beranda & Footer Bawah */
   --gradasi-hero: linear-gradient(135deg, rgba(255, 228, 230, 0.9) 0%, #ffffff 50%, rgba(226, 232, 240, 0.8) 100%);
   --gradasi-visi: linear-gradient(90deg, rgba(255, 228, 230, 0.85) 0%, rgba(255, 251, 235, 0.55) 50%, rgba(255, 228, 230, 0.85) 100%);
   --gradasi-footer: linear-gradient(135deg, #450a0a 0%, #7f1d1d 55%, #0a0a0a 100%);
@@ -38,7 +32,6 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-/* Kelas Warna Utama */
 .bg-tema { background-color: var(--merah-utama); }
 .hover-bg-tema-gelap:hover { background-color: var(--merah-gelap); }
 .bg-tema-lembut { background-color: var(--merah-lembut); }
@@ -48,7 +41,6 @@ body {
 .border-tema-garis { border-color: var(--merah-garis); }
 .hover-border-tema:hover { border-color: var(--merah-utama); }
 
-/* Kelas Warna Aksen Emas */
 .text-emas { color: var(--emas-utama); }
 .bg-emas-lembut { background-color: var(--emas-lembut); }
 .border-emas { border-color: var(--emas-garis); }
@@ -56,12 +48,10 @@ body {
   background: linear-gradient(135deg, #f59e0b 0%, var(--emas-cerah) 55%, var(--emas-utama) 100%);
 }
 
-/* Gradasi Bagian Khusus */
 .bg-hero-tema { background: var(--gradasi-hero); }
 .bg-visi-tema { background: var(--gradasi-visi); }
 .bg-footer-tema { background: var(--gradasi-footer); }
 
-/* Transisi Halus Halaman */
 .halaman-panel {
   animation: fadeIn 0.25s ease-out;
 }
@@ -71,13 +61,11 @@ body {
   to { opacity: 1; transform: translateY(0); }
 }
 
-/* Cadangan tinggi header agar halaman tidak melompat saat dimuat (CLS = 0) */
 #slot-header {
   display: block;
   min-height: 83px;
 }
 
-/* Penguatan kontras warna merah tema untuk skor Accessibility 100 */
 .bg-tema {
   background-color: var(--tema) !important;
 }
@@ -94,17 +82,13 @@ body {
   border-color: var(--tema) !important;
 }
 
-/* Penguatan kontras warna emas untuk skor Accessibility 100 */
 .text-emas {
   color: #92400e !important;
 }
 
-/* Samakan jarak footer di beranda dengan halaman lain */
 #slot-footer .py-1\.5 { padding-top: .375rem; padding-bottom: .375rem; }
 #slot-footer .space-y-1 > li + li { margin-top: .25rem; }
 
-
-/* Portal editorial: scoped to public pages, not the shared application theme. */
 body[data-halaman] {
   --tema:#881c28; --tema-gelap:#65141e; --tema-latar:#f5f3ee;
   --latar-halaman:#f5f3ee; --teks-utama:#202b35;
@@ -129,8 +113,6 @@ body[data-halaman] #slot-footer footer a { color:#fff; }
 @media(min-width:768px) and (max-width:1023px){body[data-halaman] #main-header nav{gap:0;}body[data-halaman] #main-header nav a{font-size:10px;padding:8px 5px;}}
 @media(prefers-reduced-motion:reduce){body[data-halaman] *,body[data-halaman] *::before,body[data-halaman] *::after{scroll-behavior:auto!important;animation:none!important;transition:none!important;}}
 
-
-/* Page-specific editorial hierarchy. */
 body[data-halaman]:not([data-halaman="beranda"]) main h1 { font-size:clamp(30px,4vw,46px);line-height:1.15;color:#202b35; }
 body[data-halaman="berita"] #wadah-daftar-berita { gap:24px; }
 body[data-halaman="berita"] #wadah-daftar-berita > * { min-width:0;overflow-wrap:anywhere; }
@@ -147,7 +129,6 @@ body[data-halaman="profil"] main .text-slate-400,body[data-halaman="kontak"] mai
  body[data-halaman="berita"] #wadah-daftar-berita { grid-template-columns:repeat(2,minmax(0,1fr)); }
 }
 
-/* Unified school portal visual system */
 body[data-halaman]{--tema:#b91c1c;--tema-gelap:#991b1b;--tema-latar:#f8fafc;--latar-halaman:#f8fafc;--teks-utama:#1f2937;--gradasi-footer:#b91c1c;--gradasi-visi:#fff5f5}
 body[data-halaman] main h1{font-family:Inter,system-ui,sans-serif;font-weight:800;letter-spacing:-.035em}
 body[data-halaman] main h2{font-weight:750;letter-spacing:-.025em}

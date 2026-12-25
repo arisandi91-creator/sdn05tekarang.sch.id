@@ -303,7 +303,6 @@ input[type="checkbox"] {
   }
 }
 
-/* Public service forms: restrained red-white institutional styling. */
 body { --tema:#881c28; --tema-gelap:#65141e; --tema-latar:#f5f3ee; background-image:none; }
 .kartu { border-radius:5px; border-top-width:4px; box-shadow:none; }
 .kartu > p:first-child a { border-radius:4px; }
@@ -319,7 +318,6 @@ a:focus-visible,button:focus-visible { outline:3px solid #b69b65;outline-offset:
 @media(max-width:600px){body{--tema-latar:#fff;}.kartu{border-radius:0;}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important;}}
 
-/* Consistent service and administration controls */
 body{--tema:#b91c1c;--tema-gelap:#991b1b;--latar:#f1f5f9}
 .kartu{border-radius:12px;box-shadow:0 4px 20px #0f172a08}
 h1{font-family:inherit;font-weight:750;letter-spacing:-.025em}h1::after{display:none}
