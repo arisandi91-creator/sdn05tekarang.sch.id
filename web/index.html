@@ -82,13 +82,11 @@ body[data-halaman="beranda"]{--tema:#b91c1c;--tema-gelap:#991b1b;--tema-latar:#f
 .school-welcome{width:min(1152px,100%);margin:0 auto;padding:48px 24px;color:white}
 body[data-halaman="beranda"] main .school-welcome h1{font:800 clamp(32px,5vw,60px)/1.12 Inter,system-ui,sans-serif;color:white;margin:0 0 16px}
 .school-welcome a{display:inline-block;background:#b91c1c;color:white;padding:12px 20px;border-radius:6px;font-weight:700}
-.school-quick{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:#b91c1c;color:white;padding:0 max(0px,calc((100% - 1152px)/2))}
-.school-quick a{padding:20px 16px;font-size:14px;font-weight:700;border-right:1px solid #ffffff40;transition:background .2s}.school-quick a:hover{background:#991b1b}
 body[data-halaman="beranda"] main h2{font-family:Inter,system-ui,sans-serif;font-weight:800!important;letter-spacing:-.035em}
 body[data-halaman="beranda"] main .rounded-2xl{border-radius:12px}body[data-halaman="beranda"] main .rounded-xl{border-radius:8px}
 body[data-halaman="beranda"] #beranda-visi{font-family:Inter,system-ui,sans-serif;font-size:clamp(16px,2vw,21px);color:#fff}
 #wadah-berita-beranda article:hover{box-shadow:0 8px 24px #202b3515;transform:translateY(-3px)}
-@media(max-width:640px){.school-welcome{padding:28px 20px}.school-quick{grid-template-columns:repeat(2,minmax(0,1fr))}.school-quick a{padding:16px;border-bottom:1px solid #ffffff40}}
+@media(max-width:640px){.school-welcome{padding:28px 20px}}
 @media(prefers-reduced-motion:reduce){#wadah-berita-beranda article:hover{transform:none}}
 </style>
 </head>
@@ -106,7 +104,6 @@ body[data-halaman="beranda"] #beranda-visi{font-family:Inter,system-ui,sans-seri
         <div id="hero-placeholder" class="hidden"></div>
         <div class="school-welcome"><h1 id="hero-judul">Selamat datang!</h1><a href="profil.html">Mengenal sekolah →</a></div>
       </div>
-      <nav class="school-quick" aria-label="Akses cepat"><a href="pengumuman.html">Pengumuman →</a><a href="kalender.html">Kalender pendidikan →</a><a href="btu.html">Buku tamu →</a><a href="layanan.html">Layanan digital →</a></nav>
       <!-- KUTIPAN VISI SEKOLAH -->
       <div class="bg-visi-tema border-y border-amber-300/70">
         <div class="max-w-4xl mx-auto px-4 py-8 sm:py-10 text-center">
