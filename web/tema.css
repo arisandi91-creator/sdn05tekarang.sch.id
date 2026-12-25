@@ -128,3 +128,21 @@ body[data-halaman] #slot-footer footer a { color:#fff; }
 @media(max-width:767px){body[data-halaman] #main-header > div:first-child{height:64px;}}
 @media(min-width:768px) and (max-width:1023px){body[data-halaman] #main-header nav{gap:0;}body[data-halaman] #main-header nav a{font-size:10px;padding:8px 5px;}}
 @media(prefers-reduced-motion:reduce){body[data-halaman] *,body[data-halaman] *::before,body[data-halaman] *::after{scroll-behavior:auto!important;animation:none!important;transition:none!important;}}
+
+
+/* Page-specific editorial hierarchy. */
+body[data-halaman]:not([data-halaman="beranda"]) main h1 { font-size:clamp(30px,4vw,46px);line-height:1.15;color:#202b35; }
+body[data-halaman="berita"] #wadah-daftar-berita { gap:24px; }
+body[data-halaman="berita"] #wadah-daftar-berita > * { min-width:0;overflow-wrap:anywhere; }
+body[data-halaman="berita"] #wadah-daftar-berita > article { border-top:3px solid #881c28; }
+body[data-halaman="pengumuman"] #daftar > article { border-radius:4px!important;border-top:1px solid #dedbd3;border-right:1px solid #dedbd3;border-bottom:1px solid #dedbd3; }
+body[data-halaman="kalender"] .sel-kalender { border-radius:2px; }
+body[data-halaman="kalender"] .btn-filter { min-height:36px; }
+body[data-halaman="kontak"] #kontak-alamat,body[data-halaman="kontak"] #kontak-jam { line-height:1.8; }
+body[data-halaman="layanan"] main a.group { border-top:3px solid #881c28; }
+body[data-halaman="layanan"] main a.group:hover { background:#fffaf7;box-shadow:none; }
+body[data-halaman="profil"] main .divide-y > div { overflow-wrap:anywhere; }
+body[data-halaman="profil"] main .text-slate-400,body[data-halaman="kontak"] main .text-slate-400 { color:#52616d; }
+@media(min-width:1024px){
+ body[data-halaman="berita"] #wadah-daftar-berita { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
