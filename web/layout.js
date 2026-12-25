@@ -59,9 +59,9 @@
         <div class="max-w-6xl mx-auto px-4 h-12 flex items-center justify-between gap-3">
           <a href="index.html" class="flex items-center gap-2 group min-w-0">
             <div class="w-7 h-7 sm:w-8 sm:h-8 flex items-center justify-center shrink-0">
-              <img src="logo.webp" alt="Logo ${d.namaSekolah}" class="w-full h-full object-contain"
+              <img src="img/logo.webp" alt="Logo ${d.namaSekolah}" class="w-full h-full object-contain"
                    onload="perbaruiFavicon(this.src)"
-                   onerror="cobaGambarLain(this, ['logo.png','logo.jpg','logo.jpeg','logo.webp','Logo.png','LOGO.PNG','logo.JPG','logo.JPEG'], () => { this.style.display='none'; this.nextElementSibling.style.display='flex'; });">
+                   onerror="cobaGambarLain(this, ['logo.png','logo.jpg','logo.jpeg','img/logo.webp','Logo.png','LOGO.PNG','logo.JPG','logo.JPEG'], () => { this.style.display='none'; this.nextElementSibling.style.display='flex'; });">
               <div class="hidden w-full h-full items-center justify-center text-tema font-extrabold text-xs">
                 SD
               </div>
@@ -120,7 +120,7 @@
           <!-- Kolom 1: Identitas Singkat -->
           <div class="lg:col-span-5 space-y-3">
             <div class="flex items-center gap-3">
-              <img src="logo.webp" alt="Logo ${d.namaSekolah}" class="w-9 h-9 object-contain shrink-0" onerror="this.style.display='none'">
+              <img src="img/logo.webp" alt="Logo ${d.namaSekolah}" class="w-9 h-9 object-contain shrink-0" onerror="this.style.display='none'">
               <div>
                 <div class="font-extrabold text-white text-base">${d.namaSekolah}</div>
                 <div class="text-xs text-amber-300 font-semibold">NPSN: ${d.npsn} · Terakreditasi ${d.nilaiAkreditasi}</div>
