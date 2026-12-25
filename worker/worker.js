@@ -75,7 +75,7 @@ async function sesiBaru() {
   return token;
 }
 async function cekSandi(pw) {
-  if (typeof pw !== 'string' || !pw) return false;
+  if (typeof pw !== 'string' || !pw || pw.length > 1024) return false;
   const h = await setelan('pw');
   if (!h) return pw === env.ADMIN_KEY;
   if (h.startsWith('pbkdf2:')) return h === await hashSandi(pw, h.split(':')[1]);
@@ -144,7 +144,7 @@ async function aksi(b, asal) {
   if (a === 'admin_logout') { await run('DELETE FROM admin_sessions WHERE token = ?', await sha(b.password)); return { ok: true }; }
   if (a === 'admin_ganti_password') {
     if (!await cekSandi(b.password_lama)) return gagal('Kata sandi lama tidak sesuai.');
-    if (String(b.password_baru || '').length < 8) return gagal('Kata sandi baru minimal 8 karakter.');
+    if (typeof b.password_baru !== 'string' || b.password_baru.length < 8 || b.password_baru.length > 1024) return gagal('Kata sandi baru harus 8–1024 karakter.');
     await simpanSetelan('pw', await hashSandi(b.password_baru));
     await run('DELETE FROM admin_sessions');
     return { ok: true };
@@ -423,10 +423,8 @@ export default {
           if (!check.success || check.hostname !== 'sdn05tekarang.sch.id' || check.action !== 'admin_login') return out(gagal('Verifikasi keamanan gagal.'));
           const ip = await sha(req.headers.get('CF-Connecting-IP') || 'unknown');
           const now = Date.now();
-          await run('DELETE FROM admin_attempts WHERE expires <= ?', now);
-          const attempt = (await semua('SELECT count FROM admin_attempts WHERE ip = ?', ip))[0];
-          if (attempt && attempt.count >= 5) return out(gagal('Terlalu banyak percobaan. Coba kembali dalam 15 menit.'));
-          await run('INSERT INTO admin_attempts (ip, count, expires) VALUES (?, 1, ?) ON CONFLICT(ip) DO UPDATE SET count = count + 1', ip, now + 900000);
+          const attempt = (await semua('INSERT INTO admin_attempts (ip, count, expires) VALUES (?, 1, ?) ON CONFLICT(ip) DO UPDATE SET count = CASE WHEN expires <= ? THEN 1 ELSE count + 1 END, expires = CASE WHEN expires <= ? THEN excluded.expires ELSE expires END WHERE expires <= ? OR count < 5 RETURNING count', ip, now + 900000, now, now, now))[0];
+          if (!attempt) return out(gagal('Terlalu banyak percobaan. Coba kembali dalam 15 menit.'));
           if (!await cekSandi(b.password)) return out(gagal('Kunci akses salah.'));
           await run('DELETE FROM admin_attempts WHERE ip = ?', ip);
           return out({ ok: true, token: await sesiBaru() });
