@@ -34,6 +34,6 @@ document.addEventListener('DOMContentLoaded', () => {
   header?.insertAdjacentHTML('afterbegin', '<a href="https://sdn05tekarang.sch.id" class="px-3 py-1.5 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700">Portal sekolah</a>');
   document.querySelectorAll('header .w-10.h-10, #layar-kunci-pin .w-14').forEach(el => {
     el.className = 'w-12 h-12 mx-auto shrink-0';
-    el.innerHTML = '<img src="logo.webp" alt="Logo SDN 05 Tekarang" class="w-full h-full object-contain">';
+    el.innerHTML = '<img src="https://sdn05tekarang.sch.id/img/logo.webp" alt="Logo SDN 05 Tekarang" class="w-full h-full object-contain">';
   });
 });
