@@ -3,22 +3,32 @@
   const dash = document.getElementById('dash');
   const situs = 'https://sdn05tekarang.sch.id/';
   const buat = (tag, kelas, html = '') => Object.assign(document.createElement(tag), { className: kelas, innerHTML: html });
+  document.head.appendChild(buat('link', '')).setAttribute('href', 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+  document.head.lastChild.rel = 'stylesheet';
   document.head.appendChild(buat('style', '', `
   .pn-pita{background:var(--tema,#991b1b);color:#fff;border-bottom:3px solid #fbbf24;font-size:12px;padding:7px 20px}
   .pn-atas{display:flex;align-items:center;gap:12px;background:#fff;border-bottom:1px solid #e2e8f0;padding:10px 20px;text-align:left}
   .pn-atas img{width:44px;height:44px;object-fit:contain}.pn-judul{flex:1;min-width:0;line-height:1.3}
   .pn-judul b{display:block;font-size:17px;color:#0f172a}.pn-judul small{color:#64748b}
   .pn-atas a,.pn-atas .keluar-tab{font-size:13px;font-weight:700;padding:8px 14px;border-radius:10px;border:1px solid #e2e8f0;color:#334155;text-decoration:none;margin:0}
-  .pn-ikon{display:none;border:0;background:#f1f5f9;border-radius:8px;padding:8px 12px;font-size:18px;cursor:pointer}
+  .pn-ikon{display:block;border:0;background:#f1f5f9;border-radius:8px;padding:8px 12px;font-size:18px;cursor:pointer}
   .pn-badan{display:flex;align-items:flex-start;width:100%;flex:1}
   .pn-sisi{width:230px;flex:none;align-self:stretch;background:#fff;border-right:1px solid #e2e8f0;padding:14px 10px}
   .pn-menu{display:flex!important;flex-direction:column;gap:4px;margin:0!important;padding:0!important;border:0!important;position:sticky;top:84px}
   .pn-menu button{width:100%;text-align:left!important;margin:0!important;white-space:normal!important;border-radius:10px!important}
   .pn-menu .aktif,.pn-menu .bg-tema{background:var(--tema,#991b1b)!important;color:#fff!important}
   .pn-isi{flex:1;min-width:0;padding:20px;text-align:left}
-  @media(max-width:900px){.pn-ikon{display:block}.pn-sisi{display:none}.pn-badan.buka{flex-direction:column}.pn-badan.buka .pn-sisi{display:block;width:100%;box-sizing:border-box}.pn-atas small{display:none}}
+  @media(max-width:900px){.pn-sisi{display:none}.pn-badan.buka{flex-direction:column}.pn-badan.buka .pn-sisi{display:block;width:100%;box-sizing:border-box}.pn-atas small{display:none}}
   .pn-masuk{position:fixed!important;inset:0;z-index:50;display:grid!important;grid-template-columns:1.1fr 1fr;max-width:none!important;width:auto!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:#fff!important;overflow:auto}
   .pn-masuk[hidden],.pn-masuk.hidden{display:none!important}
+  .pn-masuk{align-items:stretch!important;justify-content:stretch!important;align-content:stretch}
+  .pn-pita,.pn-atas,.pn-sisi,.pn-masuk{font-family:Inter,system-ui,sans-serif!important}
+  .pn-pita{display:flex;justify-content:space-between;gap:12px;font-weight:600}.pn-pita span+span{color:#fcd34d}
+  .pn-atas{position:sticky;top:0;z-index:30}
+  .pn-atas .pn-tombol{font:700 13px Inter,system-ui,sans-serif!important;padding:8px 14px!important;border-radius:10px!important;border:1px solid #e2e8f0!important;background:#fff!important;color:#334155!important;margin:0!important;min-height:0!important;width:auto;cursor:pointer;text-decoration:none}
+  .pn-atas .pn-keluar{background:#fef2f2!important;border-color:#fecaca!important;color:#991b1b!important}
+  .pn-atas .pn-tombol.hidden{display:none}
+  .pn-badan.tutup .pn-sisi{display:none}
   .pn-merek{background:linear-gradient(140deg,#b91c1c,#450a0a);color:#fff;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:32px;border-right:6px solid #fbbf24}
   .pn-merek img{width:120px;height:120px;object-fit:contain;background:#fff;border-radius:28px;padding:10px}
   .pn-merek h2{font-size:28px;font-weight:800;margin:20px 0 6px;color:#fff}.pn-merek p{color:#fecaca;margin:0;max-width:340px}
@@ -42,9 +52,28 @@
     const ikon = buat('button', 'pn-ikon', '☰');
     ikon.type = 'button';
     ikon.setAttribute('aria-label', 'Buka menu');
-    ikon.onclick = () => badan.classList.toggle('buka');
+    ikon.onclick = () => {
+      if (matchMedia('(max-width:900px)').matches) return void badan.classList.toggle('buka');
+      const tutup = badan.classList.toggle('tutup');
+      try { localStorage.setItem('pn_sisi', tutup ? 'tutup' : ''); } catch (e) {}
+    };
+    try { if (localStorage.getItem('pn_sisi')) badan.classList.add('tutup'); } catch (e) {}
     return { badan, ikon };
   };
+
+  // header yang sama untuk kedua aplikasi; membuka portal sekaligus mengunci
+  const kepala = (ikon, judul, ket, tombol) => {
+    const atas = buat('div', 'pn-atas', `${logo}<div class="pn-judul"><b>${judul}</b><small>${ket}</small></div>`);
+    const portal = buat('a', 'pn-tombol', 'Portal sekolah');
+    portal.href = situs;
+    portal.onclick = () => {
+      try { ['sdn05_admin_pw', 'esurat_pin_sdn05tekarang'].forEach(k => sessionStorage.removeItem(k)); } catch (e) {}
+    };
+    atas.prepend(ikon);
+    atas.append(portal, ...tombol);
+    return atas;
+  };
+  addEventListener('pageshow', e => { if (e.persisted) location.reload(); });
 
   if (dash) {
     const login = document.getElementById('login');
@@ -53,16 +82,15 @@
     login.classList.add('pn-masuk');
     login.append(merek('Panel Pengelola', 'SDN 05 Tekarang · Berita, pengumuman, kalender, dan layanan'), form);
     document.body.classList.add('pn-admin');
+    const keluar = document.getElementById('keluar');
+    keluar.className = 'pn-tombol pn-keluar';
     const { badan, ikon } = sisi(dash.querySelector('.tab-menu-admin'));
     const isi = buat('div', 'pn-isi');
     isi.append(...dash.querySelectorAll(':scope > .panel-tab'));
     badan.append(isi);
-    dash.querySelector('.kop-sekolah')?.remove();
-    dash.querySelector(':scope > p')?.remove();
-    const atas = buat('div', 'pn-atas', `${logo}<div class="pn-judul"><b>Panel Pengelola SDN 05 Tekarang</b><small>Berita, Pengumuman, Kalender &amp; Layanan</small></div><a href="${situs}">Portal sekolah</a>`);
-    atas.prepend(ikon);
-    atas.append(document.getElementById('keluar'));
-    dash.prepend(buat('div', 'pn-pita', 'Sistem Pengelolaan Website Sekolah · Kab. Sambas'), atas, badan);
+    dash.querySelectorAll(':scope > h1, :scope > p, :scope > .kop-sekolah').forEach(x => x.remove());
+    dash.prepend(buat('div', 'pn-pita', '<span>Sistem Pengelolaan Website Sekolah · SDN 05 Tekarang</span>'),
+      kepala(ikon, 'Panel Pengelola SDN 05 Tekarang', 'Berita, Pengumuman, Kalender &amp; Layanan', [keluar]), badan);
   } else {
     const kunci = document.getElementById('layar-kunci-pin');
     const form = kunci.querySelector('form');
@@ -73,7 +101,14 @@
     const menu = document.getElementById('tab-btn-buat').parentElement, lama = menu.parentElement;
     const { badan, ikon } = sisi(menu);
     lama.remove();
-    header.firstElementChild.prepend(ikon);
+    const segar = header.querySelector('[onclick="muatDataAwal()"]');
+    const kunciBtn = document.getElementById('btn-kunci-aplikasi');
+    segar.className = 'pn-tombol';
+    kunciBtn.className = 'pn-tombol pn-keluar' + (kunciBtn.classList.contains('hidden') ? ' hidden' : '');
+    kunciBtn.textContent = 'Keluar';
+    const pita = header.previousElementSibling;
+    header.replaceWith(kepala(ikon, 'E-Surat SDN 05 Tekarang', 'Tata Naskah Dinas, Agenda Surat &amp; Arsip Digital', [segar, kunciBtn]));
+    pita.replaceWith(buat('div', 'pn-pita', '<span>Sistem Administrasi Persuratan &amp; Arsip Digital · SDN 05 Tekarang</span><span>Permendagri 83/2022 (400.3.5)</span>'));
     main.before(badan);
     main.classList.add('pn-isi');
     badan.append(main);
