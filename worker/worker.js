@@ -33,6 +33,7 @@ async function siapkan() {
     'CREATE TABLE IF NOT EXISTS gambar (id TEXT PRIMARY KEY, isi TEXT)',
     'CREATE TABLE IF NOT EXISTS setelan (k TEXT PRIMARY KEY, v TEXT)',
     'CREATE TABLE IF NOT EXISTS admin_sessions (token TEXT PRIMARY KEY, expires INTEGER NOT NULL)',
+    'CREATE TABLE IF NOT EXISTS admin_attempts (ip TEXT PRIMARY KEY, count INTEGER NOT NULL, expires INTEGER NOT NULL)',
     'CREATE TABLE IF NOT EXISTS link (id INTEGER PRIMARY KEY, nama TEXT, url TEXT)',
     `CREATE VIEW IF NOT EXISTS rekap_skm AS SELECT tahun, triwulan, COUNT(*) AS responden, ROUND((${[1,2,3,4,5,6,7,8,9].map(i => `AVG(u${i})`).join('+')})/9*25, 2) AS ikm FROM survei GROUP BY tahun, triwulan`
   ].map(q => db.prepare(q)));
@@ -420,7 +421,14 @@ export default {
           const verification = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', { method: 'POST', body: new URLSearchParams({ secret: e.TURNSTILE_SECRET, response: b.turnstile, remoteip: req.headers.get('CF-Connecting-IP') || '' }) });
           const check = await verification.json();
           if (!check.success || check.hostname !== 'sdn05tekarang.sch.id' || check.action !== 'admin_login') return out(gagal('Verifikasi keamanan gagal.'));
+          const ip = await sha(req.headers.get('CF-Connecting-IP') || 'unknown');
+          const now = Date.now();
+          await run('DELETE FROM admin_attempts WHERE expires <= ?', now);
+          const attempt = (await semua('SELECT count FROM admin_attempts WHERE ip = ?', ip))[0];
+          if (attempt && attempt.count >= 5) return out(gagal('Terlalu banyak percobaan. Coba kembali dalam 15 menit.'));
+          await run('INSERT INTO admin_attempts (ip, count, expires) VALUES (?, 1, ?) ON CONFLICT(ip) DO UPDATE SET count = count + 1', ip, now + 900000);
           if (!await cekSandi(b.password)) return out(gagal('Kunci akses salah.'));
+          await run('DELETE FROM admin_attempts WHERE ip = ?', ip);
           return out({ ok: true, token: await sesiBaru() });
         }
         if (b.aksi) return out(await bmd(b));
