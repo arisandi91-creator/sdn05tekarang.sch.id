@@ -23,7 +23,7 @@
       const kelas = aktif
         ? 'bg-tema text-white shadow-xs'
         : 'text-slate-700 hover:bg-slate-100';
-      return `<a href="${item.href}" class="px-3 py-1 rounded-full text-xs font-semibold transition ${kelas}">${item.label}</a>`;
+      return `<a href="${item.href}" class="px-3 py-1 rounded-full text-xs font-semibold transition ${kelas}"${aktif ? ' aria-current="page"' : ''}>${item.label}</a>`;
     }).join('');
 
     const tombolMobile = MENU_PORTAL.map(item => {
@@ -31,7 +31,7 @@
       const kelas = aktif
         ? 'bg-tema text-white shadow-xs'
         : 'text-slate-700 hover:bg-slate-100';
-      return `<a href="${item.href}" class="w-full text-left px-3.5 py-3 rounded-xl text-xs font-semibold block transition ${kelas}">${item.labelMobile}</a>`;
+      return `<a href="${item.href}" class="w-full text-left px-3.5 py-3 rounded-xl text-xs font-semibold block transition ${kelas}"${aktif ? ' aria-current="page"' : ''}>${item.labelMobile}</a>`;
     }).join('');
 
     slotHeader.outerHTML = `
@@ -82,7 +82,7 @@
           </nav>
 
           <!-- Tombol Menu Mobile -->
-          <button id="btn-menu-mobile" onclick="toggleMenuMobile()" aria-label="Buka Menu" class="md:hidden w-10 h-10 flex items-center justify-center rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-50 active:scale-95 transition cursor-pointer shrink-0">
+          <button id="btn-menu-mobile" onclick="toggleMenuMobile()" aria-label="Buka Menu" aria-expanded="false" aria-controls="menu-mobile" class="md:hidden w-10 h-10 flex items-center justify-center rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-50 active:scale-95 transition cursor-pointer shrink-0">
             <svg id="ikon-buka" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
             <svg id="ikon-tutup" class="w-5 h-5 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
           </button>
@@ -165,6 +165,11 @@
     if (!menu) return;
 
     const tersembunyi = menu.classList.toggle('hidden');
+    const tombol = document.getElementById('btn-menu-mobile');
+    if (tombol) {
+      tombol.setAttribute('aria-expanded', String(!tersembunyi));
+      tombol.setAttribute('aria-label', tersembunyi ? 'Buka Menu' : 'Tutup Menu');
+    }
     if (ikonBuka && ikonTutup) {
       ikonBuka.classList.toggle('hidden', !tersembunyi);
       ikonTutup.classList.toggle('hidden', tersembunyi);
