@@ -1,4 +1,3 @@
-// Tab "Pengaturan": kelola template surat, pegawai, dan pengaturan sistem
 (() => {
   const q = id => document.getElementById(id);
   const DAFTAR = {
@@ -9,88 +8,100 @@
       ['Jabatan', 'Jabatan'], ['Status_Aktif', 'Aktif', ['YA', 'TIDAK']]]],
     es_atur: ['Pengaturan sistem', [['Value', 'Isi']]]
   };
+  const buat = (tag, props = {}) => Object.assign(document.createElement(tag), props);
+  const btn = (label, fn) => buat('button', {type:'button', className:'px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold cursor-pointer',textContent:label,onclick:fn});
   let isi = {};
-  const tombol = document.createElement('button');
-  tombol.type = 'button';
-  tombol.id = 'tab-btn-atur';
-  tombol.className = 'tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap text-slate-700 cursor-pointer';
-  tombol.textContent = '⚙ Pengaturan';
-  q('tab-btn-arsip').parentElement.append(tombol);
-  const panel = document.createElement('section');
-  panel.id = 'panel-atur';
-  panel.className = 'tab-panel hidden';
-  const wadah = document.createElement('div');
-  wadah.className = 'grid lg:grid-cols-3 gap-6 items-start';
-  panel.append(wadah);
-  document.querySelector('main').append(panel);
-
+  const views = {};
   async function kirim(data) {
-    const r = await fetch(API, { method: 'POST', body: JSON.stringify({ ...data, pin: PIN_AKTIF }) });
+    const r = await fetch(API,{method:'POST',body:JSON.stringify({...data,pin:PIN_AKTIF})});
     const h = await r.json();
-    if (h.ok === false) throw Error(h.error);
+    if (!r.ok || h.ok === false) throw Error(h.error || 'Permintaan gagal.');
     return h;
   }
-  const buat = (tag, props) => Object.assign(document.createElement(tag), props);
-
-  for (const [tabel, [judul, kolom]] of Object.entries(DAFTAR)) {
-    const form = buat('form', { className: 'bg-white rounded-2xl border border-slate-200 p-5 space-y-3' });
-    const pilih = buat('select', { className: 'input-baku font-bold' });
-    pilih.setAttribute('aria-label', 'Pilih ' + judul);
-    form.append(buat('h2', { className: 'text-base font-extrabold', textContent: judul }), pilih);
-    const input = {};
-    for (const [k, label, opsi] of kolom) {
-      const el = buat(opsi ? 'select' : 'input', { className: 'input-baku' });
-      opsi?.forEach(o => el.add(new Option(o)));
-      input[k] = el;
-      const l = buat('label', { className: 'block text-xs font-bold text-slate-700', textContent: label });
-      l.append(el);
-      form.append(l);
+  async function muat() {
+    isi = await kirim({action:'es_master'});
+    Object.values(views).forEach(v=>v.render());
+  }
+  function panel(nama,label,keys) {
+    const tombol = btn(label, async()=>{
+      pilihTab(nama);
+      tampilLoading(true,'Memuat data...');
+      try { await muat(); } catch(e) { tampilAlert(e.message,'error'); }
+      finally { tampilLoading(false); }
+    });
+    tombol.id='tab-btn-'+nama;
+    tombol.className='tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap text-slate-700 cursor-pointer';
+    q('tab-btn-arsip').parentElement.append(tombol);
+    const section=buat('section',{id:'panel-'+nama,className:'tab-panel hidden space-y-6'});
+    document.querySelector('main').append(section);
+    keys.forEach(k=>section.append(bagian(k)));
+  }
+  function bagian(tabel) {
+    const [judul,kolom]=DAFTAR[tabel], master=tabel!=='es_atur';
+    const box=buat('div',{className:'bg-white rounded-2xl border border-slate-200 p-5 space-y-4'});
+    const header=buat('div',{className:'flex flex-wrap items-center justify-between gap-2'});
+    header.append(buat('h2',{className:'text-base font-extrabold',textContent:judul}));
+    const cari=buat('input',{className:'input-baku max-w-xs text-xs',placeholder:'Cari data...'});
+    cari.setAttribute('aria-label','Cari '+judul);
+    header.append(cari);
+    if(master)header.append(btn('Tambah',()=>edit(null)));
+    box.append(header);
+    const form=buat('form',{className:'border border-slate-200 rounded-xl p-4 space-y-3',hidden:true});
+    const judulForm=buat('h3',{className:'font-bold text-sm'});
+    form.append(judulForm);
+    let id='';
+    const input={};
+    for(const [k,label,opsi] of kolom){
+      const el=buat(opsi?'select':'input',{className:'input-baku'});
+      opsi?.forEach(o=>el.add(new Option(o)));
+      input[k]=el;
+      const l=buat('label',{className:'block text-xs font-bold text-slate-700',textContent:label});
+      l.append(el);form.append(l);
     }
-    const simpan = buat('button', { className: 'w-full bg-tema text-white font-bold text-sm py-3 rounded-xl cursor-pointer', textContent: 'Simpan' });
-    const hapus = buat('button', { type: 'button', className: 'w-full border border-red-200 text-tema font-bold text-sm py-2 rounded-xl cursor-pointer', textContent: '🗑️ Hapus' });
-    form.append(simpan);
-    if (tabel !== 'es_atur') form.append(hapus);
-    wadah.append(form);
-
-    const tampil = () => {
-      const r = isi[tabel].find(x => x.id === pilih.value);
-      for (const [k, , opsi] of kolom) input[k].value = r?.[k] ?? (opsi ? opsi[0] : '');
-      hapus.hidden = !r;
-    };
-    pilih.onchange = tampil;
-    form.isiUlang = id => {
-      const daftar = isi[tabel].map(r => new Option(r.Nama_Jenis_Surat || r.Nama_Lengkap || r.Key, r.id));
-      if (tabel !== 'es_atur') daftar.unshift(new Option('+ Tambah baru', ''));
-      pilih.replaceChildren(...daftar);
-      if (id) pilih.value = id;
-      tampil();
-    };
-    const jalankan = async data => {
-      tampilLoading(true, 'Menyimpan...');
-      try {
-        const h = await kirim({ tabel, id: pilih.value, ...data });
-        await muat(tabel, h.id);
+    const actions=buat('div',{className:'flex gap-2'});
+    actions.append(buat('button',{type:'submit',className:'bg-tema text-white font-bold text-sm px-4 py-2 rounded-xl',textContent:'Simpan'}),btn('Batal',()=>{form.hidden=true;}));
+    form.append(actions);box.append(form);
+    const scroll=buat('div',{className:'overflow-x-auto'});
+    const table=buat('table',{className:'w-full text-left border-collapse text-xs'});
+    const fields=master?kolom:[['Key','Pengaturan'],['Value','Isi']];
+    const tr=buat('tr',{className:'border-b border-slate-200 text-slate-500'});
+    for(const label of [...fields.map(x=>x[1]),'Aksi'])tr.append(buat('th',{className:'py-3 px-3 whitespace-nowrap',textContent:label}));
+    const thead=buat('thead');thead.append(tr);
+    const tbody=buat('tbody',{className:'divide-y divide-slate-100'});
+    table.append(thead,tbody);scroll.append(table);box.append(scroll);
+    function edit(r){
+      id=r?.id||'';
+      judulForm.textContent=r?'Edit '+(r.Nama_Jenis_Surat||r.Nama_Lengkap||r.Key):'Tambah data';
+      for(const [k,,opsi] of kolom)input[k].value=r?.[k]??(opsi?opsi[0]:'');
+      form.hidden=false;form.scrollIntoView({block:'nearest'});
+    }
+    async function jalankan(data){
+      tampilLoading(true,'Menyimpan...');
+      try{
+        await kirim({tabel,...data});
+        form.hidden=true;
+        await muat();
         muatDataAwal(true);
-        tampilAlert('Tersimpan.', 'sukses');
-      } catch (e) { tampilLoading(false); tampilAlert(e.message, 'error'); }
-    };
-    form.onsubmit = e => {
-      e.preventDefault();
-      jalankan({ action: 'es_master_simpan', data: Object.fromEntries(kolom.map(([k]) => [k, input[k].value])) });
-    };
-    hapus.onclick = () => {
-      if (confirm('Hapus ' + pilih.selectedOptions[0].text + '?')) jalankan({ action: 'es_master_hapus' });
-    };
+        tampilAlert('Tersimpan.','sukses');
+      }catch(e){tampilAlert(e.message,'error');}
+      finally{tampilLoading(false);}
+    }
+    form.onsubmit=e=>{e.preventDefault();jalankan({action:'es_master_simpan',id,data:Object.fromEntries(kolom.map(([k])=>[k,input[k].value]))});};
+    function render(){
+      const rows=(isi[tabel]||[]).filter(r=>fields.some(([k])=>String(r[k]??'').toLowerCase().includes(cari.value.toLowerCase())));
+      tbody.replaceChildren();
+      if(!rows.length){const r=buat('tr');r.append(buat('td',{colSpan:fields.length+1,className:'py-6 text-center text-slate-500',textContent:'Tidak ada data.'}));tbody.append(r);}
+      for(const r of rows){
+        const row=buat('tr',{className:'hover:bg-slate-50'});
+        for(const [k] of fields)row.append(buat('td',{className:'py-3 px-3',textContent:String(r[k]??'')}));
+        const cell=buat('td',{className:'py-3 px-3 whitespace-nowrap'});
+        cell.append(btn('Edit',()=>edit(r)));
+        if(master)cell.append(btn('Hapus',()=>{if(confirm('Hapus '+(r.Nama_Jenis_Surat||r.Nama_Lengkap)+'?'))jalankan({action:'es_master_hapus',id:r.id});}));
+        row.append(cell);tbody.append(row);
+      }
+    }
+    cari.oninput=render;views[tabel]={render};return box;
   }
-
-  async function muat(tabel, id) {
-    isi = await kirim({ action: 'es_master' });
-    [...wadah.children].forEach((f, i) => f.isiUlang(Object.keys(DAFTAR)[i] === tabel ? id : ''));
-  }
-  tombol.onclick = async () => {
-    pilihTab('atur');
-    tampilLoading(true, 'Memuat pengaturan...');
-    try { await muat(); } catch (e) { tampilAlert(e.message, 'error'); }
-    tampilLoading(false);
-  };
+  panel('master','Data Master',['es_kamus','es_pegawai']);
+  panel('atur','Pengaturan',['es_atur']);
 })();
