@@ -99,7 +99,8 @@ sessionStorage.removeItem('pin');
 const API_URL='https://sdn05-api.arisandi91.workers.dev/';
 localStorage.removeItem('url');localStorage.removeItem('aset');
 
-const info=t=>$('#pesan').textContent=t;
+let infoTimer;
+const info=t=>{clearTimeout(infoTimer);$('#pesan').textContent=t;infoTimer=setTimeout(()=>{$('#pesan').textContent=''},4500)};
 let timer,ubah=0,antre=Promise.resolve();
 const status=t=>$('#sync').textContent=t;
 async function api(q){const r=await fetch(API_URL,{method:'POST',body:JSON.stringify({...q,pin:sessionStorage.bmd_session})}),j=await r.json();if(j.error)throw Error(j.error);return j}
