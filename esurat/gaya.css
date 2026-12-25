@@ -27,3 +27,22 @@
       box-shadow: 0 0 0 3px rgba(153, 27, 27, 0.12);
     }
   
+
+
+/* Administrative interface — red-white identity, compact controls. */
+body { background:#f5f3ee; color:#202b35; }
+.bg-tema { background-color:#881c28; }
+.bg-tema-gelap,.hover-bg-tema-gelap:hover { background-color:#65141e; }
+.text-tema { color:#881c28; }
+.border-tema { border-color:#881c28; }
+header { background:#fff!important;backdrop-filter:none!important;box-shadow:none!important; }
+header .tab-btn { border-radius:4px;min-height:40px; }
+main .rounded-2xl,main .rounded-xl { border-radius:5px; }
+main .shadow-xs,main .shadow-2xs { box-shadow:none; }
+.input-baku { border-radius:4px;min-height:40px; }
+.input-baku:focus { border-color:#881c28; }
+#layar-kunci-pin { background:#881c28;backdrop-filter:none; }
+#layar-kunci-pin form { border-radius:6px;box-shadow:none; }
+#layar-kunci-pin button { border-radius:4px; }
+button:focus-visible,a:focus-visible { outline:3px solid #b69b65;outline-offset:3px; }
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;}}
