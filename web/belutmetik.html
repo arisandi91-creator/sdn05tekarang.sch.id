@@ -386,6 +386,7 @@
     <label for="pw">Kunci Akses Sekolah</label>
     <input id="pw" type="password" placeholder="••••••••" autocomplete="current-password">
 
+    <div id="turnstile-login"></div>
     <button class="btn" id="masuk">Buka Aplikasi →</button>
     <p class="pesan-info" id="pl"></p>
   </div>
@@ -1484,6 +1485,20 @@
       if (e.key === 'Enter') $('masuk').click();
     });
 
+    let widgetLogin;
+    async function siapkanTurnstile() {
+      const config = await (await fetch(WEB_APP_URL + '?action=turnstile_config')).json();
+      if (!config.sitekey) throw new Error('Konfigurasi keamanan belum tersedia.');
+      await new Promise((resolve, reject) => {
+        const script = document.createElement('script');
+        script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+        script.onload = resolve;
+        script.onerror = reject;
+        document.head.append(script);
+      });
+      widgetLogin = turnstile.render('#turnstile-login', { sitekey: config.sitekey, action: 'admin_login' });
+    }
+    siapkanTurnstile().catch(() => { $('pl').textContent = 'Verifikasi keamanan tidak dapat dimuat.'; });
     $('masuk').onclick = async () => {
       const pw = $('pw').value.trim();
       const pl = $('pl');
@@ -1498,7 +1513,7 @@
       $('masuk').textContent = 'Memeriksa...';
 
       try {
-        await adminApi('admin_list', { password: pw, tabel: 'berita' });
+        await adminApi('admin_login', { password: pw, turnstile: widgetLogin === undefined ? '' : turnstile.getResponse(widgetLogin) });
         sessionStorage.setItem('sdn05_admin_pw', pw);
         $('login').hidden = true;
         $('dash').hidden = false;
@@ -1506,6 +1521,7 @@
       } catch (err) {
         pl.textContent = (err.message || 'Kunci akses salah.').replace(/kata sandi( admin)?/i, 'Kunci akses');
       } finally {
+        if (widgetLogin !== undefined) turnstile.reset(widgetLogin);
         $('masuk').disabled = false;
         $('masuk').textContent = 'Buka Aplikasi →';
       }

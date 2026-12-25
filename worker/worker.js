@@ -393,9 +393,21 @@ export default {
     try {
       await siapkan();
       const u = new URL(req.url), q = Object.fromEntries(u.searchParams);
+      if (q.action === 'turnstile_config') return out({ ok: true, sitekey: e.TURNSTILE_SITEKEY || '' });
       if (req.method === 'POST') {
         const b = JSON.parse(await req.text());
         const a = String(b.action || '');
+        if (a === 'admin_login') {
+          if (!e.TURNSTILE_SECRET || typeof b.turnstile !== 'string' || !b.turnstile) return out(gagal('Verifikasi keamanan diperlukan.'));
+          const verification = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
+            method: 'POST',
+            body: new URLSearchParams({ secret: e.TURNSTILE_SECRET, response: b.turnstile, remoteip: req.headers.get('CF-Connecting-IP') || '' })
+          });
+          const check = await verification.json();
+          if (!check.success || check.hostname !== 'sdn05tekarang.sch.id' || check.action !== 'admin_login') return out(gagal('Verifikasi keamanan gagal.'));
+          if (!await cekSandi(b.password)) return out(gagal('Kunci akses salah.'));
+          return out({ ok: true });
+        }
         if (b.aksi) return out(await bmd(b));
         return out(await (a.startsWith('es_') ? esurat(b, a, u.origin) : aksi(b, u.origin)));
       }
