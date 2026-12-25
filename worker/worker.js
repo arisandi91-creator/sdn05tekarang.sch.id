@@ -415,7 +415,7 @@ export default {
   async fetch(req, e) {
     env = e; db = e.DB;
     const origin = req.headers.get('Origin');
-    const allowed = new Set(['https://sdn05tekarang.sch.id', 'https://www.sdn05tekarang.sch.id', 'https://sdn05-esurat.pages.dev', 'https://bmd.sdn05tekarang.sch.id', 'https://sdn05-bmd.pages.dev', 'https://sdn05tekarang-site.pages.dev', 'https://sdn05tekarang.pages.dev']);
+    const allowed = new Set(['https://sdn05tekarang.sch.id', 'https://www.sdn05tekarang.sch.id', 'https://sdn05-esurat.pages.dev', 'https://esurat.sdn05tekarang.sch.id', 'https://bmd.sdn05tekarang.sch.id', 'https://sdn05-bmd.pages.dev', 'https://sdn05tekarang-site.pages.dev', 'https://sdn05tekarang.pages.dev']);
     if (origin && !allowed.has(origin) && ['POST', 'PUT', 'OPTIONS'].includes(req.method)) return new Response(null, { status: 403 });
     if (req.method === 'OPTIONS') return new Response(null, { headers: H });
     try {
@@ -433,7 +433,7 @@ export default {
           }
           if (!e.TURNSTILE_SECRET || typeof b.turnstile !== 'string' || !b.turnstile) return out(gagal('Verifikasi keamanan diperlukan.'));
           const check = await (await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify',{method:'POST',body:new URLSearchParams({secret:e.TURNSTILE_SECRET,response:b.turnstile,remoteip:req.headers.get('CF-Connecting-IP')||''})})).json();
-          const hosts = scope === 'esurat' ? ['sdn05-esurat.pages.dev'] : ['bmd.sdn05tekarang.sch.id','sdn05-bmd.pages.dev'];
+          const hosts = scope === 'esurat' ? ['sdn05-esurat.pages.dev','esurat.sdn05tekarang.sch.id'] : ['bmd.sdn05tekarang.sch.id','sdn05-bmd.pages.dev'];
           if (!check.success || !hosts.includes(check.hostname) || check.action !== a) return out(gagal('Verifikasi keamanan gagal.'));
           const ip = await sha(scope + ':' + (req.headers.get('CF-Connecting-IP') || 'unknown'));
           const now = Date.now();
