@@ -123,6 +123,33 @@
     badan.append(main);
   }
 
+  // kedua login dibuat sama persis: teks, ukuran, dan posisi
+  const f = document.querySelector('.pn-form');
+  const judul = f.querySelector('h1'), label = f.querySelector('label');
+  judul.previousElementSibling?.classList.add('pn-label');
+  judul.nextElementSibling.classList.add('pn-ket');
+  label.textContent = 'Kunci Akses Sekolah';
+  let nota = dash ? null : f.lastElementChild;
+  if (dash) f.append(nota = buat('div', ''));
+  nota.classList.add('pn-nota');
+  nota.textContent = dash ? 'Halaman ini khusus untuk pengelola website.' : 'Surat ber-QR tetap bisa dicek publik tanpa kunci.';
+  f.querySelector('.pn-ket').textContent = dash ? 'Masukkan kunci akses untuk mengelola website.' : 'Masukkan kunci akses untuk membuka e-surat.';
+  document.head.appendChild(buat('style', '', `
+  body:has(.pn-masuk:not([hidden]):not(.hidden)){overflow:hidden}
+  .pn-masuk .pn-form{width:min(360px,88%)!important;max-width:none!important;padding:24px 0!important;margin:0!important;background:none!important}
+  .pn-masuk .pn-form>*{margin:0!important;text-align:center}
+  .pn-masuk .pn-form .pn-label{font:800 11px/1.5 Inter,system-ui,sans-serif!important;letter-spacing:.08em;text-transform:uppercase;color:#b45309!important;text-align:center!important}
+  .pn-masuk .pn-form h1{font:800 20px/1.35 Inter,system-ui,sans-serif!important;margin:4px 0!important}
+  .pn-masuk .pn-form .pn-ket{font:400 13px/1.5 Inter,system-ui,sans-serif!important;color:#64748b!important;margin:0 0 18px!important}
+  .pn-masuk .pn-form label{font:700 12px/1.5 Inter,system-ui,sans-serif!important;text-align:left!important}
+  .pn-masuk .pn-form input[type=password]{height:48px;font:700 18px Inter,system-ui,sans-serif!important;margin:0!important;box-shadow:none}
+  .pn-masuk .pn-form input[type=password]:focus{outline:none;border-color:var(--tema,#991b1b)!important}
+  .pn-masuk .pn-form button{height:46px;padding:0!important;margin:16px 0 0!important;box-shadow:none!important;transform:none!important}
+  .pn-masuk .pn-form .pn-nota{font:400 11px/1.6 Inter,system-ui,sans-serif!important;color:#94a3b8;margin:16px 0 0!important}
+  .pn-masuk .pn-form p:empty{display:none}
+  `));
+  if (!dash) f.querySelector('.pn-label').parentElement.style.cssText = 'margin:0!important';
+
   // tombol < > pada pilihan bulan di panel kalender
   const bulan = document.getElementById('saring-bulan');
   if (bulan) [['‹', -1, 'beforebegin', 'Bulan sebelumnya'], ['›', 1, 'afterend', 'Bulan berikutnya']].forEach(([tanda, arah, letak, nama]) => {
