@@ -40,6 +40,19 @@ h2{font-weight:800;color:#0f172a}
 .kaki{background:linear-gradient(135deg,#450a0a,#7f1d1d 55%,#0a0a0a);border-top:4px solid #fbbf24;color:#ffe4e6;font-size:12px;margin-top:24px}
 .kaki .isi{justify-content:center;padding:18px 16px}
 @media print{.pita,.kepala,.kaki{display:none!important}body{display:block;min-height:0}}
+
+/* Screen-only asset management styling; preserve print templates. */
+@media screen {
+body{--tema:#881c28;--tema-gelap:#65141e;--tema-latar:#f5f3ee;--m:#881c28;--mg:#65141e;--t:#202b35}
+.kepala{box-shadow:none}.kepala .isi{padding:14px 16px}.kepala img{width:42px;height:42px}
+.balik{border-radius:4px}nav{gap:2px;padding:6px 12px}nav button{border-radius:4px;min-height:40px}
+main{max-width:1120px;margin:24px auto}section{border-radius:5px;padding:clamp(14px,3vw,24px)}
+input,select{border-radius:4px;background:#fff;min-width:0}.a,.k,#hasil button,.kwbaris,.kwbaris .hs button,#angka div,#pesan{border-radius:4px}
+.a{background:var(--m)}.kaki{background:#881c28;border-top-color:#b69b65}
+#angka div{border-left-color:#881c28}th{background:#f5f3ee}td,th{padding:10px}
+button:focus-visible,a:focus-visible{outline:3px solid #b69b65;outline-offset:3px}
+@media(max-width:520px){main{margin:12px auto}.r{grid-template-columns:minmax(0,1fr)}nav{justify-content:flex-start}.kepala .isi{gap:8px}}
+}
 </style></head><body><div class="pita"><div class="isi">Desa Tekarang, Kec. Tekarang, Kab. Sambas</div></div><header class="kepala"><div class="isi"><img src="logo.webp" alt="" onerror="this.remove()"><div class="merek"><b>SDN 05 Tekarang</b><span>Pendataan aset sekolah</span><p id="sync" role="status"></p></div><a class="balik" href="https://sdn05tekarang.sch.id">Portal sekolah</a></div></header>
 <nav></nav><main>
 <section id="ringkas"><h2>Ringkasan</h2><div id="angka"></div></section>

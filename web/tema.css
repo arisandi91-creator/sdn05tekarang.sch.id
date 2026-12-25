@@ -102,3 +102,47 @@ body {
 /* Samakan jarak footer di beranda dengan halaman lain */
 #slot-footer .py-1\.5 { padding-top: .375rem; padding-bottom: .375rem; }
 #slot-footer .space-y-1 > li + li { margin-top: .25rem; }
+
+
+/* Portal editorial: scoped to public pages, not the shared application theme. */
+body[data-halaman] {
+  --tema:#881c28; --tema-gelap:#65141e; --tema-latar:#f5f3ee;
+  --latar-halaman:#f5f3ee; --teks-utama:#202b35;
+  --gradasi-hero:#f5f3ee; --gradasi-visi:#881c28; --gradasi-footer:#881c28;
+}
+body[data-halaman] #main-header { background:#fff; backdrop-filter:none; box-shadow:none; }
+body[data-halaman] #main-header > div:first-child { height:76px; }
+body[data-halaman] #main-header > div:first-child > a > div:first-child { width:42px;height:42px; }
+body[data-halaman] #main-header nav a { border-radius:0;padding:10px 8px;font-size:12px; }
+body[data-halaman] #main-header nav a.bg-tema { background:transparent!important;color:#881c28;border-bottom:2px solid #881c28;box-shadow:none; }
+body[data-halaman] #main-header button { border-radius:4px; }
+body[data-halaman] .halaman-panel { animation:none; }
+body[data-halaman] main h1 { font-family:Georgia,serif;font-weight:400;letter-spacing:-.025em; }
+body[data-halaman] main h2 { letter-spacing:-.015em; }
+body[data-halaman] main .rounded-2xl,body[data-halaman] main .rounded-xl { border-radius:5px; }
+body[data-halaman] main .shadow-xs,body[data-halaman] main .shadow-2xs,body[data-halaman] main .shadow-md { box-shadow:none; }
+body[data-halaman] main .bg-gradient-to-r,body[data-halaman] main .bg-gradient-to-br { background-image:none; }
+body[data-halaman] a:focus-visible,body[data-halaman] button:focus-visible { outline:3px solid #b69b65;outline-offset:3px; }
+body[data-halaman] #slot-footer footer { background:#881c28;border-top-color:#b69b65; }
+body[data-halaman] #slot-footer footer a { color:#fff; }
+@media(max-width:767px){body[data-halaman] #main-header > div:first-child{height:64px;}}
+@media(min-width:768px) and (max-width:1023px){body[data-halaman] #main-header nav{gap:0;}body[data-halaman] #main-header nav a{font-size:10px;padding:8px 5px;}}
+@media(prefers-reduced-motion:reduce){body[data-halaman] *,body[data-halaman] *::before,body[data-halaman] *::after{scroll-behavior:auto!important;animation:none!important;transition:none!important;}}
+
+
+/* Page-specific editorial hierarchy. */
+body[data-halaman]:not([data-halaman="beranda"]) main h1 { font-size:clamp(30px,4vw,46px);line-height:1.15;color:#202b35; }
+body[data-halaman="berita"] #wadah-daftar-berita { gap:24px; }
+body[data-halaman="berita"] #wadah-daftar-berita > * { min-width:0;overflow-wrap:anywhere; }
+body[data-halaman="berita"] #wadah-daftar-berita > article { border-top:3px solid #881c28; }
+body[data-halaman="pengumuman"] #daftar > article { border-radius:4px!important;border-top:1px solid #dedbd3;border-right:1px solid #dedbd3;border-bottom:1px solid #dedbd3; }
+body[data-halaman="kalender"] .sel-kalender { border-radius:2px; }
+body[data-halaman="kalender"] .btn-filter { min-height:36px; }
+body[data-halaman="kontak"] #kontak-alamat,body[data-halaman="kontak"] #kontak-jam { line-height:1.8; }
+body[data-halaman="layanan"] main a.group { border-top:3px solid #881c28; }
+body[data-halaman="layanan"] main a.group:hover { background:#fffaf7;box-shadow:none; }
+body[data-halaman="profil"] main .divide-y > div { overflow-wrap:anywhere; }
+body[data-halaman="profil"] main .text-slate-400,body[data-halaman="kontak"] main .text-slate-400 { color:#52616d; }
+@media(min-width:1024px){
+ body[data-halaman="berita"] #wadah-daftar-berita { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}

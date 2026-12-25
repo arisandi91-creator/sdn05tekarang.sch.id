@@ -30,6 +30,50 @@
     .agenda-ulangan { border-left: 4px solid #f59e0b; }
     .agenda-kegiatan { border-left: 4px solid #059669; }
   </style>
+
+  <style>
+    /* Editorial identity — scoped to homepage for safe incremental rollout. */
+    body[data-halaman="beranda"] { --tema:#881c28; --tema-gelap:#65141e; --merah-utama:#881c28; --merah-gelap:#65141e; --gradasi-hero:#f5f3ee; --gradasi-visi:#202b35; --gradasi-footer:#881c28; background:#fff; color:#202b35; }
+    body[data-halaman="beranda"] .halaman-panel { animation:none; }
+    #main-header { background:#fff; backdrop-filter:none; box-shadow:none; }
+    #main-header > div:first-child { height:76px; }
+    #main-header > div:first-child > a > div:first-child { width:42px;height:42px; }
+    #main-header nav a { border-radius:0; padding:10px 8px; font-size:12px; }
+    #main-header nav a.bg-tema { background:transparent!important;color:#881c28;border-bottom:2px solid #881c28;box-shadow:none; }
+    #main-header button { border-radius:4px; }
+    .editorial-hero { background:#f5f3ee; border-bottom:1px solid #dedbd3; }
+    .editorial-wrap { max-width:1152px;margin:auto;padding:64px 24px;display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:center; }
+    .editorial-kicker { font-size:11px;letter-spacing:.13em;text-transform:uppercase;font-weight:700;color:#881c28;display:flex;align-items:center;gap:12px; }
+    .editorial-kicker::before { content:"";width:28px;height:2px;background:#881c28; }
+    .editorial-hero h1 { font-family:Georgia,serif;font-weight:400;font-size:clamp(44px,6vw,76px);line-height:1.03;letter-spacing:-.045em;margin:22px 0;color:#202b35; }
+    .editorial-lead { font-size:16px;line-height:1.8;color:#46525d;max-width:530px; }
+    .editorial-actions { display:flex;flex-wrap:wrap;gap:12px;margin-top:28px; }
+    .editorial-actions a { display:inline-flex;align-items:center;gap:12px;padding:13px 20px;font-weight:600;font-size:14px;border:1px solid #881c28;border-radius:3px; }
+    .editorial-primary { background:#881c28;color:#fff; }
+    .editorial-primary:hover { background:#65141e; }
+    .editorial-secondary { color:#881c28; }
+    .editorial-secondary:hover { background:#ebe5df; }
+    .editorial-photo { margin:0;min-width:0; }
+    .editorial-frame { aspect-ratio:4/3;position:relative;overflow:hidden;background:#e5dfd5; }
+    .editorial-frame img { width:100%;height:100%;object-fit:cover; }
+    .editorial-photo figcaption { display:flex;justify-content:space-between;gap:12px;font-size:12px;color:#53616b;border-bottom:1px solid #c8c4ba;padding:12px 0; }
+    .editorial-pillars { max-width:1152px;margin:auto;padding:0 24px 32px;display:grid;grid-template-columns:repeat(3,1fr);gap:24px; }
+    .editorial-pillars > div { border-top:1px solid #c8c4ba;padding-top:16px; }
+    .editorial-pillars strong { display:block;font-size:14px;color:#202b35;margin-bottom:5px; }
+    .editorial-pillars p { font-size:13px;color:#53616b;line-height:1.5; }
+    .bg-visi-tema { border:0!important; }
+    .bg-visi-tema .text-emas { color:#e4c995!important; }
+    #beranda-visi { color:#fff;font-family:Georgia,serif;font-weight:400;font-size:clamp(19px,2.5vw,28px);line-height:1.6; }
+    main h2 { font-family:Georgia,serif;font-weight:400!important;font-size:clamp(25px,3vw,36px)!important;letter-spacing:-.025em; }
+    main .rounded-2xl, main .rounded-xl { border-radius:5px; }
+    main .shadow-xs, main .shadow-2xs, main .shadow-md { box-shadow:none; }
+    main .bg-gradient-to-r, main .bg-gradient-to-br { background-image:none; }
+    main .bg-slate-200\/60 { background:#f5f3ee; }
+    main a:focus-visible, #main-header a:focus-visible, #main-header button:focus-visible { outline:3px solid #b69b65;outline-offset:3px; }
+    @media(max-width:767px){ .editorial-wrap{grid-template-columns:1fr;padding:40px 20px 24px;gap:28px;} .editorial-pillars{padding:0 20px 28px;grid-template-columns:1fr;gap:12px;} .editorial-pillars > div{padding-top:10px;} #main-header > div:first-child{height:64px;} }
+    @media(min-width:768px) and (max-width:1023px){ #main-header nav{gap:0;} #main-header nav a{font-size:10px;padding:8px 5px;} }
+    @media(prefers-reduced-motion:reduce){ body[data-halaman="beranda"] *,body[data-halaman="beranda"] *::before,body[data-halaman="beranda"] *::after{scroll-behavior:auto!important;transition:none!important;animation:none!important;} }
+  </style>
 </head>
 <body data-halaman="beranda" class="min-h-screen flex flex-col">
 
@@ -41,77 +85,29 @@
     <section class="halaman-panel">
 
       <!-- HERO SECTION -->
-      <div class="bg-hero-tema border-b border-slate-200/80">
-        <div class="max-w-6xl mx-auto px-4 py-8 sm:py-14 lg:py-16 grid lg:grid-cols-12 gap-8 lg:gap-10 items-center">
-
-          <!-- Kolom Teks Utama -->
-          <div class="lg:col-span-7 space-y-5">
-            <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white/95 border border-amber-300/90 text-slate-800 text-xs font-bold shadow-2xs">
-              <span class="w-2 h-2 rounded-full bg-amber-500"></span>
-              <span>Portal Resmi Informasi &amp; Layanan Sekolah</span>
-            </div>
-
-            <h1 id="hero-judul" class="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-slate-900 tracking-tight leading-[1.15]">
-              SDN 05 Tekarang
-            </h1>
-
-            <p class="text-base sm:text-lg text-slate-600 leading-relaxed max-w-2xl">
-              Mewujudkan generasi yang <strong class="text-slate-900 font-semibold">Beriman, Berkarakter, Cerdas, Kreatif, dan Peduli Lingkungan</strong> melalui Pembelajaran Mendalam (Deep Learning).
-            </p>
-
-            <!-- Tombol Aksi Cepat -->
-            <div class="flex flex-wrap items-center gap-3 pt-1">
-              <a href="layanan.html" class="bg-tema hover-bg-tema-gelap text-white font-bold text-sm sm:text-base px-6 py-3 rounded-xl shadow-sm hover:shadow transition inline-flex items-center gap-2">
-                <span>Akses Layanan Digital</span>
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
-              </a>
-              <a href="profil.html" class="bg-white/90 hover:bg-white text-slate-800 border border-slate-300 font-bold text-sm sm:text-base px-6 py-3 rounded-xl shadow-2xs transition">
-                Profil Sekolah
-              </a>
-            </div>
-
-            <!-- Ringkasan 3 Pilar Sekolah -->
-            <div class="pt-4 grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <div class="p-3.5 rounded-xl bg-white/95 border border-amber-200/80 shadow-2xs">
-                <div class="font-bold text-slate-900 text-sm flex items-center gap-1.5">
-                  <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
-                  <span>Deep Learning</span>
-                </div>
-                <div class="text-xs text-slate-500 mt-0.5">Pembelajaran aktif &amp; bermakna</div>
-              </div>
-              <div class="p-3.5 rounded-xl bg-white/95 border border-amber-200/80 shadow-2xs">
-                <div class="font-bold text-slate-900 text-sm flex items-center gap-1.5">
-                  <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
-                  <span>Peduli Lingkungan</span>
-                </div>
-                <div class="text-xs text-slate-500 mt-0.5">Budaya bersih, sehat &amp; hijau</div>
-              </div>
-              <div class="p-3.5 rounded-xl bg-white/95 border border-amber-200/80 shadow-2xs">
-                <div class="font-bold text-slate-900 text-sm flex items-center gap-1.5">
-                  <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
-                  <span>Layanan Digital</span>
-                </div>
-                <div class="text-xs text-slate-500 mt-0.5">Buku tamu &amp; aspirasi daring</div>
-              </div>
+      <div class="editorial-hero">
+        <div class="editorial-wrap">
+          <div>
+            <p class="editorial-kicker">Portal resmi sekolah · Sambas</p>
+            <h1 id="hero-judul">SDN 05 Tekarang</h1>
+            <p class="editorial-lead">Mewujudkan generasi yang <strong>beriman, berkarakter, cerdas, kreatif, dan peduli lingkungan</strong> melalui Pembelajaran Mendalam (Deep Learning).</p>
+            <div class="editorial-actions">
+              <a href="layanan.html" class="editorial-primary">Akses layanan digital <span aria-hidden="true">→</span></a>
+              <a href="profil.html" class="editorial-secondary">Profil sekolah</a>
             </div>
           </div>
-
-          <!-- Kolom Foto Gedung Sekolah -->
-          <div class="lg:col-span-5">
-            <div class="relative rounded-2xl overflow-hidden bg-white border-2 border-amber-200/80 shadow-md aspect-[4/3]">
-              <img id="hero-gambar" src="gedung.webp" alt="Gedung SDN 05 Tekarang" width="800" height="600" fetchpriority="high" decoding="async" class="w-full h-full object-cover">
-
-              <!-- Placeholder jika foto gedung belum diunggah -->
-              <div id="hero-placeholder" class="hidden w-full h-full flex-col items-center justify-center p-6 text-center bg-gradient-to-br from-red-50 via-white to-amber-50">
-                <div class="w-16 h-16 rounded-2xl bg-tema text-white flex items-center justify-center shadow-sm mb-3 ring-2 ring-amber-300">
-                  <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 14l9-5-9-5-9 5 9 5z"/><path stroke-linecap="round" stroke-linejoin="round" d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z"/></svg>
-                </div>
-                <div class="font-bold text-slate-800 text-sm">SDN 05 Tekarang</div>
-                <div class="text-xs text-slate-500 mt-1 max-w-xs">Unggah file <code class="bg-white px-1.5 py-0.5 rounded border text-tema">gedung.jpg</code> ke folder proyek untuk menampilkan foto sekolah.</div>
-              </div>
+          <figure class="editorial-photo">
+            <div class="editorial-frame">
+              <img id="hero-gambar" src="gedung.webp" alt="Gedung SDN 05 Tekarang" width="800" height="600" fetchpriority="high" decoding="async">
+              <div id="hero-placeholder" class="hidden w-full h-full flex-col items-center justify-center p-6 text-center"><strong>SDN 05 Tekarang</strong><p>Foto gedung belum tersedia.</p></div>
             </div>
-          </div>
-
+            <figcaption><span>SDN 05 Tekarang</span><span>Kabupaten Sambas</span></figcaption>
+          </figure>
+        </div>
+        <div class="editorial-pillars">
+          <div><strong>Pembelajaran Mendalam</strong><p>Pembelajaran aktif dan bermakna.</p></div>
+          <div><strong>Peduli Lingkungan</strong><p>Budaya bersih, sehat dan hijau.</p></div>
+          <div><strong>Layanan Digital</strong><p>Buku tamu dan aspirasi daring.</p></div>
         </div>
       </div>
 
@@ -119,9 +115,7 @@
       <div class="bg-visi-tema border-y border-amber-300/70">
         <div class="max-w-4xl mx-auto px-4 py-8 sm:py-10 text-center">
           <div class="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-emas mb-2">
-            <span>★</span>
             <span>Visi Sekolah</span>
-            <span>★</span>
           </div>
           <blockquote id="beranda-visi" class="text-base sm:text-xl font-bold text-slate-800 leading-relaxed">
             “Terwujudnya Murid SDN 05 Tekarang yang Beriman, Berkarakter, Cerdas, Kreatif, dan Peduli Lingkungan melalui Pembelajaran Mendalam (Deep Learning).”
