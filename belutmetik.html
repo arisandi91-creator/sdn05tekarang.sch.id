@@ -432,6 +432,7 @@
         <input type="hidden" name="id">
         <label>Judul<input type="text" name="judul" required></label>
         <label>Isi pengumuman<textarea name="isi" rows="5" required></textarea></label>
+        <label>Sifat<select name="sifat"><option>Biasa</option><option>Penting</option><option>Segera</option></select></label>
         <label>Status<select name="status"><option>Terbit</option><option>Draf</option></select></label>
         <button class="btn">Simpan pengumuman</button>
         <button type="reset" class="btn kecil">Batal</button>
@@ -1618,9 +1619,9 @@
       const h = await kirim({ action: 'admin_list', tabel: 'pengumuman' });
       q('tb-umum').replaceChildren(...h.data.map(x => {
         const tr = document.createElement('tr');
-        [x.tanggal, x.judul, x.status].forEach(t => tr.insertCell().textContent = t);
+        [x.tanggal, x.judul, x.sifat || 'Biasa', x.status].forEach(t => tr.insertCell().textContent = t);
         const sel = tr.insertCell();
-        [['Edit', () => { for (const k of ['id', 'judul', 'isi', 'status']) form.elements[k].value = x[k]; form.scrollIntoView(); }],
+        [['Edit', () => { for (const k of ['id', 'judul', 'isi', 'status']) form.elements[k].value = x[k]; form.elements.sifat.value = x.sifat || 'Biasa'; form.scrollIntoView(); }],
          ['Hapus', async () => {
            if (!confirm('Hapus pengumuman "' + x.judul + '"?')) return;
            try { await kirim({ action: 'admin_hapus_pengumuman', id: x.id }); muat(); } catch (e) { pesan(e.message); }
@@ -1645,5 +1646,6 @@
   document.querySelector('[data-tab="tab-umum"]').addEventListener('click', muat);
 })();
 </script>
+<script src="panel.js?v=1"></script>
 </body>
 </html>

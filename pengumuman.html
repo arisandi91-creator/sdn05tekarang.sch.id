@@ -46,6 +46,12 @@
             el.style.cssText = gaya;
             a.append(el);
           });
+          if (x.sifat && x.sifat !== 'Biasa') {
+            const tanda = document.createElement('span');
+            tanda.textContent = x.sifat;
+            tanda.style.cssText = 'display:inline-block;margin-bottom:8px;padding:3px 10px;border-radius:99px;font-size:12px;font-weight:700;' + (x.sifat === 'Segera' ? 'background:#991b1b;color:#fff' : 'background:#fef3c7;color:#92400e');
+            a.prepend(tanda, document.createElement('br'));
+          }
           return a;
         }));
         if (!h.data.length) wadah.textContent = 'Belum ada pengumuman.';
