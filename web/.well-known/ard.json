@@ -1,0 +1,66 @@
+{
+  "entries": [
+    {
+      "@context": "https://agenticresourcediscovery.org/context/v1",
+      "identifier": "urn:air:sdn05tekarang.sch.id:portal:beranda",
+      "displayName": "Portal Resmi SDN 05 Tekarang",
+      "type": "text/html",
+      "url": "https://sdn05tekarang.sch.id/",
+      "description": "Portal resmi informasi publik, profil sekolah, berita kegiatan, dan layanan administrasi digital SDN 05 Tekarang, Kecamatan Tekarang, Kabupaten Sambas.",
+      "representativeQueries": [
+        "informasi resmi dan profil SDN 05 Tekarang",
+        "layanan buku tamu dan pengaduan daring SDN 05 Tekarang",
+        "berita kegiatan terbaru SDN 05 Tekarang Sambas"
+      ]
+    },
+    {
+      "@context": "https://agenticresourcediscovery.org/context/v1",
+      "identifier": "urn:air:sdn05tekarang.sch.id:portal:profil",
+      "displayName": "Profil Sekolah SDN 05 Tekarang",
+      "type": "text/html",
+      "url": "https://sdn05tekarang.sch.id/profil.html",
+      "description": "Identitas satuan pendidikan, visi misi, sejarah berdiri, dan status akreditasi B SDN 05 Tekarang.",
+      "representativeQueries": [
+        "visi misi dan akreditasi SDN 05 Tekarang",
+        "NPSN dan data identitas SDN 05 Tekarang"
+      ]
+    },
+    {
+      "@context": "https://agenticresourcediscovery.org/context/v1",
+      "identifier": "urn:air:sdn05tekarang.sch.id:portal:berita",
+      "displayName": "Berita & Media Sosial SDN 05 Tekarang",
+      "type": "text/html",
+      "url": "https://sdn05tekarang.sch.id/berita.html",
+      "description": "Dokumentasi kegiatan sekolah dan linimasa resmi Facebook, Instagram, serta YouTube SDN 05 Tekarang.",
+      "representativeQueries": [
+        "berita dan kegiatan terbaru SDN 05 Tekarang",
+        "akun media sosial resmi SDN 05 Tekarang"
+      ]
+    },
+    {
+      "@context": "https://agenticresourcediscovery.org/context/v1",
+      "identifier": "urn:air:sdn05tekarang.sch.id:portal:layanan",
+      "displayName": "Layanan Digital Publik SDN 05 Tekarang",
+      "type": "text/html",
+      "url": "https://sdn05tekarang.sch.id/layanan.html",
+      "description": "Portal layanan buku tamu daring (umum, khusus, pengawas), pengaduan masyarakat, pelacakan tiket, dan survei kepuasan.",
+      "representativeQueries": [
+        "isi buku tamu online SDN 05 Tekarang",
+        "kirim pengaduan atau lacak tiket SDN 05 Tekarang",
+        "survei kepuasan masyarakat SDN 05 Tekarang"
+      ]
+    },
+    {
+      "@context": "https://agenticresourcediscovery.org/context/v1",
+      "identifier": "urn:air:sdn05tekarang.sch.id:portal:kontak",
+      "displayName": "Kontak & Lokasi SDN 05 Tekarang",
+      "type": "text/html",
+      "url": "https://sdn05tekarang.sch.id/kontak.html",
+      "description": "Alamat lengkap di Desa Tekarang, jam operasional pelayanan, dan informasi kontak resmi SDN 05 Tekarang.",
+      "representativeQueries": [
+        "alamat dan lokasi SDN 05 Tekarang",
+        "jam operasional layanan SDN 05 Tekarang"
+      ]
+    }
+  ]
+}
