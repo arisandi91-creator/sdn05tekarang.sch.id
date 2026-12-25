@@ -1,0 +1,26 @@
+name: Validate security changes
+on:
+  push:
+    branches: [security/password-hardening]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --input-type=module --check < worker/worker.js
+      - name: Validate inline scripts
+        run: |
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          import vm from 'node:vm';
+          const html = fs.readFileSync('web/belutmetik.html', 'utf8');
+          for (const match of html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)) {
+            if (!/\bsrc\s*=/.test(match[1]) && match[2].trim()) new vm.Script(match[2]);
+          }
+          JS
