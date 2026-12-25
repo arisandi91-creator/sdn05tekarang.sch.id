@@ -1,0 +1,24 @@
+name: Build portal CSS
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['web/**', '.github/workflows/build-css.yml']
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Compile Tailwind
+        working-directory: web
+        run: npx --yes tailwindcss@3.4.17 -c tailwind.config.cjs -i tailwind.input.css -o tailwind-portal.css --minify
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tailwind-portal
+          path: web/tailwind-portal.css
+          if-no-files-found: error
