@@ -146,3 +146,23 @@ body[data-halaman="profil"] main .text-slate-400,body[data-halaman="kontak"] mai
 @media(min-width:1024px){
  body[data-halaman="berita"] #wadah-daftar-berita { grid-template-columns:repeat(2,minmax(0,1fr)); }
 }
+
+/* Unified school portal visual system */
+body[data-halaman]{--tema:#b91c1c;--tema-gelap:#991b1b;--tema-latar:#f8fafc;--latar-halaman:#f8fafc;--teks-utama:#1f2937;--gradasi-footer:#b91c1c;--gradasi-visi:#fff5f5}
+body[data-halaman] main h1{font-family:Inter,system-ui,sans-serif;font-weight:800;letter-spacing:-.035em}
+body[data-halaman] main h2{font-weight:750;letter-spacing:-.025em}
+body[data-halaman] main .rounded-2xl{border-radius:12px}body[data-halaman] main .rounded-xl{border-radius:8px}
+body[data-halaman] #main-header{border-bottom:1px solid #e2e8f0}
+body[data-halaman] #main-header nav a{font-size:13px;padding:12px 9px;white-space:nowrap}
+body[data-halaman] #main-header nav a.bg-tema{color:#b91c1c;border-bottom-color:#b91c1c}
+body[data-halaman] #main-header button{border-radius:8px}
+body[data-halaman] #menu-mobile a{min-height:44px;border-radius:6px}
+body[data-halaman] #slot-footer footer,body[data-halaman] footer.bg-footer-tema{background:#b91c1c;border-top-color:#991b1b}
+body[data-halaman] main a.group{transition:background-color .18s,border-color .18s,box-shadow .18s}
+body[data-halaman] main a.group:hover{box-shadow:0 5px 18px #0f172a0d}
+body[data-halaman] main img{max-width:100%}
+body[data-halaman] main .text-slate-400{color:#64748b}
+body[data-halaman] a:focus-visible,body[data-halaman] button:focus-visible{outline-color:#b91c1c}
+body[data-halaman="berita"] #wadah-daftar-berita>article,body[data-halaman="layanan"] main a.group{border-top-color:#b91c1c}
+@media(min-width:768px) and (max-width:1023px){body[data-halaman] #main-header nav a{font-size:11px;padding:10px 5px}}
+@media(max-width:767px){body[data-halaman] main h1{overflow-wrap:anywhere}body[data-halaman] main iframe{max-width:100%}}
