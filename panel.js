@@ -76,7 +76,7 @@
     const portal = buat('a', 'pn-tombol', 'Portal sekolah');
     portal.href = situs;
     portal.onclick = () => {
-      try { ['sdn05_admin_pw', 'esurat_pin_sdn05tekarang'].forEach(k => sessionStorage.removeItem(k)); } catch (e) {}
+      try { ['sdn05_admin_pw', 'esurat_pin_sdn05tekarang', 'pin'].forEach(k => sessionStorage.removeItem(k)); } catch (e) {}
     };
     atas.prepend(ikon);
     atas.append(portal, ...tombol);
@@ -84,7 +84,26 @@
   };
   addEventListener('pageshow', e => { if (e.persisted) location.reload(); });
 
-  if (dash) {
+  const aset = document.getElementById('kunci');
+  if (aset) {
+    const form = aset.firstElementChild;
+    form.className = 'pn-form';
+    aset.classList.add('pn-masuk');
+    aset.prepend(merek('Kelola BMD', 'SDN 05 Tekarang · Barang Milik Daerah, KIB, dan KIR'));
+    document.body.classList.add('pn-admin');
+    document.head.appendChild(buat('style', '', '#kunci[hidden]{display:none!important}body.pn-admin main{max-width:none;margin:0}.pn-menu button.on{background:var(--tema,#991b1b)!important;color:#fff!important}.pn-atas #sync{margin:0;font-size:11px;color:#64748b}'));
+    const keluar = document.getElementById('keluar');
+    keluar.className = 'pn-tombol pn-keluar';
+    keluar.textContent = 'Keluar';
+    const nav = document.querySelector('nav'), main = document.querySelector('main');
+    const { badan, ikon } = sisi(nav);
+    main.classList.add('pn-isi');
+    badan.append(main);
+    const atas = kepala(ikon, 'Kelola BMD', 'SDN 05 Tekarang · Barang Milik Daerah', [keluar]);
+    atas.querySelector('.pn-judul').append(document.getElementById('sync'));
+    document.querySelector('.pita')?.remove();
+    document.querySelector('header').replaceWith(buat('div', 'pn-pita', '<span>Sistem Pengelolaan Barang Milik Daerah · SDN 05 Tekarang</span>'), atas, badan);
+  } else if (dash) {
     const login = document.getElementById('login');
     const form = buat('div', 'pn-form');
     form.append(...login.childNodes);
@@ -129,11 +148,12 @@
   judul.previousElementSibling?.classList.add('pn-label');
   judul.nextElementSibling.classList.add('pn-ket');
   label.textContent = 'Kunci Akses Sekolah';
-  let nota = dash ? null : f.lastElementChild;
-  if (dash) f.append(nota = buat('div', ''));
+  const bmd = !!aset;
+  let nota = dash || bmd ? null : f.lastElementChild;
+  if (dash || bmd) f.append(nota = buat('div', ''));
   nota.classList.add('pn-nota');
-  nota.textContent = dash ? 'Halaman ini khusus untuk pengelola website.' : 'Surat ber-QR tetap bisa dicek publik tanpa kunci.';
-  f.querySelector('.pn-ket').textContent = dash ? 'Masukkan kunci akses untuk mengelola website.' : 'Masukkan kunci akses untuk membuka e-surat.';
+  nota.textContent = bmd ? 'Halaman ini khusus untuk pengelola barang.' : dash ? 'Halaman ini khusus untuk pengelola website.' : 'Surat ber-QR tetap bisa dicek publik tanpa kunci.';
+  f.querySelector('.pn-ket').textContent = bmd ? 'Masukkan kunci akses untuk mengelola barang.' : dash ? 'Masukkan kunci akses untuk mengelola website.' : 'Masukkan kunci akses untuk membuka e-surat.';
   document.head.appendChild(buat('style', '', `
   body:has(.pn-masuk:not([hidden]):not(.hidden)){overflow:hidden}
   .pn-masuk .pn-form{width:min(360px,88%)!important;max-width:none!important;padding:24px 0!important;margin:0!important;background:none!important}
@@ -148,7 +168,7 @@
   .pn-masuk .pn-form .pn-nota{font:400 11px/1.6 Inter,system-ui,sans-serif!important;color:#94a3b8;margin:16px 0 0!important}
   .pn-masuk .pn-form p:empty{display:none}
   `));
-  if (!dash) f.querySelector('.pn-label').parentElement.style.cssText = 'margin:0!important';
+  if (!dash && !bmd) f.querySelector('.pn-label').parentElement.style.cssText = 'margin:0!important';
 
   // tombol < > pada pilihan bulan di panel kalender
   const bulan = document.getElementById('saring-bulan');
