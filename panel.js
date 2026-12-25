@@ -38,6 +38,15 @@
   body.pn-admin{display:block!important;margin:0!important;padding:0!important}
   body.pn-admin #dash{max-width:none!important;width:auto!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;box-shadow:none!important}
   body.pn-admin #dash:not([hidden]){display:flex;flex-direction:column;min-height:100vh}
+  .pn-form{text-align:left}
+  .pn-form h1,.pn-form .pn-label,.pn-form h1+p{text-align:center!important}
+  .pn-form .pn-label,.pn-form>div:first-child>div:first-child{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:#b45309}
+  .pn-form h1{font:800 20px/1.35 Inter,system-ui,sans-serif!important;color:#0f172a;margin:4px 0!important;padding:0!important;border:0!important;text-transform:none!important}
+  .pn-form h1::after{display:none!important}
+  .pn-form h1+p{font-size:13px;color:#64748b;margin:0 0 18px}
+  .pn-form label{display:block;font:700 12px Inter,system-ui,sans-serif!important;color:#334155;text-align:left;margin:0 0 6px!important}
+  .pn-form input[type=password]{box-sizing:border-box;width:100%!important;text-align:center;font-size:18px!important;letter-spacing:.2em;padding:12px!important;border:1px solid #cbd5e1!important;border-radius:12px!important;background:#fff!important}
+  .pn-form button{display:block;box-sizing:border-box;width:100%!important;margin:16px 0 0!important;padding:13px!important;border:0;border-radius:12px!important;background:var(--tema,#991b1b)!important;color:#fff!important;font:700 14px Inter,system-ui,sans-serif!important;cursor:pointer}
   .pn-bulan{padding:8px 14px;border:1px solid #cbd5e1;border-radius:8px;background:#fff;cursor:pointer;margin:0 4px}
   @media print{.pn-pita,.pn-atas,.pn-sisi{display:none!important}}
   `));

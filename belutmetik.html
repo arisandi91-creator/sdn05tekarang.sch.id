@@ -379,19 +379,14 @@
 
   <!-- HALAMAN LOGIN ADMIN -->
   <div class="kartu" id="login">
-    <p><a href="index.html">← Kembali ke Portal</a></p>
+    <div class="pn-label">Akses Internal Sekolah</div>
+    <h1>Panel Pengelola SDN 05 Tekarang</h1>
+    <p class="pn-ket">Masukkan kunci akses untuk mengelola website sekolah.</p>
 
-    <div class="kop-sekolah">
-      <img src="logo.webp" alt="Logo SDN 05 Tekarang" width="64" height="64">
-      <span class="lencana-gold">Panel Pengelola</span>
-    </div>
+    <label for="pw">Kunci Akses Sekolah</label>
+    <input id="pw" type="password" placeholder="••••••••" autocomplete="current-password">
 
-    <h1>LOGIN PENGELOLA<br>SDN 05 TEKARANG</h1>
-
-    <label for="pw">Kata Sandi Admin Sekolah</label>
-    <input id="pw" type="password" placeholder="Masukkan kata sandi admin" autocomplete="current-password">
-
-    <button class="btn" id="masuk">Masuk ke Dashboard</button>
+    <button class="btn" id="masuk">Buka Aplikasi →</button>
     <p class="pesan-info" id="pl"></p>
   </div>
 
@@ -413,7 +408,7 @@
       <button type="button" class="tab-btn" data-tab="tab-kalender">Kalender Pendidikan</button>
       <button type="button" class="tab-btn" data-tab="tab-layanan">Rekap Data Layanan</button>
       <button type="button" class="tab-btn" data-tab="tab-link">Link Aplikasi</button>
-      <button type="button" class="tab-btn" data-tab="tab-sandi">Ganti Kata Sandi</button>
+      <button type="button" class="tab-btn" data-tab="tab-sandi">Ganti Kunci Akses</button>
       <button type="button" class="tab-btn keluar-tab" id="keluar">Keluar</button>
     </div>
 
@@ -604,19 +599,19 @@
     <!-- TAB 4: GANTI KATA SANDI -->
     <div class="panel-tab" id="tab-sandi" hidden>
       <div class="box-form-berita" style="max-width:480px;margin:0 auto;">
-        <h2>Ganti Kata Sandi Admin</h2>
-        <p style="font-size:0.84rem;color:#64748b;margin:0 0 12px;">Gunakan kombinasi huruf dan angka minimal 6 karakter yang mudah diingat namun aman.</p>
+        <h2>Ganti Kunci Akses Admin</h2>
+        <p style="font-size:0.84rem;color:#64748b;margin:0 0 12px;">Gunakan kombinasi huruf dan angka minimal 8 karakter yang mudah diingat namun aman.</p>
 
-        <label for="pw-lama">Kata Sandi Lama</label>
-        <input type="password" id="pw-lama" placeholder="Masukkan kata sandi saat ini">
+        <label for="pw-lama">Kunci Akses Lama</label>
+        <input type="password" id="pw-lama" placeholder="Masukkan kunci akses saat ini">
 
-        <label for="pw-baru">Kata Sandi Baru (Minimal 6 karakter)</label>
-        <input type="password" id="pw-baru" placeholder="Masukkan kata sandi baru">
+        <label for="pw-baru">Kunci Akses Baru (Minimal 8 karakter)</label>
+        <input type="password" id="pw-baru" placeholder="Masukkan kunci akses baru">
 
-        <label for="pw-konfirmasi">Ulangi Kata Sandi Baru</label>
-        <input type="password" id="pw-konfirmasi" placeholder="Ketik ulang kata sandi baru">
+        <label for="pw-konfirmasi">Ulangi Kunci Akses Baru</label>
+        <input type="password" id="pw-konfirmasi" placeholder="Ketik ulang kunci akses baru">
 
-        <button type="button" class="btn" id="btn-simpan-pw">Simpan Kata Sandi Baru</button>
+        <button type="button" class="btn" id="btn-simpan-pw">Simpan Kunci Akses Baru</button>
         <p class="pesan-info" id="pesan-pw"></p>
       </div>
     </div>
@@ -1209,15 +1204,15 @@
       pesan.textContent = '';
 
       if (!pwLama || !pwBaru || !pwKonf) {
-        pesan.textContent = 'Lengkapi seluruh kolom kata sandi.';
+        pesan.textContent = 'Lengkapi seluruh kolom kunci akses.';
         return;
       }
-      if (pwBaru.length < 6) {
-        pesan.textContent = 'Kata sandi baru minimal 6 karakter.';
+      if (pwBaru.length < 8) {
+        pesan.textContent = 'Kunci akses baru minimal 8 karakter.';
         return;
       }
       if (pwBaru !== pwKonf) {
-        pesan.textContent = 'Konfirmasi kata sandi baru tidak cocok.';
+        pesan.textContent = 'Konfirmasi kunci akses baru tidak cocok.';
         return;
       }
 
@@ -1235,12 +1230,12 @@
         $('pw-baru').value = '';
         $('pw-konfirmasi').value = '';
         pesan.className = 'pesan-info pesan-sukses';
-        pesan.textContent = 'Kata sandi berhasil diperbarui! Gunakan sandi baru ini pada login berikutnya.';
+        pesan.textContent = 'Kunci akses berhasil diperbarui! Gunakan kunci baru ini pada login berikutnya.';
       } catch (err) {
         pesan.textContent = 'Gagal: ' + err.message;
       } finally {
         $('btn-simpan-pw').disabled = false;
-        $('btn-simpan-pw').textContent = 'Simpan Kata Sandi Baru';
+        $('btn-simpan-pw').textContent = 'Simpan Kunci Akses Baru';
       }
     };
 
@@ -1495,7 +1490,7 @@
       pl.textContent = '';
 
       if (!pw) {
-        pl.textContent = 'Masukkan kata sandi admin terlebih dahulu.';
+        pl.textContent = 'Masukkan kunci akses terlebih dahulu.';
         return;
       }
 
@@ -1509,10 +1504,10 @@
         $('dash').hidden = false;
         muatBerita();
       } catch (err) {
-        pl.textContent = err.message || 'Kata sandi admin salah.';
+        pl.textContent = (err.message || 'Kunci akses salah.').replace(/kata sandi( admin)?/i, 'Kunci akses');
       } finally {
         $('masuk').disabled = false;
-        $('masuk').textContent = 'Masuk ke Dashboard';
+        $('masuk').textContent = 'Buka Aplikasi →';
       }
     };
 
@@ -1646,6 +1641,6 @@
   document.querySelector('[data-tab="tab-umum"]').addEventListener('click', muat);
 })();
 </script>
-<script src="panel.js?v=2"></script>
+<script src="panel.js?v=3"></script>
 </body>
 </html>
