@@ -1,0 +1,17 @@
+name: Validate internal apps
+on:
+  push:
+    branches: [security/internal-apps]
+jobs:
+  syntax:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: |
+          node --input-type=module --check < worker/worker.js
+          node --check esurat/aplikasi.js
+          node --check esurat/api.js
+          node -e 'const fs=require("fs"),vm=require("vm");for(const m of fs.readFileSync("bmd/index.html","utf8").matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/gi))if(m[1].trim())new vm.Script(m[1])'
