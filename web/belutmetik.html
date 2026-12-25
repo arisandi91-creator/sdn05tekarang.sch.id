@@ -599,6 +599,13 @@
 
     <!-- TAB 4: GANTI KATA SANDI -->
     <div class="panel-tab" id="tab-sandi" hidden>
+      <div class="box-form-berita" style="max-width:480px;margin:0 auto 16px;">
+        <h2>Akses e-Rapor</h2>
+        <label for="erapor-mode">Status layanan</label>
+        <select id="erapor-mode" disabled><option value="buka">Dibuka</option><option value="tutup">Ditutup</option><option value="maintenance">Pemeliharaan</option></select>
+        <button type="button" class="btn" id="erapor-simpan" disabled>Simpan Status</button>
+        <p class="pesan-info" id="erapor-pesan" aria-live="polite"></p>
+      </div>
       <div class="box-form-berita" style="max-width:480px;margin:0 auto;">
         <h2>Ganti Kunci Akses Admin</h2>
         <p style="font-size:0.84rem;color:#64748b;margin:0 0 12px;">Gunakan kombinasi huruf dan angka minimal 8 karakter yang mudah diingat namun aman.</p>
@@ -1489,6 +1496,25 @@
       if (e.key === 'Enter') $('masuk').click();
     });
 
+    async function muatErapor() {
+      $('erapor-simpan').disabled = $('erapor-mode').disabled = true;
+      try {
+        const r = await adminApi('admin_erapor_get', {password:getPassword()});
+        $('erapor-mode').value = r.mode;
+        $('erapor-simpan').disabled = $('erapor-mode').disabled = false;
+        $('erapor-pesan').textContent = '';
+      } catch(e) { $('erapor-pesan').textContent = e.message || 'Status gagal dimuat.'; }
+    }
+    $('erapor-simpan').onclick = async () => {
+      const mode = $('erapor-mode').value;
+      if (!confirm('Simpan status akses e-Rapor?')) return;
+      $('erapor-simpan').disabled = $('erapor-mode').disabled = true;
+      try {
+        await adminApi('admin_erapor_set', {password:getPassword(),mode});
+        $('erapor-pesan').textContent = 'Status tersimpan.';
+      } catch(e) { $('erapor-pesan').textContent = e.message || 'Gagal menyimpan.'; }
+      finally { $('erapor-simpan').disabled = $('erapor-mode').disabled = false; }
+    };
     let widgetLogin;
     async function siapkanTurnstile() {
       const config = await (await fetch(WEB_APP_URL + '?action=turnstile_config')).json();
@@ -1522,6 +1548,7 @@
         $('login').hidden = true;
         $('dash').hidden = false;
         muatBerita();
+        muatErapor();
       } catch (err) {
         pl.textContent = (err.message || 'Kunci akses salah.').replace(/kata sandi( admin)?/i, 'Kunci akses');
       } finally {
@@ -1540,7 +1567,7 @@
     };
 
     sessionStorage.removeItem('sdn05_admin_pw');
-    if (getPassword()) adminApi('admin_list', { password: getPassword(), tabel: 'berita' }).then(() => { $('login').hidden = true; $('dash').hidden = false; muatBerita(); }).catch(() => sessionStorage.removeItem('sdn05_admin_session'));
+    if (getPassword()) adminApi('admin_list', { password: getPassword(), tabel: 'berita' }).then(() => { $('login').hidden = true; $('dash').hidden = false; muatBerita(); muatErapor(); }).catch(() => sessionStorage.removeItem('sdn05_admin_session'));
   </script>
 <script src="data-sekolah.js?v=4"></script>
 <script>

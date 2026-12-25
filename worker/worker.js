@@ -141,6 +141,12 @@ async function aksi(b, asal) {
   if (a === 'kalender_list') return { ok: true, data: urutTanggal(await baris('kalender')), koreksi_hijriah: koreksi };
 
   if (!await sesiValid(b.password)) return gagal('Sesi login tidak berlaku. Silakan masuk kembali.');
+  if (a === 'admin_erapor_get') return {ok:true,mode:await setelan('erapor_mode') || 'buka'};
+  if (a === 'admin_erapor_set') {
+    if (!['buka','tutup','maintenance'].includes(b.mode)) return gagal('Status tidak valid.');
+    await simpanSetelan('erapor_mode', b.mode);
+    return {ok:true};
+  }
   if (a === 'admin_logout') { await run('DELETE FROM admin_sessions WHERE token = ?', await sha(b.password)); return { ok: true }; }
   if (a === 'admin_ganti_password') {
     if (!await cekSandi(b.password_lama)) return gagal('Kata sandi lama tidak sesuai.');
