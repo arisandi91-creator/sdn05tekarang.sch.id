@@ -408,6 +408,9 @@ async function bmd(b) {
 export default {
   async fetch(req, e) {
     env = e; db = e.DB;
+    const origin = req.headers.get('Origin');
+    const allowed = new Set(['https://sdn05tekarang.sch.id', 'https://www.sdn05tekarang.sch.id', 'https://sdn05-esurat.pages.dev', 'https://bmd.sdn05tekarang.sch.id', 'https://sdn05-bmd.pages.dev', 'https://sdn05tekarang-site.pages.dev', 'https://sdn05tekarang.pages.dev']);
+    if (origin && !allowed.has(origin) && ['POST', 'PUT', 'OPTIONS'].includes(req.method)) return new Response(null, { status: 403 });
     if (req.method === 'OPTIONS') return new Response(null, { headers: H });
     try {
       await siapkan();
