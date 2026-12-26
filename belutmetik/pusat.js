@@ -42,7 +42,7 @@
   const waktu = (ms) =>
     ms ? new Date(ms).toLocaleString('id-ID', { timeZone: 'Asia/Jakarta' }) + ' WIB' : 'Belum tercatat';
   const existing = [...menu.querySelectorAll('[data-tab]')].filter((x) =>
-    ['tab-dapodik', 'tab-personel', 'tab-akun', 'tab-link', 'tab-sandi'].includes(x.dataset.tab),
+    ['tab-profil', 'tab-dapodik', 'tab-personel', 'tab-akun', 'tab-link', 'tab-sandi'].includes(x.dataset.tab),
   );
   menu.replaceChildren();
   let seq = 0;
