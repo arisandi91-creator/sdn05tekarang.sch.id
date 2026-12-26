@@ -37,6 +37,9 @@ async function siapkan() {
     'CREATE TABLE IF NOT EXISTS gambar (id TEXT PRIMARY KEY, isi TEXT)',
     'CREATE TABLE IF NOT EXISTS setelan (k TEXT PRIMARY KEY, v TEXT)',
     'CREATE TABLE IF NOT EXISTS admin_sessions (token TEXT PRIMARY KEY, expires INTEGER NOT NULL)',
+    'CREATE TABLE IF NOT EXISTS akun_pegawai (id TEXT PRIMARY KEY, login TEXT NOT NULL UNIQUE, hash TEXT NOT NULL, versi TEXT NOT NULL, surat INTEGER NOT NULL DEFAULT 0, bmd INTEGER NOT NULL DEFAULT 0)',
+    'CREATE TABLE IF NOT EXISTS akun_sesi (token TEXT PRIMARY KEY, id TEXT NOT NULL, scope TEXT NOT NULL, versi TEXT NOT NULL, expires INTEGER NOT NULL)',
+    'CREATE INDEX IF NOT EXISTS akun_sesi_id ON akun_sesi(id)',
     'CREATE TABLE IF NOT EXISTS admin_attempts (ip TEXT PRIMARY KEY, count INTEGER NOT NULL, expires INTEGER NOT NULL)',
     'CREATE TABLE IF NOT EXISTS link (id INTEGER PRIMARY KEY, nama TEXT, url TEXT)',
     `CREATE VIEW IF NOT EXISTS rekap_skm AS SELECT tahun, triwulan, COUNT(*) AS responden, ROUND((${[1,2,3,4,5,6,7,8,9].map(i => `AVG(u${i})`).join('+')})/9*25, 2) AS ikm FROM survei GROUP BY tahun, triwulan`
@@ -80,8 +83,26 @@ async function cekKunciScope(pw,scope,versi){
  const key=scope==='esurat'?env.ESURAT_KEY:env.BMD_KEY;
  return !!key&&pw===key;
 }
+const dataAkunSQL="SELECT p.id,p.Nama_Lengkap AS nama,p.Jabatan AS jabatan,p.NIP_NUPTK AS identitas,m.foto,m.kelompok,d.nip,d.nuptk FROM master_pegawai p JOIN personel_meta m ON m.id=p.id LEFT JOIN personel_dapodik d ON d.id=p.id WHERE m.kelompok IN ('pimpinan','guru','tendik') AND UPPER(COALESCE(p.Status_Aktif,'YA'))='YA'";
+const identitasAkun=p=>[p.nip,p.nuptk,p.identitas].map(x=>String(x||'').trim()).find(x=>/^\d{18}$|^\d{16}$/.test(x))||'';
+async function pegawaiAkun(id){return (await semua(dataAkunSQL+' AND p.id=?',id))[0];}
+async function akunPribadi(token,scope){
+ if(!['esurat','bmd'].includes(scope)||typeof token!=='string'||!/^[a-f0-9]{64}$/.test(token))return null;
+ const role=scope==='esurat'?'surat':'bmd';
+ const a=(await semua("SELECT a.* FROM akun_sesi s JOIN akun_pegawai a ON a.id=s.id AND a.versi=s.versi WHERE s.token=? AND s.scope=? AND s.expires>? AND a."+role+"=1",await sha('pegawai:'+scope+':'+token),scope,Date.now()))[0];
+ if(!a)return null;
+ const p=await pegawaiAkun(a.id);
+ return p&&identitasAkun(p)===a.login?{...a,personel:p}:null;
+}
+async function sesiPegawai(a,scope){
+ const token=hex(crypto.getRandomValues(new Uint8Array(32)));
+ await run('DELETE FROM akun_sesi WHERE expires<=?',Date.now());
+ await run('INSERT INTO akun_sesi VALUES(?,?,?,?,?)',await sha('pegawai:'+scope+':'+token),a.id,scope,a.versi,Date.now()+8*3600000);
+ return token;
+}
 async function sesiValid(token, scope = 'admin') {
   if (typeof token !== 'string' || !/^[a-f0-9]{64}$/.test(token)) return false;
+  if(scope!=='admin'&&await akunPribadi(token,scope))return true;
   const row = (await semua('SELECT expires FROM admin_sessions WHERE token = ?', await tokenHash(token,scope)))[0];
   return !!row && row.expires > Date.now();
 }
@@ -195,6 +216,25 @@ async function aksi(b, asal) {
   }
   if (a === 'slider_list') return {ok:true,data:await semua('SELECT id,judul,gambar,urutan FROM slider WHERE aktif=1 ORDER BY urutan,id LIMIT 5')};
   if (!await sesiValid(b.password)) return gagal('Sesi login tidak berlaku. Silakan masuk kembali.');
+  if(a==='admin_akun_list'){
+    const pegawai=await semua(dataAkunSQL+' ORDER BY p.Nama_Lengkap');
+    const akun=await semua('SELECT id,login,surat,bmd FROM akun_pegawai'),byId=new Map(akun.map(x=>[x.id,x]));
+    return {ok:true,data:pegawai.map(p=>({id:p.id,nama:p.nama,jabatan:p.jabatan,login:identitasAkun(p),akun:byId.get(p.id)||null}))};
+  }
+  if(a==='admin_akun_simpan'){
+    const p=await pegawaiAkun(String(b.id||''));if(!p)return gagal('Personel aktif tidak ditemukan.');
+    const login=identitasAkun(p),surat=b.surat===true?1:0,bmd=b.bmd===true?1:0;
+    if(!surat&&!bmd){await db.batch([db.prepare('DELETE FROM akun_sesi WHERE id=?').bind(p.id),db.prepare('DELETE FROM akun_pegawai WHERE id=?').bind(p.id)]);return {ok:true};}
+    if(!login)return gagal('NIP atau NUPTK valid diperlukan.');
+    if((await semua(dataAkunSQL)).filter(x=>identitasAkun(x)===login).length!==1)return gagal('NIP/NUPTK ganda. Koreksi master personel.');
+    const old=(await semua('SELECT * FROM akun_pegawai WHERE id=?',p.id))[0],pw=b.sandi||'';
+    if((!old||old.login!==login)&&!pw)return gagal('Tentukan kata sandi awal.');
+    if(pw&&(typeof pw!=='string'||pw.length<8||pw.length>1024||pw.trim()!==pw))return gagal('Kata sandi minimal 8 karakter tanpa spasi awal/akhir.');
+    const hash=pw?await hashSandi(pw):old.hash,versi=pw||!old?crypto.randomUUID():old.versi;
+    await run('INSERT INTO akun_pegawai(id,login,hash,versi,surat,bmd) VALUES(?,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET login=excluded.login,hash=excluded.hash,versi=excluded.versi,surat=excluded.surat,bmd=excluded.bmd',p.id,login,hash,versi,surat,bmd);
+    if(pw)await run('DELETE FROM akun_sesi WHERE id=?',p.id);
+    return {ok:true};
+  }
   if (a === 'admin_dapodik_stat')return {ok:true,stats:JSON.parse(await setelan('dapodik_stat')||'null')};
   if (a === 'admin_dapodik_tambahan'){
     const s=JSON.parse(await setelan('dapodik_stat')||'null');if(!s)return gagal('Impor data siswa terlebih dahulu.');
@@ -562,9 +602,32 @@ export default {
       if (req.method === 'POST') {
         const b = JSON.parse(await req.text());
         const a = String(b.action || '');
+        if(a==='akun_profil'||a==='akun_sandi'){
+          const scope=b.scope;
+          if(!['admin','esurat','bmd'].includes(scope)||!await sesiValid(b.pin,scope))return out(gagal('Sesi berakhir. Masuk kembali.'));
+          const personal=await akunPribadi(b.pin,scope);
+          if(a==='akun_profil')return out({ok:true,profil:personal?{nama:personal.personel.nama,jabatan:personal.personel.jabatan,foto:personal.personel.foto||'',login:personal.login,peran:[personal.surat?'Kelola Surat':'',personal.bmd?'Kelola BMD':''].filter(Boolean)}:{nama:scope==='admin'?'Administrator sekolah':scope==='esurat'?'Pengelola Surat':'Pengelola BMD',jabatan:'Akun akses bersama',foto:'',login:'',peran:[scope==='admin'?'Belutmetik':scope==='esurat'?'Kelola Surat':'Kelola BMD']}});
+          if(typeof b.password_baru!=='string'||b.password_baru.length<8||b.password_baru.length>1024||b.password_baru.trim()!==b.password_baru||b.password_baru!==b.konfirmasi||b.password_baru===b.password_lama)return out(gagal('Kata sandi baru minimal 8 karakter, berbeda, dan konfirmasi harus sama.'));
+          const ip=await sha('profil:'+scope+':'+(req.headers.get('CF-Connecting-IP')||'unknown')),now=Date.now();
+          const attempt=(await semua('INSERT INTO admin_attempts (ip,count,expires) VALUES (?,1,?) ON CONFLICT(ip) DO UPDATE SET count=CASE WHEN expires<=? THEN 1 ELSE count+1 END,expires=CASE WHEN expires<=? THEN excluded.expires ELSE expires END WHERE expires<=? OR count<5 RETURNING count',ip,now+900000,now,now,now))[0];
+          if(!attempt)return out(gagal('Terlalu banyak percobaan. Coba kembali dalam 15 menit.'));
+          if(personal){
+            if(typeof b.password_lama!=='string'||b.password_lama.length>1024||personal.hash!==await hashSandi(b.password_lama,personal.hash.split(':')[1]))return out(gagal('Kata sandi lama tidak sesuai.'));
+            const changed=await run('UPDATE akun_pegawai SET hash=?,versi=? WHERE id=? AND versi=?',await hashSandi(b.password_baru),crypto.randomUUID(),personal.id,personal.versi);
+            if(!changed.meta?.changes)return out(gagal('Akun berubah. Masuk kembali.'));
+            await run('DELETE FROM akun_sesi WHERE id=?',personal.id);
+          }else{
+            const k=scope==='admin'?'pw':kunciScope(scope),lama=await setelan(k)||'';
+            if(!(scope==='admin'?await cekSandi(b.password_lama):await cekKunciScope(b.password_lama,scope,lama)))return out(gagal('Kata sandi lama tidak sesuai.'));
+            const changed=await run("INSERT OR REPLACE INTO setelan(k,v) SELECT ?,? WHERE COALESCE((SELECT v FROM setelan WHERE k=?),'')=?",k,await hashSandi(b.password_baru),k,lama);
+            if(!changed.meta?.changes)return out(gagal('Kata sandi sudah berubah. Masuk kembali.'));
+            if(scope==='admin')await run('DELETE FROM admin_sessions');
+          }
+          await run('DELETE FROM admin_attempts WHERE ip=?',ip);return out({ok:true});
+        }
         if (['esurat_ganti_password','bmd_ganti_password'].includes(a)) {
           const scope=a.split('_')[0];
-          if(!await sesiValid(b.pin,scope))return out(gagal('Sesi berakhir. Masuk kembali.'));
+          if(!await sesiValid(b.pin,scope)||await akunPribadi(b.pin,scope))return out(gagal('Gunakan menu profil untuk mengubah kata sandi pribadi.'));
           if(typeof b.password_baru!=='string'||b.password_baru.length<8||b.password_baru.length>1024||b.password_baru!==b.konfirmasi||b.password_baru===b.password_lama)return out(gagal('Gunakan kata sandi baru minimal 8 karakter, berbeda dari sebelumnya, dan konfirmasi yang sama.'));
           const ip=await sha('ganti:'+scope+':'+(req.headers.get('CF-Connecting-IP')||'unknown')),now=Date.now();
           const attempt=(await semua('INSERT INTO admin_attempts (ip, count, expires) VALUES (?, 1, ?) ON CONFLICT(ip) DO UPDATE SET count = CASE WHEN expires <= ? THEN 1 ELSE count + 1 END, expires = CASE WHEN expires <= ? THEN excluded.expires ELSE expires END WHERE expires <= ? OR count < 5 RETURNING count',ip,now+900000,now,now,now))[0];
@@ -580,7 +643,7 @@ export default {
         if (['esurat_login','bmd_login','esurat_logout','bmd_logout'].includes(a)) {
           const scope = a.split('_')[0];
           if (a.endsWith('_logout')) {
-            if (await sesiValid(b.pin, scope)) await run('DELETE FROM admin_sessions WHERE token = ?', await tokenHash(b.pin,scope));
+            if (await sesiValid(b.pin, scope)){await run('DELETE FROM admin_sessions WHERE token = ?', await tokenHash(b.pin,scope));await run('DELETE FROM akun_sesi WHERE token=? AND scope=?',await sha('pegawai:'+scope+':'+b.pin),scope);}
             return out({ok:true});
           }
           if (!e.TURNSTILE_SECRET || typeof b.turnstile !== 'string' || !b.turnstile) return out(gagal('Verifikasi keamanan diperlukan.'));
@@ -591,6 +654,13 @@ export default {
           const now = Date.now();
           const attempt = (await semua('INSERT INTO admin_attempts (ip, count, expires) VALUES (?, 1, ?) ON CONFLICT(ip) DO UPDATE SET count = CASE WHEN expires <= ? THEN 1 ELSE count + 1 END, expires = CASE WHEN expires <= ? THEN excluded.expires ELSE expires END WHERE expires <= ? OR count < 5 RETURNING count', ip, now + 900000, now, now, now))[0];
           if (!attempt) return out(gagal('Terlalu banyak percobaan. Coba kembali dalam 15 menit.'));
+          if(String(b.nip||'').trim()){
+            const login=String(b.nip).trim(),role=scope==='esurat'?'surat':'bmd';
+            const akun=(await semua('SELECT * FROM akun_pegawai WHERE login=? AND '+role+'=1',login))[0],p=akun?await pegawaiAkun(akun.id):null;
+            if(!akun||!p||identitasAkun(p)!==login||typeof b.pin!=='string'||b.pin.length>1024||akun.hash!==await hashSandi(b.pin,akun.hash.split(':')[1]))return out(gagal('NIP/NUPTK, kata sandi, atau hak akses tidak sesuai.'));
+            await run('DELETE FROM admin_attempts WHERE ip=?',ip);
+            return out({ok:true,token:await sesiPegawai(akun,scope)});
+          }
           const versi=await setelan(kunciScope(scope))||'';
           if(!await cekKunciScope(b.pin,scope,versi))return out(gagal('Kunci akses salah.'));
           await run('DELETE FROM admin_attempts WHERE ip = ?', ip);

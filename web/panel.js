@@ -77,7 +77,7 @@
     kw:'M5 3h14v18l-3-2-4 2-4-2-3 2zM8 8h8M8 12h8',
     input:'M12 5v14M5 12h14',barang:'M4 7l8-4 8 4v10l-8 4-8-4zM4 7l8 4 8-4M12 11v10',
     ruang:'M3 10l9-7 9 7v11H3zM9 21v-7h6v7',dokumen:'M6 3h8l4 4v14H6zM14 3v5h4M9 12h6M9 16h6',
-    atur:'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 3v2m0 14v2M3 12h2m14 0h2M5.6 5.6 7 7m10 10 1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4',
+    atur:'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM10 2h4l1 3 3 1 3 3-2 3 2 3-3 3-3 1-1 3h-4l-1-3-3-1-3-3 2-3-2-3 3-3 3-1z',
     manual:'M4 4h16v16H4zM8 8h8M8 12h8M8 16h4',buat:'M6 3h8l4 4v14H6zM14 3v5h4M9 15l6-6',masuk:'M4 15v5h16v-5M12 3v12m-5-5 5 5 5-5',
     keluar:'M4 15v5h16v-5M12 15V3m-5 5 5-5 5 5',arsip:'M3 4h18v5H3zM5 9v12h14V9M10 13h4',master:'M4 4h16v6H4zM4 14h16v6H4z'
   };
@@ -187,7 +187,7 @@
   const judul = f.querySelector('h1'), label = f.querySelector('label');
   judul.previousElementSibling?.classList.add('pn-label');
   judul.nextElementSibling.classList.add('pn-ket');
-  label.textContent = 'Kunci Akses Sekolah';
+  if(dash)label.textContent='Kunci Akses Sekolah';else{const pass=f.querySelector('label[for="'+(aset?'kpin':'input-pin-sekolah')+'"]');if(pass)pass.textContent='Kata sandi / kunci akses';}
   const bmd = !!aset;
   let nota = dash || bmd ? null : f.lastElementChild;
   if (dash || bmd) f.append(nota = buat('div', ''));
@@ -209,6 +209,44 @@
   .pn-masuk .pn-form p:empty{display:none}
   `));
   if (!dash && !bmd) f.querySelector('.pn-label').parentElement.style.cssText = 'margin:0!important';
+
+  const scope=dash?'admin':aset?'bmd':'esurat',sessionKey=dash?'sdn05_admin_session':aset?'bmd_session':'esurat_session_sdn05tekarang';
+  const apiProfil=async(action,d={})=>{const r=await fetch('https://sdn05-api.arisandi91.workers.dev/',{method:'POST',cache:'no-store',body:JSON.stringify({action,scope,pin:sessionStorage.getItem(sessionKey),...d})}),j=await r.json();if(!r.ok||!j.ok)throw Error(j.error||'Permintaan gagal.');return j;};
+  document.head.appendChild(buat('style','',`
+    .pn-profil-btn{display:inline-grid;place-items:center;width:42px;height:42px;flex:0 0 42px;border:1px solid #e2e8f0;border-radius:50%;background:#fef2f2;color:#991b1b;cursor:pointer;overflow:hidden}
+    .pn-profil-btn img,.pn-avatar img{width:100%;height:100%;object-fit:cover}
+    .pn-profil-btn svg,.pn-avatar svg{width:22px;height:22px}
+    .pn-profil{box-sizing:border-box;width:min(780px,calc(100vw - 28px));max-height:90dvh;overflow:auto;margin:auto;border:1px solid #e2e8f0;border-radius:18px;padding:24px;background:#fff;color:#1e293b;box-shadow:0 20px 60px #0f172a33}
+    .pn-profil::backdrop{background:#0f172a80}
+    .pn-profil h2{font-size:18px;font-weight:800;margin:0}
+    .pn-profil h3{font-size:15px;font-weight:800;margin:22px 0 12px}
+    .pn-profil .pn-profil-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+    .pn-profil .pn-profil-info{display:flex;gap:14px;align-items:center;margin:20px 0;padding:16px;background:#f8fafc;border-radius:12px}
+    .pn-avatar{width:64px;height:64px;flex:0 0 64px;border-radius:50%;overflow:hidden;background:#fef2f2;color:#991b1b;display:grid;place-items:center}
+    .pn-profil .pn-profil-info b{display:block;font-size:16px}
+    .pn-profil .pn-profil-info p,.pn-profil .pn-profil-note{font-size:13px;color:#64748b;margin:4px 0;overflow-wrap:anywhere}
+    .pn-profil .pn-sandi-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+    .pn-profil label{display:block;font-size:13px;font-weight:700;margin:0}
+    .pn-profil input{display:block;width:100%;box-sizing:border-box;border:1px solid #cbd5e1;background:#fff;border-radius:10px;height:44px;padding:10px;margin:8px 0 0;font:inherit}
+    .pn-profil .pn-save{margin-top:16px;min-height:44px;padding:10px 16px;background:#b91c1c;color:#fff;border:0;border-radius:10px;font-weight:700;cursor:pointer}
+    .pn-profil .pn-msg{font-size:13px;color:#991b1b;margin:10px 0 0}
+    .pn-masuk .pn-form #login-nip{height:48px;width:100%;box-sizing:border-box;border:1px solid #cbd5e1;border-radius:10px;padding:10px;font-size:14px;text-align:left;margin:4px 0 12px!important;background:#fff}
+    @media(max-width:640px){.pn-profil{padding:18px}.pn-profil .pn-sandi-grid{grid-template-columns:1fr}}
+  `));
+  const svgUser='<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/></svg>';
+  const profileButton=buat('button','pn-profil-btn',svgUser);profileButton.type='button';profileButton.setAttribute('aria-label','Profil dan keamanan akun');profileButton.title='Profil dan keamanan akun';
+  const dialog=buat('dialog','pn-profil','<div class="pn-profil-head"><h2>Profil akun</h2><button type="button" class="pn-tombol pn-tutup-profil">Tutup</button></div><div class="pn-profil-info"><span class="pn-avatar">'+svgUser+'</span><div><b class="pn-nama">Memuat profil…</b><p class="pn-jabatan"></p><p class="pn-identitas"></p><p class="pn-peran"></p></div></div><h3>Ganti kata sandi</h3><p class="pn-profil-note">Minimal 8 karakter. Setelah diubah, masuk kembali dengan kata sandi baru.</p><form><div class="pn-sandi-grid"><label>Kata sandi saat ini<input name="password_lama" type="password" autocomplete="current-password" required></label><label>Kata sandi baru<input name="password_baru" type="password" autocomplete="new-password" minlength="8" maxlength="1024" required></label><label>Konfirmasi kata sandi<input name="konfirmasi" type="password" autocomplete="new-password" minlength="8" maxlength="1024" required></label></div><button type="submit" class="pn-save">Simpan kata sandi</button><p class="pn-msg" role="status"></p></form>');
+  document.body.append(dialog);document.querySelector('.pn-atas')?.append(profileButton);
+  const setFoto=(node,url)=>{node.innerHTML=svgUser;if(!url||!/^https:\/\//.test(url))return;const img=document.createElement('img');img.src=url;img.alt='';img.onerror=()=>{node.innerHTML=svgUser;};node.replaceChildren(img);};
+  async function muatProfil(){const j=await apiProfil('akun_profil'),x=j.profil;dialog.querySelector('.pn-nama').textContent=x.nama;dialog.querySelector('.pn-jabatan').textContent=x.jabatan;dialog.querySelector('.pn-identitas').textContent=x.login||'';dialog.querySelector('.pn-peran').textContent=x.peran.join(' · ');setFoto(dialog.querySelector('.pn-avatar'),x.foto);setFoto(profileButton,x.foto);}
+  profileButton.onclick=()=>{dialog.showModal();muatProfil().catch(e=>{dialog.querySelector('.pn-nama').textContent=e.message;});};
+  dialog.querySelector('.pn-tutup-profil').onclick=()=>dialog.close();
+  dialog.addEventListener('close',()=>{dialog.querySelector('form').reset();dialog.querySelector('.pn-msg').textContent='';});
+  dialog.querySelector('form').onsubmit=async e=>{e.preventDefault();const form=e.target,btn=form.querySelector('button'),msg=form.querySelector('.pn-msg'),d=Object.fromEntries(new FormData(form));if(d.password_baru!==d.konfirmasi||d.password_baru===d.password_lama||d.password_baru.trim()!==d.password_baru){msg.textContent='Konfirmasi harus sama dan kata sandi baru harus berbeda.';return;}btn.disabled=true;try{if(window.siapGantiSandi)await window.siapGantiSandi();await apiProfil('akun_sandi',d);form.reset();sessionStorage.removeItem(sessionKey);location.reload();}catch(x){msg.textContent=x.message;}finally{btn.disabled=false;}};
+  const overlay=dash?document.getElementById('login'):aset?aset:document.getElementById('layar-kunci-pin');
+  const cobaProfil=()=>{if(sessionStorage.getItem(sessionKey))muatProfil().catch(()=>{});};
+  if(overlay)new MutationObserver(()=>{if(overlay.hidden||overlay.classList.contains('hidden'))cobaProfil();}).observe(overlay,{attributes:true,attributeFilter:['hidden','class']});
+  cobaProfil();window.addEventListener('focus',cobaProfil);
 
   // tombol < > pada pilihan bulan di panel kalender
   const bulan = document.getElementById('saring-bulan');

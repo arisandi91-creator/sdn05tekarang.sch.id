@@ -489,6 +489,7 @@
       <button type="button" class="tab-btn" data-tab="tab-link"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a4 4 0 0 0 6 0l4-4a4 4 0 0 0-6-6l-2 2m2 6a4 4 0 0 0-6 0l-4 4a4 4 0 0 0 6 6l2-2"/></svg><span>Link Aplikasi</span></button>
       <div class="pn-kategori">Layanan & Sistem</div>
       <button type="button" class="tab-btn" data-tab="tab-layanan"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V4m0 16h16M8 16v-5m5 5V7m5 9v-8"/></svg><span>Rekap Data Layanan</span></button>
+      <button type="button" class="tab-btn" data-tab="tab-akun"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M19 8v6m-3-3h6"/></svg><span>Akun &amp; Hak Akses</span></button>
       <button type="button" class="tab-btn" data-tab="tab-sandi"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM10 2h4l1 3 3 1 3 3-2 3 2 3-3 3-3 1-1 3h-4l-1-3-3-1-3-3 2-3-2-3 3-3 3-1z"/></svg><span>Pengaturan</span></button>
       <button type="button" class="tab-btn keluar-tab" id="keluar">Keluar</button>
     </div>
@@ -739,6 +740,13 @@
         <p id="s-pesan" aria-live="polite"></p><div id="s-list"></div>
       </div>
     </div>
+    <div class="panel-tab data-sekolah-admin" id="tab-akun" hidden>
+      <header class="data-heading"><h2>Akun &amp; Hak Akses</h2><p>Berikan akses Kelola Surat dan Kelola BMD kepada pegawai aktif. Satu akun dapat memiliki kedua peran.</p></header>
+      <p class="data-hint">Akun menggunakan NIP atau NUPTK. Kata sandi awal diberikan secara pribadi kepada pegawai. Kosongkan kata sandi saat hanya mengubah peran.</p>
+      <div class="sc"><table class="tabel-admin"><thead><tr><th>Personel</th><th>NIP / NUPTK</th><th>Kelola Surat</th><th>Kelola BMD</th><th>Aksi</th></tr></thead><tbody id="akun-list"></tbody></table></div>
+      <form id="akun-form" class="box-form-berita" hidden><h2 id="akun-nama">Atur akun</h2><input type="hidden" id="akun-id"><div class="data-actions"><label class="data-check"><input type="checkbox" id="akun-surat"> Kelola Surat</label><label class="data-check"><input type="checkbox" id="akun-bmd"> Kelola BMD</label></div><label>Kata sandi awal / reset<input type="password" id="akun-pw" minlength="8" maxlength="1024" autocomplete="new-password" placeholder="Kosongkan jika tidak mengubah kata sandi"></label><div class="data-actions"><button type="submit" class="btn kecil">Simpan hak akses</button><button type="button" class="btn-ubah" id="akun-batal">Batal</button></div></form>
+      <p id="akun-pesan" role="status"></p>
+    </div>
     <div class="panel-tab" id="tab-sandi" hidden>
       <div class="box-form-berita" style="max-width:480px;margin:0 auto 16px;">
         <h2>Akses e-Rapor</h2>
@@ -746,22 +754,6 @@
         <select id="erapor-mode" disabled><option value="buka">Dibuka</option><option value="tutup">Ditutup</option><option value="maintenance">Pemeliharaan</option></select>
         <button type="button" class="btn" id="erapor-simpan" disabled>Simpan Status</button>
         <p class="pesan-info" id="erapor-pesan" aria-live="polite"></p>
-      </div>
-      <div class="box-form-berita" style="max-width:480px;margin:0 auto;">
-        <h2>Ganti Kunci Akses Admin</h2>
-        <p style="font-size:0.84rem;color:#64748b;margin:0 0 12px;">Gunakan kombinasi huruf dan angka minimal 8 karakter yang mudah diingat namun aman.</p>
-
-        <label for="pw-lama">Kunci Akses Lama</label>
-        <input type="password" id="pw-lama" placeholder="Masukkan kunci akses saat ini">
-
-        <label for="pw-baru">Kunci Akses Baru (Minimal 8 karakter)</label>
-        <input type="password" id="pw-baru" placeholder="Masukkan kunci akses baru">
-
-        <label for="pw-konfirmasi">Ulangi Kunci Akses Baru</label>
-        <input type="password" id="pw-konfirmasi" placeholder="Ketik ulang kunci akses baru">
-
-        <button type="button" class="btn" id="btn-simpan-pw">Simpan Kunci Akses Baru</button>
-        <p class="pesan-info" id="pesan-pw"></p>
       </div>
     </div>
   </div>
@@ -842,6 +834,7 @@
         });
 
         if (target === 'tab-personel') muatPersonel();
+        if (target === 'tab-akun') muatAkun();
         if (target === 'tab-dapodik') muatStatDapodik().catch(e=>{$('dp-pesan').textContent=e.message;});
         if (target === 'tab-slider') muatSlider();
         if (target === 'tab-berita') muatBerita();
@@ -1347,55 +1340,6 @@
 
     $('muat-kalender').onclick = muatKalender;
 
-    /* ---------------- GANTI KATA SANDI ---------------- */
-    $('btn-simpan-pw').onclick = async () => {
-      const pwLama = $('pw-lama').value.trim();
-      const pwBaru = $('pw-baru').value.trim();
-      const pwKonf = $('pw-konfirmasi').value.trim();
-      const pesan = $('pesan-pw');
-      pesan.className = 'pesan-info';
-      pesan.textContent = '';
-
-      if (!pwLama || !pwBaru || !pwKonf) {
-        pesan.textContent = 'Lengkapi seluruh kolom kunci akses.';
-        return;
-      }
-      if (pwBaru.length < 8) {
-        pesan.textContent = 'Kunci akses baru minimal 8 karakter.';
-        return;
-      }
-      if (pwBaru !== pwKonf) {
-        pesan.textContent = 'Konfirmasi kunci akses baru tidak cocok.';
-        return;
-      }
-
-      $('btn-simpan-pw').disabled = true;
-      $('btn-simpan-pw').textContent = 'Menyimpan...';
-
-      try {
-        await adminApi('admin_ganti_password', {
-          password: getPassword(),
-          password_lama: pwLama,
-          password_baru: pwBaru
-        });
-
-        sessionStorage.removeItem('sdn05_admin_session');
-        $('dash').hidden = true;
-        $('login').hidden = false;
-        $('pl').textContent = 'Kunci akses diperbarui. Silakan masuk kembali.';
-        $('pw-lama').value = '';
-        $('pw-baru').value = '';
-        $('pw-konfirmasi').value = '';
-        pesan.className = 'pesan-info pesan-sukses';
-        pesan.textContent = 'Kunci akses berhasil diperbarui! Gunakan kunci baru ini pada login berikutnya.';
-      } catch (err) {
-        pesan.textContent = 'Gagal: ' + err.message;
-      } finally {
-        $('btn-simpan-pw').disabled = false;
-        $('btn-simpan-pw').textContent = 'Simpan Kunci Akses Baru';
-      }
-    };
-
     /* ---------------- REKAP DATA LAYANAN (PENGADUAN, BUKU TAMU, SKM) ---------------- */
     function formatWa(kontak) {
       let angka = String(kontak || '').replace(/\D/g, '');
@@ -1766,6 +1710,9 @@ function olahDapodik(sheets){
     $('dp-save').onclick=async()=>{if(!dpPayload||!confirm('Simpan impor? Data manual dan gelar dipertahankan.'))return;$('dp-save').disabled=true;try{const r=await adminApi('admin_dapodik_simpan',{password:getPassword(),data:dpPayload,reset:$('dp-reset').checked});$('dp-result').textContent='Impor tersimpan: '+r.jumlah+' personel. Tinjau penyesuaian siswa dan aktifkan data portal.';dpPayload=null;await muatStatDapodik();}catch(e){$('dp-result').textContent=e.message;$('dp-save').disabled=false;}};
     async function muatStatDapodik(){const r=await adminApi('admin_dapodik_stat',{password:getPassword()});const s=r.stats;$('dp-current').textContent=s?'Dapodik: '+s.l+' L + '+s.p+' P · '+s.rombel+' rombel':'Belum ada impor statistik.';$('dp-l').value=s?.tambahanL||0;$('dp-p').value=s?.tambahanP||0;}
     $('dp-adjust').onclick=async()=>{try{await adminApi('admin_dapodik_tambahan',{password:getPassword(),l:Number($('dp-l').value),p:Number($('dp-p').value)});await muatStatDapodik();$('dp-pesan').textContent='Penyesuaian tersimpan.';}catch(e){$('dp-pesan').textContent=e.message;}};
+    async function muatAkun(){try{const r=await adminApi('admin_akun_list',{password:getPassword()});$('akun-list').replaceChildren();for(const d of r.data){const tr=document.createElement('tr');for(const v of [d.nama,d.login||'Belum tersedia',d.akun?.surat?'Aktif':'—',d.akun?.bmd?'Aktif':'—'])tr.append(el('td',v));const td=el('td'),btn=el('button','Atur akses');btn.type='button';btn.className='btn-ubah';btn.onclick=()=>{$('akun-form').reset();$('akun-id').value=d.id;$('akun-nama').textContent=d.nama;$('akun-surat').checked=!!d.akun?.surat;$('akun-bmd').checked=!!d.akun?.bmd;$('akun-form').hidden=false;$('akun-form').scrollIntoView({block:'nearest'});};td.append(btn);tr.append(td);$('akun-list').append(tr);}if(!r.data.length){const tr=el('tr'),td=el('td','Belum ada pegawai aktif. Impor Dapodik terlebih dahulu.');td.colSpan=5;tr.append(td);$('akun-list').append(tr);}}catch(e){$('akun-pesan').textContent=e.message;}}
+    $('akun-batal').onclick=()=>{$('akun-form').reset();$('akun-form').hidden=true;};
+    $('akun-form').onsubmit=async e=>{e.preventDefault();const btn=e.target.querySelector('[type=submit]'),surat=$('akun-surat').checked,bmd=$('akun-bmd').checked;if(!surat&&!bmd&&!confirm('Cabut seluruh akses akun ini?'))return;btn.disabled=true;try{await adminApi('admin_akun_simpan',{password:getPassword(),id:$('akun-id').value,surat,bmd,sandi:$('akun-pw').value});$('akun-batal').click();await muatAkun();$('akun-pesan').textContent='Hak akses tersimpan.';}catch(x){$('akun-pesan').textContent=x.message;}finally{btn.disabled=false;}};
     const pFields=['gelar_depan','gelar_belakang','Nama_Lengkap','NIP_NUPTK','Pangkat_Golongan','Jabatan','tugas','urutan','kelompok','sumber'];
     let pRows=[];
     const kelompokNama={pimpinan:'Kepala sekolah',guru:'Guru',tendik:'Tendik',komite:'Komite',ekstra:'Ekstrakurikuler'};
@@ -1963,6 +1910,6 @@ function olahDapodik(sheets){
   document.querySelector('[data-tab="tab-umum"]').addEventListener('click', muat);
 })();
 </script>
-<script src="panel.js?v=8"></script>
+<script src="panel.js?v=9"></script>
 </body>
 </html>

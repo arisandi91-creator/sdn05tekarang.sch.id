@@ -111,8 +111,8 @@ body.pn-admin aside.pn-sisi nav.pn-menu .pn-kategori{color:#f6dca3!important}
 <h2>KIB Ruang</h2><label>Pilih ruangan<select id="pr"></select></label><div class="tb" id="kir"></div><button class="a" id="ckir">Cetak KIB Ruang</button><button class="k" id="cstiker">Cetak stiker ruangan ini</button></section>
 <section id="dokumen"><h2>Template KIB dinas</h2><p id="stat">Memuat template...</p><input type="file" id="tpl" accept=".xlsx"><div class="r"><label>Tahun<select id="thn"><option>2026</option><option>2027</option><option>2025</option><option>2024</option><option>2023</option></select></label><label>Periode<select id="smt"><option value="0">Setahun penuh</option><option value="1">Semester 1 (Januari sampai Juni)</option><option value="2">Semester 2 (Juli sampai Desember)</option></select></label></div><button class="a" id="unduh">Unduh template terisi</button><h2>Tanda tangan</h2><p class="ttd-hint">Nama dan NIP mengikuti personel aktif di <a href="https://sdn05tekarang.sch.id/belutmetik.html" target="_blank" rel="noopener">Belutmetik</a>. Pilih bendahara bila diperlukan.</p><p id="ttd-pesan" role="status"></p><div class="r" id="ttd"></div></section>
 <section id="atur"><h2>Database</h2><div id="hub"><button class="k" id="keluar">Keluar dan bersihkan perangkat ini</button><p id="sync-detail" role="status">Data tersinkron otomatis dengan database.</p></div>
-<h2>Ganti kata sandi</h2><form id="ganti-sandi"><div class="r"><label>Kata sandi saat ini<input id="sandi-lama" type="password" autocomplete="current-password" required></label><label>Kata sandi baru<input id="sandi-baru" type="password" minlength="8" maxlength="1024" autocomplete="new-password" required></label><label>Konfirmasi kata sandi baru<input id="sandi-ulang" type="password" minlength="8" maxlength="1024" autocomplete="new-password" required></label></div><button class="a" type="submit">Ganti kata sandi</button><p id="sandi-pesan" role="status"></p></form><h2>Cadangan</h2><button class="k" id="cadang">Unduh cadangan data</button><label>Pulihkan dari cadangan<input type="file" id="pulih" accept=".json"></label></section>
-</main><p id="pesan" role="status"></p><div id="kertas"></div><div id="kunci" hidden><div><div>Akses Internal Sekolah</div><h1>Kelola BMD SDN 05 Tekarang</h1><p>Masukkan kunci akses untuk mengelola barang.</p><label for="kpin">Kunci Akses Sekolah</label><input id="kpin" type="password" autocomplete="current-password" placeholder="••••••••"><div id="bmd-turnstile"></div><button class="a" id="buka">Buka Aplikasi →</button><p id="kmsg" role="status"></p></div></div>
+<h2>Cadangan</h2><button class="k" id="cadang">Unduh cadangan data</button><label>Pulihkan dari cadangan<input type="file" id="pulih" accept=".json"></label></section>
+</main><p id="pesan" role="status"></p><div id="kertas"></div><div id="kunci" hidden><div><div>Akses Internal Sekolah</div><h1>Kelola BMD SDN 05 Tekarang</h1><p>Masukkan kunci akses untuk mengelola barang.</p><label for="login-nip">NIP / NUPTK (akun pegawai)</label><input id="login-nip" inputmode="numeric" autocomplete="username" placeholder="Kosongkan untuk kunci akses bersama"><label for="kpin">Kata sandi</label><input id="kpin" type="password" autocomplete="current-password" placeholder="••••••••"><div id="bmd-turnstile"></div><button class="a" id="buka">Buka Aplikasi →</button><p id="kmsg" role="status"></p></div></div>
 <script>
 const $=s=>document.querySelector(s),NS='http://schemas.openxmlformats.org/spreadsheetml/2006/main';
 const KOL={B:'pemilik skpd . aset . tgl tahun nilai jumlah asal satuan pengguna ket kondisi merek ukuran bahan warna pabrik rangka polisi bpkb mesin kontrak tglKontrak bast tglBast bap tglBap kecamatan harga toko direktur npwp rekening bank alamat',
@@ -129,7 +129,7 @@ async function aksesWidget(scope, target, api) {
 }
 async function aksesMasuk(scope,pin,widget,api){
  if(widget===undefined)throw Error('Verifikasi keamanan belum siap.');
- try{const r=await (await fetch(api,{method:'POST',body:JSON.stringify({action:scope+'_login',pin,turnstile:turnstile.getResponse(widget)})})).json();if(!r.ok)throw Error(r.error);return r.token}finally{turnstile.reset(widget)}
+ try{const r=await (await fetch(api,{method:'POST',body:JSON.stringify({action:scope+'_login',pin,nip:document.getElementById('login-nip')?.value.trim()||'',turnstile:turnstile.getResponse(widget)})})).json();if(!r.ok)throw Error(r.error);return r.token}finally{turnstile.reset(widget)}
 }
 
 let widgetBmd;
@@ -313,12 +313,7 @@ async function segarTtd(render=true){
  if((data.ttd.bendaharaId||'')!==id)throw Error('Pilihan bendahara berubah. Coba lagi.');
  data.ttd={...j.ttd,tempat:data.ttd.tempat};if(render)ttd();return data.ttd;
 }
-$('#ganti-sandi').onsubmit=async e=>{
- e.preventDefault();const form=e.target,btn=form.querySelector('button'),msg=$('#sandi-pesan'),lama=$('#sandi-lama').value,baru=$('#sandi-baru').value,ulang=$('#sandi-ulang').value;
- if(baru!==ulang||baru.length<8||baru===lama||baru!==baru.trim()){msg.textContent='Kata sandi baru minimal 8 karakter, berbeda dari yang lama, tanpa spasi di awal/akhir, dan konfirmasi harus sama.';return;}
- if(data.kotor)await kirim();if(data.kotor){msg.textContent='Selesaikan penyimpanan perubahan aset terlebih dahulu.';return;}
- btn.disabled=true;try{await api({action:'bmd_ganti_password',password_lama:lama,password_baru:baru,konfirmasi:ulang});form.reset();sessionStorage.removeItem('bmd_session');location.reload();}catch(x){msg.textContent=x.message;}finally{btn.disabled=false;}
-};
+window.siapGantiSandi=async()=>{if(data.kotor)await kirim();if(data.kotor)throw Error('Selesaikan penyimpanan perubahan aset terlebih dahulu.');};
 
 function isi(doc,sel,ref,v,rumus){const c=sel[ref];if(!c)return;
  [...c.childNodes].forEach(n=>{if(!(rumus&&n.localName==='f'))n.remove()});c.removeAttribute('t');
@@ -369,5 +364,5 @@ $('#kpin').onkeydown=e=>{if(e.key==='Enter')$('#buka').click()};
 $('#keluar').onclick=async()=>{if(data.kotor)return info('Masih ada data yang belum tersimpan di database.');await fetch(API_URL,{method:'POST',body:JSON.stringify({action:'bmd_logout',pin:sessionStorage.bmd_session})}).catch(()=>{});sessionStorage.removeItem('bmd_session');location.reload()};
 aksesWidget('bmd','#bmd-turnstile',API_URL).then(w=>widgetBmd=w).catch(e=>$('#kmsg').textContent=e.message);
 if(!sessionStorage.bmd_session)$('#kunci').hidden=false;else sinkron();
-</script><script src="https://sdn05tekarang.sch.id/panel.js?v=8"></script>
+</script><script src="https://sdn05tekarang.sch.id/panel.js?v=9"></script>
 </body></html>
