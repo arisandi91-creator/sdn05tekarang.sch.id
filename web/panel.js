@@ -6,7 +6,7 @@
   document.head.appendChild(buat('link', '')).setAttribute('href', 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
   document.head.lastChild.rel = 'stylesheet';
   document.head.appendChild(buat('style', '', `
-  .pn-pita{background:var(--tema,var(--warna-gelap,#991b1b));color:#fff;border-bottom:3px solid #fbbf24;font-size:12px;padding:7px 20px}
+  .pn-pita{background:var(--tema,var(--warna-gelap,#991b1b));color:#fff;border-bottom:3px solid var(--panel-aksen-terang,#fbbf24);font-size:12px;padding:7px 20px}
   .pn-atas{display:flex;align-items:center;gap:12px;background:#fff;border-bottom:1px solid #e2e8f0;padding:10px 20px;text-align:left}
   .pn-atas img{width:44px;height:44px;object-fit:contain}.pn-judul{flex:1;min-width:0;line-height:1.3}
   .pn-judul b{display:block;font-size:17px;color:#0f172a}.pn-judul small{color:#64748b}
@@ -24,18 +24,18 @@
   .pn-masuk[hidden],.pn-masuk.hidden{display:none!important}
   .pn-masuk{align-items:stretch!important;justify-content:stretch!important;align-content:stretch}
   .pn-pita,.pn-atas,.pn-sisi,.pn-masuk{font-family:var(--font-tema,Inter,system-ui,sans-serif)!important}
-  .pn-pita{display:flex;justify-content:space-between;gap:12px;font-weight:600}.pn-pita span+span{color:#fcd34d}
+  .pn-pita{display:flex;justify-content:space-between;gap:12px;font-weight:600}.pn-pita span+span{color:var(--panel-aksen-teks,#fcd34d)}
   .pn-atas{position:sticky;top:0;z-index:30}
   .pn-atas .pn-tombol{font:700 13px var(--font-tema,Inter,system-ui,sans-serif)!important;padding:8px 14px!important;border-radius:10px!important;border:1px solid #e2e8f0!important;background:#fff!important;color:#334155!important;margin:0!important;min-height:0!important;width:auto;cursor:pointer;text-decoration:none}
   .pn-atas .pn-keluar{background:var(--warna-lembut,#fef2f2)!important;border-color:var(--warna-garis,#fecaca)!important;color:var(--warna-gelap,#991b1b)!important}
   .pn-atas .pn-tombol.hidden{display:none}
   .pn-badan.tutup .pn-sisi{display:none}
-  .pn-merek{background:linear-gradient(140deg,var(--warna-utama,#b91c1c),var(--warna-pekat,#450a0a));color:#fff;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:32px;border-right:6px solid #fbbf24}
+  .pn-merek{background:linear-gradient(140deg,var(--warna-utama,#b91c1c),var(--warna-pekat,#450a0a));color:#fff;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:32px;border-right:6px solid var(--panel-aksen-terang,#fbbf24)}
   .pn-merek img{width:120px;height:120px;object-fit:contain;background:#fff;border-radius:28px;padding:10px}
   .pn-merek h2{font-size:28px;font-weight:800;margin:20px 0 6px;color:#fff}.pn-merek p{color:var(--warna-garis,#fecaca);margin:0;max-width:340px}
   .pn-form{align-self:center;justify-self:center;width:min(360px,88%);padding:24px 0;box-shadow:none!important;border:0!important}
   .pn-form .kop-sekolah,.pn-form>.mx-auto{display:none!important}
-  @media(max-width:760px){.pn-masuk{grid-template-columns:1fr;align-content:start}.pn-merek{padding:24px;border-right:0;border-bottom:6px solid #fbbf24}.pn-merek img{width:72px;height:72px}.pn-merek h2{font-size:20px}}
+  @media(max-width:760px){.pn-masuk{grid-template-columns:1fr;align-content:start}.pn-merek{padding:24px;border-right:0;border-bottom:6px solid var(--panel-aksen-terang,#fbbf24)}.pn-merek img{width:72px;height:72px}.pn-merek h2{font-size:20px}}
   body.pn-admin{display:block!important;margin:0!important;padding:0!important}
   body.pn-admin #dash{max-width:none!important;width:auto!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;box-shadow:none!important}
   body.pn-admin #dash:not([hidden]){display:flex;flex-direction:column;min-height:100vh}
@@ -52,16 +52,16 @@
   .pn-bulan:hover:not(:disabled){background:var(--warna-lembut,#fef2f2);border-color:var(--warna-garis,#fecaca)}
   @media screen{
     body.pn-admin{--pn-input:44px;--pn-action:36px;--pn-radius:10px;--pn-gap:16px}
-    body.pn-admin .pn-sisi{width:238px;box-sizing:border-box;background:#8f171b;border-right:3px solid #d4a72c;padding:14px 10px;color:#fff}
-    body.pn-admin .pn-menu{position:sticky;top:78px;max-height:calc(100dvh - 92px);overflow-y:auto;scrollbar-width:thin;scrollbar-color:#c97878 transparent;gap:3px}
-    body.pn-admin .pn-menu .pn-kategori{font-size:.72rem;font-weight:700;color:#f6dca3;letter-spacing:.035em;padding:16px 12px 5px;line-height:1.3}
+    body.pn-admin .pn-sisi{width:var(--panel-lebar-sidebar,238px);box-sizing:border-box;background:var(--panel-sidebar,var(--warna-gelap,#991b1b));border-right:3px solid var(--panel-aksen,#d4a72c);padding:14px 10px;color:#fff}
+    body.pn-admin .pn-menu{position:sticky;top:78px;max-height:calc(100dvh - 92px);overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--panel-scrollbar,var(--warna-garis,#fecaca)) transparent;gap:3px}
+    body.pn-admin .pn-menu .pn-kategori{font-size:.72rem;font-weight:700;color:var(--panel-aksen-teks,#f6dca3);letter-spacing:.035em;padding:16px 12px 5px;line-height:1.3}
     body.pn-admin .pn-menu .pn-kategori:first-child{padding-top:4px}
     body.pn-admin .pn-menu button{display:flex;align-items:center;gap:11px;min-height:44px;padding:10px 12px!important;border:0!important;background:transparent;color:#fff;font-size:.85rem!important;font-weight:600!important;line-height:1.35}
     body.pn-admin .pn-menu button:hover{background:#ffffff15;color:#fff}
-    body.pn-admin .pn-menu button:is(.aktif,.bg-tema,.on){background:#ffffff22!important;color:#fff!important;box-shadow:inset 3px 0 #f0c766}
+    body.pn-admin .pn-menu button:is(.aktif,.bg-tema,.on){background:#ffffff22!important;color:#fff!important;box-shadow:inset 3px 0 var(--panel-aksen-aktif,#f0c766)}
     body.pn-admin .pn-menu button svg{width:19px;height:19px;flex:none}
-    body.pn-admin .pn-isi{background:#f8fafc;box-sizing:border-box;min-height:calc(100vh - 104px)}
-    body.pn-admin .pn-isi :is(button,a):focus-visible{outline:2px solid #d4a72c;outline-offset:2px}
+    body.pn-admin .pn-isi{background:var(--panel-latar,#f8fafc);box-sizing:border-box;min-height:calc(100vh - 104px)}
+    body.pn-admin .pn-isi :is(button,a):focus-visible{outline:2px solid var(--panel-aksen,#d4a72c);outline-offset:2px}
     body.pn-admin .pn-isi button:disabled{opacity:.55;cursor:not-allowed}
     @media(max-width:900px){body.pn-admin .pn-badan.buka .pn-sisi{width:100%}body.pn-admin .pn-badan.buka .pn-menu{position:static;max-height:none}body.pn-admin .pn-isi{width:100%;padding:16px}.pn-badan.tutup.buka .pn-sisi{display:block}}
     @media(max-width:640px){.pn-atas{gap:8px;padding:8px 10px;flex-wrap:wrap}.pn-atas img{width:36px;height:36px}.pn-judul b{font-size:14px;overflow-wrap:anywhere}.pn-atas .pn-tombol{font-size:12px!important;padding:8px 10px!important}.pn-atas .pn-ikon{padding:7px 10px}.pn-atas .pn-judul{flex:1 1 150px}.pn-atas .pn-tombol{min-height:36px!important}}
@@ -188,13 +188,13 @@
   const judul = f.querySelector('h1'), label = f.querySelector('label');
   judul.previousElementSibling?.classList.add('pn-label');
   judul.nextElementSibling.classList.add('pn-ket');
-  if(dash)f.querySelector('label[for=pw]').textContent='Kunci Akses Sekolah';else{const pass=f.querySelector('label[for="'+(aset?'kpin':'input-pin-sekolah')+'"]');if(pass)pass.textContent='Kata sandi';}
+  if(dash)f.querySelector('label[for=pw]').textContent='Kata Sandi Super Admin';else{const pass=f.querySelector('label[for="'+(aset?'kpin':'input-pin-sekolah')+'"]');if(pass)pass.textContent='Kata sandi';}
   const bmd = !!aset;
   let nota = dash || bmd ? null : f.lastElementChild;
   if (dash || bmd) f.append(nota = buat('div', ''));
   nota.classList.add('pn-nota');
-  nota.textContent = namaTugas ? 'Khusus pegawai berizin.' : bmd ? 'Halaman ini khusus untuk pengelola barang.' : dash ? 'Halaman ini khusus untuk pengelola website.' : 'Surat ber-QR tetap bisa dicek publik tanpa kunci.';
-  f.querySelector('.pn-ket').textContent = namaTugas ? 'Masuk dengan akun pegawai.' : bmd ? 'Masuk dengan akun pegawai untuk mengelola barang.' : dash ? 'Masukkan kunci akses untuk mengelola website.' : 'Masuk dengan akun pegawai untuk mengelola surat.';
+  nota.textContent = namaTugas ? 'Khusus pegawai berizin.' : bmd ? 'Halaman ini khusus untuk pengelola barang.' : dash ? 'Khusus Super Admin.' : 'Surat ber-QR tetap bisa dicek publik tanpa kunci.';
+  f.querySelector('.pn-ket').textContent = namaTugas ? 'Masuk dengan akun pegawai.' : bmd ? 'Masuk dengan akun pegawai untuk mengelola barang.' : dash ? 'Super Admin — masukkan kata sandi untuk mengelola ekosistem sekolah.' : 'Masuk dengan akun pegawai untuk mengelola surat.';
   document.head.appendChild(buat('style', '', `
   body:has(.pn-masuk:not([hidden]):not(.hidden)){overflow:hidden}
   .pn-masuk .pn-form{width:min(360px,88%)!important;max-width:none!important;padding:24px 0!important;margin:0!important;background:none!important}

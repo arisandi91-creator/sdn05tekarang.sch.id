@@ -16,5 +16,7 @@ for (const name of [
 await copyFile('belutmetik/pusat.js', dir + 'pusat.js');
 const html = (await readFile('web/belutmetik.html', 'utf8'))
   .replace('<body class="admin">', '<body data-pusat class="admin">')
+  .replace('<link rel="stylesheet" href="panel-ui.css">', `<link rel="stylesheet" media="screen" href="https://sdn05tekarang.sch.id/tema-bersama.css" onerror="this.onerror=null;this.href='tema-bersama.css'">
+  <link rel="stylesheet" media="screen" href="https://sdn05tekarang.sch.id/panel-ui.css" onerror="this.onerror=null;this.href='panel-ui.css'">`)
   .replace('</body>', '<script src="pusat.js"></script></body>');
 await writeFile(dir + 'index.html', html);

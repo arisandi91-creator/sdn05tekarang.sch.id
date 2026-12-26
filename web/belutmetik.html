@@ -381,15 +381,15 @@
     .data-sekolah-admin .tabel-admin td:first-child{font-weight:700;min-width:160px}
     @media(max-width:640px){.data-sekolah-admin .data-name-grid{grid-template-columns:1fr}.data-sekolah-admin .grid-2{grid-template-columns:1fr}.data-sekolah-admin .toolbar-admin{padding:10px}}
   
-    #dash .pn-sisi{width:238px;background:#8f171b;border-right:3px solid #d4a72c;padding:14px 10px;box-sizing:border-box;color:#fff}
-    #dash .pn-menu{position:sticky;top:78px;max-height:calc(100dvh - 92px);overflow-y:auto;scrollbar-width:thin;scrollbar-color:#c97878 transparent;gap:3px}
-    #dash .pn-menu .pn-kategori{font-size:.72rem;font-weight:700;color:#f6dca3;letter-spacing:.035em;padding:16px 12px 5px;line-height:1.3}
+    #dash .pn-sisi{width:var(--panel-lebar-sidebar,238px);background:var(--panel-sidebar,var(--warna-gelap,#991b1b));border-right:3px solid var(--panel-aksen,#d4a72c);padding:14px 10px;box-sizing:border-box;color:#fff}
+    #dash .pn-menu{position:sticky;top:78px;max-height:calc(100dvh - 92px);overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--panel-scrollbar,var(--warna-garis,#fecaca)) transparent;gap:3px}
+    #dash .pn-menu .pn-kategori{font-size:.72rem;font-weight:700;color:var(--panel-aksen-teks,#f6dca3);letter-spacing:.035em;padding:16px 12px 5px;line-height:1.3}
     #dash .pn-menu .pn-kategori:first-child{padding-top:4px}
     #dash .pn-menu button[data-tab]{display:flex;align-items:center;gap:11px;min-height:43px;padding:10px 12px;border:0;background:transparent;color:#fff;font-weight:600;font-size:.85rem;line-height:1.35}
     #dash .pn-menu button[data-tab] svg{width:19px;height:19px;flex:none}
     #dash .pn-menu button[data-tab]:hover{background:#ffffff15;color:#fff}
-    #dash .pn-menu button[data-tab].aktif{background:#ffffff22!important;color:#fff!important;box-shadow:inset 3px 0 #f0c766}
-    #dash .pn-isi{background:#f8fafc;min-height:calc(100vh - 104px);box-sizing:border-box}
+    #dash .pn-menu button[data-tab].aktif{background:#ffffff22!important;color:#fff!important;box-shadow:inset 3px 0 var(--panel-aksen-aktif,#f0c766)}
+    #dash .pn-isi{background:var(--panel-latar,#f8fafc);min-height:calc(100vh - 104px);box-sizing:border-box}
     @media(max-width:900px){#dash .pn-badan.buka .pn-sisi{width:100%}#dash .pn-badan.buka .pn-menu{max-height:none;position:static}#dash .pn-isi{width:100%;padding:16px}}
   </style>
 <style>
@@ -447,7 +447,7 @@
   #tb button { display: none; }
   @page { size: A4 landscape; margin: 10mm; }
 </style>
-  <link rel="stylesheet" href="panel-ui.css?v=6">
+  <link rel="stylesheet" href="panel-ui.css">
   <style>
     #login [hidden]{display:none!important}
     #login .pn-form label:not([hidden]){display:block;margin:10px 0 4px!important}
@@ -1897,6 +1897,6 @@ function olahDapodik(sheets){
   document.querySelector('[data-tab="tab-umum"]').addEventListener('click',muat);
 })();
 </script>
-<script src="panel.js?v=29"></script>
+<script src="panel.js?v=30"></script>
 </body>
 </html>

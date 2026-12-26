@@ -40,3 +40,6 @@ Baca roadmap terbaru dan semua SPEC-*.md terkait. Humas, Layanan, Surat, BMD, BO
 
 ## Kebijakan autentikasi terbaru (menggantikan username/TOTP pada rancangan terdahulu)
 Pemilik memutuskan Super Admin Belutmetik login dan pindah ke seluruh aplikasi/kembali menggunakan kata sandi yang ada serta Turnstile, tanpa username yang harus diketik dan tanpa 2FA. Identitas internal Super Admin ditentukan server, terpisah dari akun pegawai. Jangan mensyaratkan ADMIN_USERNAME/ADMIN_TOTP_SECRET atau mengaktifkan 2FA sampai pemilik secara eksplisit memintanya. Pertahankan autentikasi pegawai, keamanan server, audit, pemulihan admin, pembatasan login, scope, revokasi dan kode transfer sekali pakai. Sesuaikan kode dan pengujian yang terlanjur mensyaratkan username/TOTP. Jangan mengubah sandi/secret/konfigurasi produksi.
+
+## Satu sumber CSS panel
+Pemilik menghendaki pengaturan tema dan desain seluruh Belutmetik serta enam aplikasi dari satu sumber, web/tema-bersama.css dan aturan komponen web/panel-ui.css. Gunakan URL CSS pusat stabil dan fallback build dari sumber yang sama; tidak ada file tema per aplikasi yang diedit manual. Jangan hardcode warna identitas baru, bedakan warna status dan cetak. Perubahan desain pusat tidak memerlukan migrasi D1 atau Worker; jangan menambah request Worker untuk tema. Verifikasi seluruh panel dan format cetak sebelum deployment.

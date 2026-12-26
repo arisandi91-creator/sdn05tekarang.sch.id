@@ -22,7 +22,8 @@ with sync_playwright() as p:
     page.on("pageerror",lambda e:errors.append(str(e)))
     page.route("**/*",route)
     page.goto("https://pusat.test")
-    expect(page.locator("#admin-otp")).to_be_visible()
+    expect(page.locator("#pw")).to_be_visible()
+    expect(page.locator("#admin-username,#admin-otp")).to_have_count(0)
     page.evaluate("sessionStorage.sdn05_admin_session='uji'")
     page.reload()
     assert not errors,errors

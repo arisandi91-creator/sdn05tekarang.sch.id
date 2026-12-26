@@ -1,4 +1,4 @@
-@import url("tema-bersama.css?v=7");
+@import url("tema-bersama.css");
 :root {
   --merah: var(--tema);
   --merah-gelap: var(--tema-gelap);
@@ -318,7 +318,7 @@ a:focus-visible,button:focus-visible { outline:3px solid #b69b65;outline-offset:
 @media(max-width:600px){body{--tema-latar:#fff;}.kartu{border-radius:0;}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important;}}
 
-body{--tema:var(--warna-utama,#b91c1c);--tema-gelap:var(--warna-gelap,#991b1b);--latar:#f1f5f9}
+body{--tema:var(--warna-utama,#b91c1c);--tema-gelap:var(--warna-gelap,#991b1b);--tema-latar:var(--panel-latar,#f8fafc);--latar:var(--panel-latar,#f8fafc)}
 .kartu{border-radius:12px;box-shadow:0 4px 20px #0f172a08}
 h1{font-family:inherit;font-weight:750;letter-spacing:-.025em}h1::after{display:none}
 input[type="text"],input[type="email"],input[type="tel"],input[type="number"],input[type="date"],input[type="password"],input:not([type]),select,textarea{border-radius:8px;min-height:44px;font-size:16px}
