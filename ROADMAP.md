@@ -1,5 +1,21 @@
 # Roadmap penyelesaian SDN 05 Tekarang
 
+## Roadmap aktif — baseline 26 Desember 2026
+Arsitektur dan prioritas ini menggantikan urutan paket lama bila bertentangan. Checklist historis di bawah tetap dipertahankan sebagai bukti; jangan mengulang pekerjaan yang sudah teruji. Semua item target berikut belum dianggap selesai hanya karena spesifikasi disimpan.
+- [x] Dokumentasikan baseline: Belutmetik eksklusif Super Admin; enam aplikasi operasional; Humas/Layanan dipisah; matriks izin; Super Admin pindah semua aplikasi dan kembali; lima fitur kendali; backend bersama.
+- [ ] Fondasi bersama: audit CI branch, modularisasi bertahap Worker, izin Tidak Ada/Pemantau/Pengelola dan migrasi boolean, identitas Super Admin lintas aplikasi tanpa akun tambahan, kode pindah/2FA/revokasi, audit log terpusat, versi/idempotensi. Uji negatif pegawai menuju Belutmetik dan Pemantau menulis.
+- [ ] Belutmetik: pindah ke belutmetik/, dasbor dan menu SPEC-BELUTMETIK.md; data induk, akun/hak akses gabung; log/keamanan, notifikasi, evaluasi/tindak lanjut, backup/pemulihan, kesehatan sistem. Pertahankan panel lama sampai migrasi teruji.
+- [ ] Humas: pindahkan UI/aksi berita, pengumuman, kalender, slider, dokumentasi; jaga endpoint publik dan data; audit izin, publikasi dan media.
+- [ ] Pelayanan Publik: pindahkan tamu dan pengaduan, standar resmi, SKM/IKM, laporan, tindak lanjut dan QR; pertahankan layanan lama sampai pengganti siap.
+- [ ] Surat/BMD: tuntaskan regresi rename surat/, autentikasi dan cache, konflik penyimpanan, draf, audit, idempotensi nomor/unggah, cadangan, browser dan cetak. Jangan membuang kontrol revisi BMD yang sudah tersedia.
+- [ ] BOS: RKAS per Tahap, Buku Pembantu Rincian Objek Belanja bulanan termasuk nihil, penerimaan aktual dan versi RKAS; BKU/pajak opsional sesuai revisi SPEC-BOS.md. Lanjutkan parser dan tes yang sudah dibuat.
+- [ ] Mutu: importer XLSX sesuai SPEC-MUTU.md, rekomendasi internal, PBD, publikasi whitelist.
+- [ ] Transparansi: portal publik, agregat terverifikasi, cakupan, revisi, cache, audit dan uji kebocoran.
+- [ ] Integrasi: uji Node/SQLite, browser desktop/HP, semua scope/peran, perpindahan Super Admin dan pegawai, data/privasi, cetak, backup/rollback; catat bukti.
+- [ ] Deployment: cek kuota setelah 27 Des 07 WIB, paket gratis, konfigurasi root/build Pages dan Worker, domain, CORS/Turnstile, migrasi kompatibel dan rollback; jangan deploy atau merge tanpa verifikasi yang berlaku. Hapus/alihkan URL lama hanya setelah tujuan aktif. DASI tetap independen.
+
+## Checklist terdahulu (riwayat dan pekerjaan tersisa)
+
 Target pemilik: menuntaskan proyek dalam satu bulan masa langganan. Tanggal akhir persis belum dikonfirmasi. Fokus pada sistem stabil dan mudah dikelola, bukan menambah fitur tanpa kebutuhan. Baca AGENTS.md dan PROGRESS.md.
 
 ## P0 — Stabilitas, keamanan, biaya
