@@ -61,7 +61,7 @@ def prints(browser, ref, count=1):
     return result
 
 
-with sync_playwright() as pw:
+def main(pw):
     browser = pw.chromium.launch(executable_path=which("chromium"))
     page = load(browser, "esurat")
     expect(page.locator(".pn-form").first).to_be_visible()
@@ -80,3 +80,8 @@ with sync_playwright() as pw:
     assert prints(browser,baseline,60) == prints(browser,None,60)
     print("KIR dan stiker identik dengan",baseline)
     browser.close()
+
+
+if __name__ == "__main__":
+    with sync_playwright() as playwright:
+        main(playwright)
