@@ -157,3 +157,9 @@ Keputusan terbaru menggantikan rancangan lama yang melibatkan DASI SPJ atau pers
 - [x] Dokumentasikan prosedur rekonsiliasi R2 tanpa penghapusan otomatis (aac6cc6).
 - [x] Tolak edit konten admin lama yang ID-nya sudah hilang; tambah regresi (7a4ba4b, 75b3fb0).
 - [ ] Verifikasi CI terbaru dan konflik versi lintas jalur lama/baru; rekonsiliasi produksi hanya setelah gerbang kuota dan cadangan.
+
+
+### Gerbang konflik redaksi lintas aplikasi
+- [x] Terapkan versi data bersama, guard sesi dan mutasi bersyarat pada Berita, Pengumuman, Kalender dan Slider di Belutmetik dan Humas.
+- [x] Tambah regresi simpan/hapus lintas aplikasi dan penolakan jalur alternatif (f760f0d).
+- [ ] Verifikasi CI terbaru, balapan tepat sebelum batch, draf browser saat konflik dan kesetaraan arsip penghapusan; jangan merge sebelum semua gerbang rilis terpenuhi.
