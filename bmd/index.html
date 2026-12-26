@@ -68,9 +68,33 @@ main .kwbaris{padding:14px}
 main .tb{border-radius:10px}
 @media(max-width:640px){main .r{grid-template-columns:minmax(0,1fr)}main section{padding:16px}main section :is(input,select){font-size:16px}}
 }
+@media screen{
+body.pn-admin aside.pn-sisi nav.pn-menu{background:transparent!important;justify-content:flex-start!important;align-items:stretch;overflow-x:hidden}
+body.pn-admin aside.pn-sisi nav.pn-menu button{background:transparent!important;color:#fff!important;min-height:44px;flex-shrink:0}
+body.pn-admin aside.pn-sisi nav.pn-menu button.on{background:#ffffff22!important;color:#fff!important;box-shadow:inset 3px 0 #f0c766}
+body.pn-admin aside.pn-sisi nav.pn-menu button:hover{background:#ffffff15!important}
+body.pn-admin aside.pn-sisi nav.pn-menu .pn-kategori{color:#f6dca3!important}
+#ringkas{background:transparent;border:0;padding:0}
+.ringkas-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:20px;flex-wrap:wrap}
+.ringkas-head h2{font-size:1.35rem;margin:0;color:#0f172a}
+.ringkas-head p{font-size:.86rem;color:#64748b;margin:4px 0 0}
+#ringkas-status{font-size:.78rem;color:#475569;background:#fff;border:1px solid #e2e8f0;border-radius:20px;padding:6px 12px}
+#angka{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+#angka .aset-kartu{min-width:0;min-height:146px;background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:10px;box-shadow:0 2px 6px #0f172a06}
+#angka .aset-kartu.utama{border-top:3px solid #b91c1c}
+#angka .aset-kartu.utama b{color:#991b1b}
+#angka .aset-kartu .aset-label{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:.85rem;font-weight:600;color:#475569}
+#angka .aset-kartu .aset-ikon{display:grid;place-items:center;width:34px;height:34px;flex:0 0 34px;background:#fef2f2;color:#991b1b;border-radius:10px}
+#angka .aset-kartu svg{width:18px;height:18px;display:block}
+#angka .aset-kartu b{font-size:clamp(1.25rem,2.1vw,1.75rem);line-height:1.2;color:#0f172a;letter-spacing:-.035em;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+#angka .aset-kartu small{font-size:.75rem;color:#64748b}
+#angka[aria-busy=true] .aset-kartu b{color:#94a3b8}
+@media(max-width:1100px){#angka{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:540px){#angka{gap:10px}#angka .aset-kartu{padding:12px;min-height:128px}#angka .aset-kartu b{font-size:1.15rem}#angka .aset-kartu .aset-label{font-size:.78rem}#angka .aset-kartu .aset-ikon{width:27px;height:27px;flex-basis:27px}}
+}
 </style></head><body><div class="pita"><div class="isi">Desa Tekarang, Kec. Tekarang, Kab. Sambas</div></div><header class="kepala"><div class="isi"><img src="https://sdn05tekarang.sch.id/img/logo.webp" alt="" onerror="this.remove()"><div class="merek"><b>SDN 05 Tekarang</b><span>Pendataan aset sekolah</span><p id="sync" role="status"></p></div><a class="balik" href="https://sdn05tekarang.sch.id">Portal sekolah</a></div></header>
 <nav></nav><main>
-<section id="ringkas"><h2>Ringkasan</h2><div id="angka"></div></section>
+<section id="ringkas"><div class="ringkas-head"><div><h2>Ringkasan aset</h2><p>Inventaris SDN 05 Tekarang</p></div><span id="ringkas-status" role="status">Memuat data…</span></div><div id="angka" aria-busy="true"></div></section>
 <section id="kode"><h2>Daftar kode aset</h2><div class="r"><label>Cari nama atau kode<input id="kq" placeholder="misal: meja, 1.3.2.05" autocomplete="off"></label><label>Jenis<select id="kj"><option value="">Semua</option><option value="B">KIB B (peralatan dan mesin)</option><option value="E">KIB E (buku, seni, aset lainnya)</option></select></label></div>
 <p id="kn"></p><div class="tb"><table id="kt"></table></div><button class="k" id="kmore">Tampilkan lebih banyak</button></section>
 <section id="kw"><h2>Input per kwitansi</h2><p>Isi data kwitansi sekali, lalu tambahkan semua barangnya.</p><div class="r" id="kwh"></div>
@@ -115,11 +139,11 @@ localStorage.removeItem('url');localStorage.removeItem('aset');
 let infoTimer;
 const info=t=>{clearTimeout(infoTimer);$('#pesan').textContent=t;infoTimer=setTimeout(()=>{$('#pesan').textContent=''},4500)};
 let timer,ubah=0,antre=Promise.resolve();
-const status=t=>{$('#sync').textContent=t;$('#sync-detail').textContent=t;};
-let siapData=false,konflik=false,memuat=false,menyimpan=false;
+const status=t=>{for(const id of ['sync','sync-detail','ringkas-status']){const e=$('#'+id);if(e)e.textContent=t;}};
+let siapData=false,konflik=false,memuat=false,menyimpan=false,mulaiSinkron=false;
 $('main').inert=true;
 const amanTarik=()=>!siapData||(edit<0&&['ringkas','kode','barang'].includes(document.querySelector('main section.on')?.id));
-async function api(q){const r=await fetch(API_URL,{method:'POST',body:JSON.stringify({...q,pin:sessionStorage.bmd_session})}),j=await r.json();if(j.error)throw Error(j.error);return j}
+async function api(q){const c=new AbortController(),t=setTimeout(()=>c.abort(),15000);try{const r=await fetch(API_URL,{method:'POST',cache:'no-store',signal:c.signal,body:JSON.stringify({...q,pin:sessionStorage.bmd_session})});if(!r.ok)throw Error('HTTP '+r.status);const j=await r.json();if(j.error)throw Error(j.error);return j}finally{clearTimeout(t)}}
 function simpanData(){data.barang.forEach(b=>{if(String(b.aset).startsWith('1.3.5.01.01.')&&b.merek){b.judul=[b.merek,b.judul].filter(Boolean).join(', ');b.merek=''}});ubah++;data.kotor=1;clearTimeout(timer);timer=setTimeout(kirim,800)}
 async function simpanKeServer(){
  if(!siapData||!data.kotor||konflik||!sessionStorage.bmd_session)return;
@@ -140,27 +164,28 @@ function kirim(){
  return antre=antre.then(simpanKeServer).finally(()=>{menyimpan=false;if(data.kotor&&!konflik&&navigator.onLine)status('Ada perubahan yang belum tersimpan. Sinkronisasi akan mencoba lagi.');});
 }
 function sinkron(){
- if(!sessionStorage.bmd_session||memuat||konflik)return antre;
+ if(!mulaiSinkron||!sessionStorage.bmd_session||memuat||konflik)return antre;
  if(data.kotor)return kirim();
  if(!amanTarik())return antre;
  memuat=true;
  return antre=antre.then(async()=>{
   if(data.kotor||!amanTarik())return;
   try{
-   if(!siapData)status('Mengambil data dari database...');
+   if(!siapData){$('#angka').setAttribute('aria-busy','true');status('Mengambil data dari database...');}
    const j=await api({aksi:'muat'});
    if(!Array.isArray(j.barang)||!Number.isInteger(j.rev))throw Error('Respons database tidak valid.');
    if(data.kotor||!amanTarik())return;
    if(!siapData||data.rev!==j.rev){
     const awal=!siapData;
     data={...data,barang:j.barang,ttd:j.ttd||data.ttd,rev:j.rev,kotor:0};
-    if(awal)reset();tampil();ttd();
+    if(awal)reset();siapData=true;tampil();ttd();
    }
    siapData=true;$('main').inert=false;$('#kunci').hidden=true;
    status('Tersinkron otomatis.');
   }catch(e){
    if(/kunci akses salah/i.test(e.message)&&!data.kotor){sessionStorage.removeItem('bmd_session');siapData=false;$('main').inert=true;$('#kunci').hidden=false;$('#kmsg').textContent='Sesi berakhir. Silakan masuk kembali.';}
-   status('Gagal terhubung. Sinkronisasi akan mencoba lagi.');
+   if(!siapData)$('#angka').setAttribute('aria-busy','false');
+   status('Gagal memuat: '+(e.name==='AbortError'?'Waktu koneksi habis':e.message)+'. Mencoba lagi otomatis.');
   }
  }).finally(()=>{memuat=false;});
 }
@@ -208,8 +233,19 @@ const tombol=(x,f)=>{const b=el('button',x,'k');b.onclick=f;return b};
 function tabel(t,kepala,isi){t.replaceChildren();[kepala,...isi].forEach((r,i)=>{const tr=t.insertRow();r.forEach(x=>{const c=el(i?'td':'th');c.append(x);tr.append(c)})})}
 const terpakai=b=>Object.values(b.ruang||{}).reduce((a,n)=>a+n,0);
 const diRuang=()=>data.barang.filter(b=>(b.ruang||{})[$('#pr').value]);
-function tampil(){const B=data.barang,jml=f=>B.reduce((a,b)=>a+f(b),0);
- $('#angka').replaceChildren(...[['Total nilai aset',rp(jml(b=>b.jumlah*b.harga))],['Jumlah unit',jml(b=>+b.jumlah)],['Nilai KIB B',rp(jml(b=>b.j==='B'?b.jumlah*b.harga:0))],['Nilai KIB E',rp(jml(b=>b.j==='E'?b.jumlah*b.harga:0))],['Unit belum ditempatkan',jml(b=>Math.max(0,b.jumlah-terpakai(b)))],['Unit rusak berat',jml(b=>b.kondisi==='Rusak Berat'?+b.jumlah:0)]].map(([a,n])=>{const d=el('div',a);d.append(el('b',n));return d}));
+function ringkasAset(){
+ const B=data.barang,jml=f=>B.reduce((a,b)=>a+f(b),0),jumlah=n=>n.toLocaleString('id-ID');
+ const kartu=[
+ ['Total nilai aset',rp(jml(b=>b.jumlah*b.harga)),B.length+' baris aset','M3 5h18v14H3zM7 12h.01M17 12h.01M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6'],
+ ['Jumlah unit',jumlah(jml(b=>+b.jumlah)),'Seluruh barang tercatat','M3 7l9-4 9 4v10l-9 4-9-4zM3 7l9 4 9-4M12 11v10'],
+ ['Nilai KIB B',rp(jml(b=>b.j==='B'?b.jumlah*b.harga:0)),'Peralatan dan mesin','M3 5h18v12H3zM8 21h8M12 17v4'],
+ ['Nilai KIB E',rp(jml(b=>b.j==='E'?b.jumlah*b.harga:0)),'Aset tetap lainnya','M4 3h7v16H4zM13 3h7v16h-7zM6 7h3M15 7h3'],
+ ['Belum ditempatkan',jumlah(jml(b=>Math.max(0,b.jumlah-terpakai(b)))),'Unit belum masuk ruangan','M12 21s7-6 7-12a7 7 0 0 0-14 0c0 6 7 12 7 12zM12 6a3 3 0 1 0 0 6 3 3 0 0 0 0-6'],
+ ['Rusak berat',jumlah(jml(b=>b.kondisi==='Rusak Berat'?+b.jumlah:0)),'Unit berkondisi rusak berat','M12 3l10 18H2zM12 9v5M12 17h.01']];
+ $('#angka').setAttribute('aria-busy',String(!siapData));
+ $('#angka').replaceChildren(...kartu.map(([a,n,k,ikon],i)=>{const d=el('article',null,'aset-kartu'+(i===0?' utama':'')),label=el('span',a,'aset-label'),ic=el('span',null,'aset-ikon');ic.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="'+ikon+'"/></svg>';label.append(ic);d.append(label,el('b',siapData?n:'—'),el('small',siapData?k:'Menunggu data database'));return d}));
+}
+function tampil(){const B=data.barang;ringkasAset();
  const q=$('#saring').value.toLowerCase();
  tabel($('#daftar'),['Tanggal','KIB','Nama','Kode aset','Jumlah','Nilai','Kondisi',''],B.map((b,i)=>[b,i]).filter(([b])=>[b.nama,b.merek,b.toko].join(' ').toLowerCase().includes(q)).sort(([a],[b])=>a.tgl.localeCompare(b.tgl)).map(([b,i])=>{const s=el('span');
   s.append(tombol('Ubah',()=>{$('#jenis').value=b.j;form(b);pilihAset([b.aset,b.nama]);edit=i;$('#simpan').textContent='Simpan perubahan';hitung();pindah('input')}),tombol('Hapus',()=>{if(confirm('Hapus '+b.nama+'?')){data.barang.splice(i,1);reset();simpanData();tampil()}}));
@@ -298,7 +334,7 @@ $('#cadang').onclick=()=>unduh(new Blob([JSON.stringify(data)]),'cadangan-aset.j
 $('#pulih').onchange=async e=>{try{const d=JSON.parse(await e.target.files[0].text());if(!Array.isArray(d.barang))throw 0;
  if(confirm('Ganti data sekarang dengan isi cadangan?')){data={...data,...d,rev:data.rev};simpanData();tampil();ttd();info('Pemulihan sedang disimpan.')}}catch(x){info('File cadangan tidak bisa dibaca.')}};
 $('#tpl').onchange=async e=>{try{$('#stat').textContent='Membaca template...';const b=await e.target.files[0].arrayBuffer();await muat(b);await db(b)}catch(x){$('#stat').textContent='Template tidak bisa dibaca: '+x.message}};
-form();tampil();ttd();
+form();tampil();ttd();mulaiSinkron=true;
 localStorage.removeItem('pin');
 window.addEventListener('online',()=>sinkron());
 window.addEventListener('focus',()=>sinkron());
