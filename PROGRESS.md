@@ -216,3 +216,7 @@ Pemilik meminta seluruh tulisan portal dan aplikasi mengikuti EYD dan KBBI, deng
 
 ## Regresi browser CI — 3eb8b34
 HEAD awal c757196; run 51973896659 job syntax sukses. Workflow Validate internal apps kini memiliki job browser terpisah dengan checkout riwayat penuh, Node 22, Python 3.12, Playwright Chromium, Poppler, openpyxl, ReportLab, Tailwind 3.4.17, JSZip 3.10.1 dan PDF.js 6.5.438 sesuai build rilis. Menjalankan tests/semua.sh dengan fixture sintetis dan intersepsi jaringan. Hasil job baru belum diverifikasi; perbaiki kegagalan berdasarkan log, jangan tandai gerbang browser lulus sebelum bukti tersedia. Tidak ada akses Worker produksi, perubahan Cloudflare atau merge.
+
+
+## Perbaikan runner browser — dfab61b
+Run 51974490092, job browser 160696635889, gagal saat pemasangan Chromium: ubuntu-latest telah menjadi Ubuntu 26.04, tidak didukung Playwright 1.56.0. Runner browser dipatok ubuntu-24.04; tidak mengubah assertion. Uji browser belum sempat berjalan pada run gagal; hasil run perbaikan belum terverifikasi. Tanpa akses produksi atau perubahan Cloudflare.
