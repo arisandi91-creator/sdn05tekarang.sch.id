@@ -187,3 +187,25 @@ test('edit konten admin lama yang sudah dihapus tidak membuat entri baru',async 
     assert.equal(sql.prepare('SELECT count(*) n FROM '+table).get().n,before);
   }
 });
+
+
+test('Belutmetik menolak penghapusan berita dari versi sebelum perubahan Humas',async t=>{
+  const {call,login,verify,env,sql}=await sekolah(t);
+  env.ADMIN_KEY=crypto.randomUUID();verify('sdn05','admin_login');
+  const {token:password}=await call({action:'admin_login',password:env.ADMIN_KEY,turnstile:'uji'});
+  assert.ok(password);
+  const pin=await login('humas');
+  sql.exec("INSERT INTO berita(id,judul,isi,status) VALUES('lintas-hapus','Awal','Isi','Draf')");
+  const {data:[awal]}=await call({action:'admin_list',password,tabel:'berita'});
+  const b={scope:'humas',pin,tabel:'berita',action:'operasi_baca'};
+  const {rows:[row]}=await call(b);
+  assert.ok(awal.versi);
+  assert.equal(awal.versi,row.versi);
+  assert.equal((await call({...b,action:'operasi_simpan',versi:row.versi,data:{id:row.id,judul:'Perubahan Humas',isi:'Isi',status:'Draf'}})).ok,true);
+  const hapus={action:'admin_hapus_berita',password,id:row.id,versi:awal.versi};
+  assert.equal((await call(hapus)).kode,'KONFLIK_VERSI');
+  assert.equal(sql.prepare("SELECT judul FROM berita WHERE id='lintas-hapus'").get().judul,'Perubahan Humas');
+  const {data:[baru]}=await call({action:'admin_list',password,tabel:'berita'});
+  assert.equal((await call({...hapus,versi:baru.versi})).ok,true);
+  assert.equal(sql.prepare("SELECT count(*) n FROM berita WHERE id='lintas-hapus'").get().n,0);
+});
