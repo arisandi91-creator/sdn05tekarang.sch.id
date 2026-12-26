@@ -67,3 +67,5 @@ Berlaku untuk Belutmetik, Kelola Surat dan Kelola BMD. Sumber CSS utama: `web/pa
 
 - Header seluruh panel: Portal sekolah, Segarkan, Aplikasi dan profil memiliki tinggi tepat 44 px, termasuk HP; gunakan token kontrol bersama, bukan tinggi dari padding. Pemilih aplikasi dan profil sejajar.
 - Konfirmasi pindah aplikasi bukan login dua kolom: satu kartu di tengah layar, nama aplikasi tujuan, avatar, nama dan username pegawai sebagai teks, satu kotak kata sandi, verifikasi keamanan, tombol Lanjutkan, tautan Gunakan akun lain dan petunjuk lupa sandi. Form login biasa hanya tampil jika pengguna memilih akun lain. Jarak 8/16/24 px mengikuti token bersama.
+
+- Turnstile pada login dan konfirmasi pindah aplikasi: ukuran fleksibel mengikuti lebar formulir, bahasa Indonesia, rata tengah, jarak 16 px dari kotak kata sandi dan tombol masuk; tombol 44 px dan teks bantuan berjarak 16 px. Verifikasi tidak dinonaktifkan.

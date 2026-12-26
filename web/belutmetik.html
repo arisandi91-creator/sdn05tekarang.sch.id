@@ -446,7 +446,7 @@
   #tb button { display: none; }
   @page { size: A4 landscape; margin: 10mm; }
 </style>
-  <link rel="stylesheet" href="panel-ui.css?v=3">
+  <link rel="stylesheet" href="panel-ui.css?v=4">
 </head>
 <body class="admin">
 
@@ -1749,7 +1749,7 @@ function olahDapodik(sheets){
         script.onerror = reject;
         document.head.append(script);
       });
-      widgetLogin = turnstile.render('#turnstile-login', { sitekey: config.sitekey, action: 'admin_login' });
+      widgetLogin = turnstile.render('#turnstile-login', { sitekey: config.sitekey, size:'flexible', language:'id', action: 'admin_login' });
     }
     siapkanTurnstile().catch(() => { $('pl').textContent = 'Verifikasi keamanan tidak dapat dimuat.'; });
     $('masuk').onclick = async () => {

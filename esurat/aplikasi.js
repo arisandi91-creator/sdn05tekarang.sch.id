@@ -2,7 +2,7 @@
  const config=await (await fetch(api+'?action=turnstile_config')).json();
  if(!config.sitekey)throw Error('Verifikasi keamanan belum tersedia.');
  if(!window.turnstile)await new Promise((resolve,reject)=>{const s=document.createElement('script');s.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';s.onload=resolve;s.onerror=reject;document.head.appendChild(s)});
- return turnstile.render(target,{sitekey:config.sitekey,action:scope+'_login'});
+ return turnstile.render(target,{sitekey:config.sitekey,size:'flexible', language:'id', action:scope+'_login'});
 }
 async function aksesMasuk(scope,pin,widget,api){
  if(!pin)throw Error('Masukkan kata sandi.');
