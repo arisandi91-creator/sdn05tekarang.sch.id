@@ -27,7 +27,7 @@
   <link rel="stylesheet" href="tailwind-beranda.css">
   <link rel="stylesheet" href="tema.css?v=10">
 
-  <script src="data-sekolah.js?v=6" defer></script>
+  <script src="data-sekolah.js?v=7" defer></script>
   <script src="layout.js?v=9" defer></script>
   <script src="app.js?v=5" defer></script>
 
@@ -420,10 +420,10 @@ body[data-halaman="beranda"] #beranda-visi{font-family:var(--font-tema);font-siz
 
     async function muatBeritaBeranda() {
       const wadah = document.getElementById('wadah-berita-beranda');
-      if (!wadah || typeof kirimKeSheets !== 'function') return;
+      if (!wadah || typeof window.ambilDataPublik !== 'function') return;
 
       try {
-        const res = await kirimKeSheets({ action: 'berita_list', limit: 3 });
+        const res = await window.ambilDataPublik('berita_terbaru');
         beritaTerbaru = res.data || [];
         if (beritaTerbaru.length === 0) return;
 

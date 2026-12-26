@@ -61,3 +61,18 @@ test('aksi privat tidak dikirim melalui cache publik', async () => {
   await assert.rejects(p.load('admin_slider_list'), /tidak didukung/);
   assert.equal(calls,0);
 });
+
+test('berita beranda dan daftar lengkap memiliki cache terpisah', async () => {
+  const limits = [];
+  const p = portal(async url => {
+    const params = new URL(url).searchParams;
+    assert.equal(params.get('action'),'berita_list');
+    limits.push(params.get('limit'));
+    return Response.json({ok:true,data:[]});
+  });
+  for (let i=0; i<2; i++) {
+    await p.load('berita_terbaru');
+    await p.load('berita_list');
+  }
+  assert.deepEqual(limits,['3',null]);
+});
