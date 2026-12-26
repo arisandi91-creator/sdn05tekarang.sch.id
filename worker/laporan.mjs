@@ -195,7 +195,7 @@ export async function laporan(db, actor, b) {
 export async function publik(db) {
   const { results } = await db
     .prepare(
-      "SELECT scope,versi,ms,isi FROM versi_data v WHERE scope IN ('bos','mutu') AND versi=(SELECT MAX(w.versi) FROM versi_data w WHERE w.scope=v.scope AND w.objek=v.objek AND json_extract(w.isi,'$.terbit')=1) ORDER BY objek DESC LIMIT 30",
+      "SELECT scope,versi,ms,isi FROM versi_data v WHERE (scope='bos' OR (scope='mutu' AND objek GLOB '[0-9][0-9][0-9][0-9]')) AND versi=(SELECT MAX(w.versi) FROM versi_data w WHERE w.scope=v.scope AND w.objek=v.objek AND json_extract(w.isi,'$.terbit')=1) ORDER BY objek DESC LIMIT 30",
     )
     .all();
   return {
