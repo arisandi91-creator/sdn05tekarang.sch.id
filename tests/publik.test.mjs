@@ -89,3 +89,24 @@ test('cache pengumuman tidak melewati tengah malam WIB', async () => {
   await p.load('pengumuman_list');
   assert.equal(calls,2);
 });
+
+test('profil dan visi misi memakai satu respons publik dan cache lima menit', async () => {
+  const calls=[];
+  const p=portal(async url=>{
+    calls.push(new URL(url).searchParams.get('action'));
+    return Response.json({ok:true,data:{profil:null,visiMisi:{visi:'Visi uji',misi:['Misi uji']}}});
+  });
+  const [a,b]=await Promise.all([p.load('data_portal'),p.load('data_portal')]);
+  assert.equal(a,b);
+  assert.equal(a.data.visiMisi.visi,'Visi uji');
+  p.advance(299999);
+  assert.equal((await p.load('data_portal')).data.visiMisi.visi,'Visi uji');
+  assert.deepEqual(calls,['data_portal']);
+  p.advance(1);
+  await p.load('data_portal');
+  assert.deepEqual(calls,['data_portal','data_portal']);
+});
+test('respons gabungan tidak valid ditolak',async()=>{
+  const p=portal(async()=>Response.json({ok:true,data:[]}));
+  await assert.rejects(p.load('data_portal'),/valid/);
+});
