@@ -67,3 +67,34 @@ test('hapus Humas memeriksa versi, arsip atomik dan audit', async (t) => {
     'Uji',
   );
 });
+
+test('pencabutan izin sebelum batch menolak simpan dan hapus Humas serta tindak lanjut Layanan', async (t) => {
+  const {call, login, sql, env} = await sekolah(t);
+  const humas = await login('humas'), layanan = await login('layanan');
+  const batch = env.DB.batch.bind(env.DB);
+  const revoke = (query) => {
+    env.DB.batch = async stmts => {
+      env.DB.batch = batch;
+      sql.exec(query);
+      return batch(stmts);
+    };
+  };
+  const b = {scope:'humas', pin:humas, action:'operasi_simpan', tabel:'berita', versi:'', data:{id:'uji-cabut',judul:'Uji',isi:'Isi',status:'Draf'}};
+  revoke('UPDATE akun_pegawai SET humas=2');
+  assert.equal((await call(b)).ok,false);
+  assert.equal(sql.prepare("SELECT count(*) n FROM berita WHERE id='uji-cabut'").get().n,0);
+  sql.exec('UPDATE akun_pegawai SET humas=1');
+  assert.equal((await call(b)).ok,true);
+  const row = (await call({...b,action:'operasi_baca'})).rows[0];
+  revoke("DELETE FROM akun_sesi WHERE scope='humas'");
+  assert.equal((await call({...b,action:'operasi_hapus',versi:row.versi,konfirmasi:true})).ok,false);
+  assert.equal(sql.prepare("SELECT count(*) n FROM berita WHERE id='uji-cabut'").get().n,1);
+  assert.equal(sql.prepare("SELECT count(*) n FROM versi_data WHERE scope='arsip_humas'").get().n,0);
+  sql.exec("INSERT INTO pengaduan(id,status) VALUES('uji-layanan','Diterima')");
+  const l = {scope:'layanan',pin:layanan,action:'operasi_baca',tabel:'pengaduan'};
+  const entry = (await call(l)).rows[0];
+  revoke('UPDATE akun_pegawai SET layanan=2');
+  assert.equal((await call({...l,action:'operasi_simpan',versi:entry.versi,data:{id:entry.id,status:'Diproses',tanggapan:'Uji'}})).ok,false);
+  assert.equal(sql.prepare("SELECT status FROM pengaduan WHERE id='uji-layanan'").get().status,'Diterima');
+  assert.equal(sql.prepare("SELECT count(*) n FROM audit_log WHERE aksi IN ('buat_berita','hapus_berita','ubah_pengaduan')").get().n,1);
+});
