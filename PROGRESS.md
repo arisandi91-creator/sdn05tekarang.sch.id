@@ -252,3 +252,7 @@ Penyimpanan admin personel, slider, berita, kalender dan pengumuman kini memakai
 
 ## Rekonsiliasi R2 dan edit data terhapus — aac6cc6, 7a4ba4b, 75b3fb0
 PANDUAN-CADANGAN memuat prosedur inventaris referensi aktif, draf, arsip, klasifikasi objek hilang dan kandidat yatim, cadangan dan persetujuan sebelum penghapusan. Belum dijalankan pada produksi. Jalur admin berita/pengumuman/kalender menolak edit ID yang sudah tidak ada, bukan membuat entri baru; tambah tes regresi. CI 51976097656 job syntax sukses, browser belum selesai saat diperiksa. Konflik versi antar pengguna pada jalur lama masih terbuka. Tidak ada panggilan produksi atau penghapusan objek asli.
+
+
+## Konflik versi Belutmetik–Humas
+Baseline cebbf50: CI 51976292448 lulus syntax dan browser termasuk cetak. Commit 9356ab1–3fb970a menyelaraskan digest baris D1 asli, versi yang ditangkap saat membuka formulir, guard sesi dan pembaruan/penghapusan bersyarat pada berita, pengumuman, kalender dan slider. Jalur admin_update untuk berita/pengumuman/kalender ditolak. Regresi lintas aplikasi ditambahkan pada 1a910c9, c549549 dan f760f0d. Hasil CI commit regresi terakhir masih perlu diverifikasi; audit arsip penghapusan dan konflik saat batch, serta browser draf lama masih terbuka. Tidak ada akses Worker produksi, merge atau perubahan Cloudflare.
