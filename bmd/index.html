@@ -55,6 +55,19 @@ button:focus-visible,a:focus-visible{outline:3px solid #b69b65;outline-offset:3p
 }
 
 @media screen{body{--m:#b91c1c;--mg:#991b1b;--tema:#b91c1c;--tema-gelap:#991b1b;background:#f1f5f9}.pita,.kaki{background:#b91c1c;border-color:#991b1b}nav button{border-radius:8px;min-height:44px}nav button.on,nav button.on:hover{background:var(--m)}section{border-radius:12px}input,select{border-radius:8px;min-height:44px}.a,.k,.balik{border-radius:8px}.a{min-height:44px}#angka div{border-radius:8px;border-left-color:var(--m)}th{background:#f8fafc}tbody tr:hover{background:#f8fafc}button:focus-visible,a:focus-visible{outline-color:var(--m)}@media(max-width:640px){input,select{font-size:16px}}}
+@media screen{
+main .r{gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr))}
+main label{margin:0;line-height:1.45}
+main label> :is(input,select){margin-top:8px}
+main section>label{margin-top:16px}
+main section :is(input,select){min-height:44px;border-radius:10px;background:#fff}
+main section :is(.a,.k){display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;min-height:44px;padding:10px 16px;font-size:.875rem;line-height:1.35;border-radius:10px;vertical-align:middle;margin:12px 6px 0 0}
+main table .k,main .tb .k{min-height:36px;padding:7px 11px;font-size:.8rem;border-radius:8px;margin:2px}
+main details{margin-top:16px}
+main .kwbaris{padding:14px}
+main .tb{border-radius:10px}
+@media(max-width:640px){main .r{grid-template-columns:minmax(0,1fr)}main section{padding:16px}main section :is(input,select){font-size:16px}}
+}
 </style></head><body><div class="pita"><div class="isi">Desa Tekarang, Kec. Tekarang, Kab. Sambas</div></div><header class="kepala"><div class="isi"><img src="https://sdn05tekarang.sch.id/img/logo.webp" alt="" onerror="this.remove()"><div class="merek"><b>SDN 05 Tekarang</b><span>Pendataan aset sekolah</span><p id="sync" role="status"></p></div><a class="balik" href="https://sdn05tekarang.sch.id">Portal sekolah</a></div></header>
 <nav></nav><main>
 <section id="ringkas"><h2>Ringkasan</h2><div id="angka"></div></section>
@@ -259,5 +272,5 @@ $('#kpin').onkeydown=e=>{if(e.key==='Enter')$('#buka').click()};
 $('#keluar').onclick=async()=>{if(data.kotor)return info('Masih ada data yang belum tersimpan di database.');await fetch(API_URL,{method:'POST',body:JSON.stringify({action:'bmd_logout',pin:sessionStorage.bmd_session})}).catch(()=>{});sessionStorage.removeItem('bmd_session');location.reload()};
 aksesWidget('bmd','#bmd-turnstile',API_URL).then(w=>widgetBmd=w).catch(e=>$('#kmsg').textContent=e.message);
 if(!sessionStorage.bmd_session)$('#kunci').hidden=false;else api({aksi:'muat'}).then(()=>sinkron()).catch(()=>{sessionStorage.removeItem('bmd_session');$('#kunci').hidden=false});
-</script><script src="https://sdn05tekarang.sch.id/panel.js?v=5"></script>
+</script><script src="https://sdn05tekarang.sch.id/panel.js?v=6"></script>
 </body></html>

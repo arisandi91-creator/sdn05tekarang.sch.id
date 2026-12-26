@@ -47,22 +47,58 @@
   .pn-form label{display:block;font:700 12px Inter,system-ui,sans-serif!important;color:#334155;text-align:left;margin:0 0 6px!important}
   .pn-form input[type=password]{box-sizing:border-box;width:100%!important;text-align:center;font-size:18px!important;letter-spacing:.2em;padding:12px!important;border:1px solid #cbd5e1!important;border-radius:12px!important;background:#fff!important}
   .pn-form button{display:block;box-sizing:border-box;width:100%!important;margin:16px 0 0!important;padding:13px!important;border:0;border-radius:12px!important;background:var(--tema,#991b1b)!important;color:#fff!important;font:700 14px Inter,system-ui,sans-serif!important;cursor:pointer}
-  .pn-bulan{padding:8px 14px;border:1px solid #cbd5e1;border-radius:8px;background:#fff;cursor:pointer;margin:0 4px}
+  .pn-bulan{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border:1px solid #cbd5e1;border-radius:10px;background:#fff;cursor:pointer;margin:0;color:#991b1b}
+  .pn-bulan:hover:not(:disabled){background:#fef2f2;border-color:#fecaca}
+  @media screen{
+    body.pn-admin{--pn-input:44px;--pn-action:36px;--pn-radius:10px;--pn-gap:16px}
+    body.pn-admin .pn-sisi{width:238px;box-sizing:border-box;background:#8f171b;border-right:3px solid #d4a72c;padding:14px 10px;color:#fff}
+    body.pn-admin .pn-menu{position:sticky;top:78px;max-height:calc(100dvh - 92px);overflow-y:auto;scrollbar-width:thin;scrollbar-color:#c97878 transparent;gap:3px}
+    body.pn-admin .pn-menu .pn-kategori{font-size:.72rem;font-weight:700;color:#f6dca3;letter-spacing:.035em;padding:16px 12px 5px;line-height:1.3}
+    body.pn-admin .pn-menu .pn-kategori:first-child{padding-top:4px}
+    body.pn-admin .pn-menu button{display:flex;align-items:center;gap:11px;min-height:44px;padding:10px 12px!important;border:0!important;background:transparent;color:#fff;font-size:.85rem!important;font-weight:600!important;line-height:1.35}
+    body.pn-admin .pn-menu button:hover{background:#ffffff15;color:#fff}
+    body.pn-admin .pn-menu button:is(.aktif,.bg-tema,.on){background:#ffffff22!important;color:#fff!important;box-shadow:inset 3px 0 #f0c766}
+    body.pn-admin .pn-menu button svg{width:19px;height:19px;flex:none}
+    body.pn-admin .pn-isi{background:#f8fafc;box-sizing:border-box;min-height:calc(100vh - 104px)}
+    body.pn-admin .pn-isi :is(input:not([type=checkbox]):not([type=radio]):not([type=hidden]),select){box-sizing:border-box;min-height:var(--pn-input);border-radius:var(--pn-radius);max-width:100%}
+    body.pn-admin .pn-isi :is(button,a):focus-visible{outline:2px solid #d4a72c;outline-offset:2px}
+    body.pn-admin .pn-isi button:disabled{opacity:.55;cursor:not-allowed}
+    @media(max-width:900px){body.pn-admin .pn-badan.buka .pn-sisi{width:100%}body.pn-admin .pn-badan.buka .pn-menu{position:static;max-height:none}body.pn-admin .pn-isi{width:100%;padding:16px}.pn-badan.tutup.buka .pn-sisi{display:block}}
+    @media(max-width:640px){.pn-atas{gap:8px;padding:8px 10px;flex-wrap:wrap}.pn-atas img{width:36px;height:36px}.pn-judul b{font-size:14px;overflow-wrap:anywhere}.pn-atas .pn-tombol{font-size:12px!important;padding:8px 10px!important}.pn-atas .pn-ikon{padding:7px 10px}.pn-atas .pn-judul{flex:1 1 150px}.pn-atas .pn-tombol{min-height:36px!important}}
+  }
   @media print{.pn-pita,.pn-atas,.pn-sisi{display:none!important}}
   `));
   const logo = `<img src="${situs}logo.webp" alt="Logo SDN 05 Tekarang">`;
   const merek = (nama, ket) => buat('div', 'pn-merek', `${logo}<h2>${nama}</h2><p>${ket}</p>`);
+  const ikonMenu={
+    ringkas:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
+    kode:'M4 4h16v16H4zM8 8h8M8 12h8M8 16h5',
+    kw:'M5 3h14v18l-3-2-4 2-4-2-3 2zM8 8h8M8 12h8',
+    input:'M12 5v14M5 12h14',barang:'M4 7l8-4 8 4v10l-8 4-8-4zM4 7l8 4 8-4M12 11v10',
+    ruang:'M3 10l9-7 9 7v11H3zM9 21v-7h6v7',dokumen:'M6 3h8l4 4v14H6zM14 3v5h4M9 12h6M9 16h6',
+    atur:'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 3v2m0 14v2M3 12h2m14 0h2M5.6 5.6 7 7m10 10 1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4',
+    buat:'M6 3h8l4 4v14H6zM14 3v5h4M9 15l6-6',masuk:'M4 15v5h16v-5M12 3v12m-5-5 5 5 5-5',
+    keluar:'M4 15v5h16v-5M12 15V3m-5 5 5-5 5 5',arsip:'M3 4h18v5H3zM5 9v12h14V9M10 13h4',master:'M4 4h16v6H4zM4 14h16v6H4z'
+  };
+  function tataMenu(menu,grup,key){
+    for(const [judul,ids] of grup){
+      const tombol=ids.map(id=>Array.from(menu.querySelectorAll('button')).find(b=>key(b)===id)).filter(Boolean);
+      if(!tombol.length)continue;
+      tombol[0].before(buat('div','pn-kategori',judul));
+      for(const b of tombol){const id=key(b);if(!b.querySelector('svg'))b.insertAdjacentHTML('afterbegin','<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="'+(ikonMenu[id]||ikonMenu.atur)+'"/></svg>');}
+    }
+  }
   const sisi = menu => {
     const badan = buat('div', 'pn-badan'), aside = buat('aside', 'pn-sisi');
     menu.className = 'pn-menu';
     aside.append(menu);
     badan.append(aside);
-    menu.addEventListener('click', () => badan.classList.remove('buka'));
+    menu.addEventListener('click', e => {if(e.target.closest('button'))badan.classList.remove('buka');});
     const ikon = buat('button', 'pn-ikon', '☰');
     ikon.type = 'button';
-    ikon.setAttribute('aria-label', 'Buka menu');
+    ikon.setAttribute('aria-label', 'Buka atau tutup menu');
     ikon.onclick = () => {
-      if (matchMedia('(max-width:900px)').matches) return void badan.classList.toggle('buka');
+      if (matchMedia('(max-width:900px)').matches) {badan.classList.remove('tutup');return void badan.classList.toggle('buka');}
       const tutup = badan.classList.toggle('tutup');
       try { localStorage.setItem('pn_sisi', tutup ? 'tutup' : ''); } catch (e) {}
     };
@@ -96,6 +132,7 @@
     keluar.className = 'pn-tombol pn-keluar';
     keluar.textContent = 'Keluar';
     const nav = document.querySelector('nav'), main = document.querySelector('main');
+    tataMenu(nav,[['Data Aset',['ringkas','kode','barang']],['Pengelolaan',['kw','input','ruang']],['Dokumen & Sistem',['dokumen','atur']]],b=>b.dataset.p);
     const { badan, ikon } = sisi(nav);
     main.classList.add('pn-isi');
     badan.append(main);
@@ -127,6 +164,7 @@
     kunci.prepend(merek('E-Surat', 'SDN 05 Tekarang · Tata naskah dinas, agenda surat, dan arsip digital'));
     const header = document.querySelector('header'), main = document.querySelector('main');
     const menu = document.getElementById('tab-btn-buat').parentElement, lama = menu.parentElement;
+    tataMenu(menu,[['Persuratan',['buat','masuk','keluar','arsip']],['Data & Sistem',['master','atur']]],b=>b.id.replace('tab-btn-',''));
     const { badan, ikon } = sisi(menu);
     lama.remove();
     const segar = header.querySelector('[onclick="muatDataAwal()"]');
