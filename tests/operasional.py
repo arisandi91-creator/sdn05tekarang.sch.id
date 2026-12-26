@@ -83,7 +83,7 @@ with sync_playwright() as p:
             expect(page.locator("main details")).not_to_contain_text("Dilewati")
             page.check('[name=konfirmasi]')
             page.get_by_text("Simpan",exact=True).click()
-            expect(page.locator("main article")).to_contain_text("Pilih file")
+            expect(page.locator("main article")).to_contain_text("Pilih berkas")
             assert saves[-1]["scope"]=="mutu" and "Privat" not in str(saves[-1])
         page.set_viewport_size(dict(width=390,height=800))
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"),app
