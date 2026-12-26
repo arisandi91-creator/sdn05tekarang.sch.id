@@ -9,6 +9,7 @@ for (const name of [
   'panel-ui.css',
   'tema-bersama.css',
   'tema-admin.js',
+  'profil-admin.js',
   'app.js',
   'data-sekolah.js',
   'img/logo.webp',
