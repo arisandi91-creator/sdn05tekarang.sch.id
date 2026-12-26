@@ -63,9 +63,9 @@ def prints(browser, ref, count=1):
 
 def main(pw):
     browser = pw.chromium.launch(executable_path=which("chromium"))
-    page = load(browser, "esurat")
+    page = load(browser, "surat")
     expect(page.locator(".pn-form").first).to_be_visible()
-    assert page.evaluate("Array.from(document.styleSheets).some(s=>s.href?.includes('tailwind-esurat.css') && s.cssRules.length)")
+    assert page.evaluate("Array.from(document.styleSheets).some(s=>s.href?.includes('tailwind-surat.css') && s.cssRules.length)")
     for width in (1366,768,390):
         page.set_viewport_size(dict(width=width,height=850))
         field = page.locator("#login-nip")

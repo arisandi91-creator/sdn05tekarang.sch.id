@@ -4,7 +4,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 jszip=${1:?Berikan lokasi jszip.min.js versi 3.10.1}
 tmp=$(mktemp -d)
-trap 'rm -f "$tmp/web.css" "$tmp/esurat.css"; rmdir "$tmp"' EXIT
+trap 'rm -f "$tmp/web.css" "$tmp/surat.css"; rmdir "$tmp"' EXIT
 failed=0
 check() {
   printf '\n== %s ==\n' "$1"
@@ -22,8 +22,8 @@ build() (
 check Sintaks node tests/syntax.mjs
 check Regresi node --test tests/*.test.mjs
 check Portal-CSS build web
-check Surat-CSS build esurat
-check Konsistensi-CSS cmp "$tmp/esurat.css" esurat/tailwind-esurat.css
+check Surat-CSS build surat
+check Konsistensi-CSS cmp "$tmp/surat.css" surat/tailwind-surat.css
 check Beranda python3 -B tests/beranda.py
 check Kalender python3 -B tests/kalender.py
 check Surat python3 -B tests/surat.py
