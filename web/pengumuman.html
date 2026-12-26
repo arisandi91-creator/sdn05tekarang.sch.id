@@ -24,8 +24,8 @@
   <link rel="stylesheet" href="tailwind-portal.css">
   <link rel="stylesheet" href="tema.css?v=9">
 
-  <script src="data-sekolah.js?v=4"></script>
-  <script src="layout.js?v=8" defer></script>
+  <script src="data-sekolah.js?v=5"></script>
+  <script src="layout.js?v=9" defer></script>
 </head>
 <body data-halaman="pengumuman" class="min-h-screen flex flex-col">
   <div id="slot-header"></div>
@@ -50,7 +50,7 @@
       }
       function pindah(n){pos=Math.max(0,Math.min(rows.length-1,n));render();const url=new URL(location.href);url.searchParams.set('id',rows[pos].id);history.replaceState(null,'',url);}
       prev.onclick=()=>pindah(pos-1);next.onclick=()=>pindah(pos+1);
-      try{const r=await fetch(window.DATA_SEKOLAH.apiLink+'?action=pengumuman_list',{cache:'no-store'}),j=await r.json();if(!r.ok||!j.ok||!Array.isArray(j.data))throw Error();rows=j.data;pos=Math.max(0,rows.findIndex(x=>x.id===new URLSearchParams(location.search).get('id')));render();}
+      try{const j=await window.ambilDataPublik('pengumuman_list');rows=j.data;pos=Math.max(0,rows.findIndex(x=>x.id===new URLSearchParams(location.search).get('id')));render();}
       catch(e){wadah.textContent='Pengumuman gagal dimuat. Coba muat ulang halaman.';nav.hidden=true;}
     })();
   </script>

@@ -210,9 +210,7 @@
     const header=document.getElementById('main-header');
     if(!header||!d.apiLink)return;
     try{
-      const res=await fetch(d.apiLink+'?action=pengumuman_list',{cache:'no-store'});
-      if(!res.ok)return;
-      const j=await res.json();
+      const j=await window.ambilDataPublik('pengumuman_list');
       const rows=Array.isArray(j.data)&&j.ok?j.data:[];
       if(!rows.length)return;
       const bar=document.createElement('div');bar.className='portal-pengumuman';
@@ -234,7 +232,7 @@
     const grid = document.querySelector('#slot-footer footer > div');
     if (!d.apiLink || !grid) return;
     try {
-      const daftar = await (await fetch(d.apiLink)).json();
+      const daftar = await window.ambilDataPublik('aplikasi');
       if (!daftar.length) return;
       const kotak = document.createElement('div');
       kotak.style.gridColumn = '1 / -1';

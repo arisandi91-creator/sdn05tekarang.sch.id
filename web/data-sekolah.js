@@ -125,3 +125,36 @@ window.cobaGambarLain = function (img, daftarNama, saatGagalSemua) {
     if (typeof saatGagalSemua === 'function') saatGagalSemua();
   }
 };
+
+// Cache hanya data publik; tidak menyimpan sesi, token, atau respons admin.
+window.ambilDataPublik = (() => {
+  const aktif = new Map();
+  const durasi = { aplikasi: 300000, pengumuman_list: 60000 };
+  return function (jenis) {
+    if (!Object.prototype.hasOwnProperty.call(durasi, jenis)) return Promise.reject(Error('Jenis data tidak didukung.'));
+    const url = new URL(window.DATA_SEKOLAH.apiLink);
+    if (jenis !== 'aplikasi') url.searchParams.set('action', jenis);
+    const key = 'sdn05_publik_v1:' + url.href;
+    const valid = data => jenis === 'aplikasi' ? Array.isArray(data) : data && data.ok === true && Array.isArray(data.data);
+    if (aktif.has(key)) return aktif.get(key);
+    try {
+      const c = JSON.parse(sessionStorage.getItem(key) || 'null');
+      if (c && Number.isFinite(c.waktu) && Date.now() >= c.waktu && Date.now() - c.waktu < durasi[jenis] && valid(c.data)) return Promise.resolve(c.data);
+    } catch {}
+    const task = (async () => {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 12000);
+      try {
+        const res = await fetch(url.href, { signal: controller.signal });
+        if (!res.ok) throw Error('Data publik gagal dimuat.');
+        const data = await res.json();
+        if (!valid(data)) throw Error('Respons data publik tidak valid.');
+        try { sessionStorage.setItem(key, JSON.stringify({ waktu: Date.now(), data })); } catch {}
+        return data;
+      } finally { clearTimeout(timer); }
+    })();
+    aktif.set(key, task);
+    task.then(() => aktif.delete(key), () => aktif.delete(key));
+    return task;
+  };
+})();
