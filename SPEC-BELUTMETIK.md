@@ -29,3 +29,6 @@ Profil sekolah, personel, impor Dapodik, periode administrasi; tahun pelajaran b
 
 ## Pengaturan — Tampilan
 Super Admin mengelola dua tema independen: Tema Website untuk semua halaman portal utama dan Tema Aplikasi untuk seluruh enam aplikasi beserta Belutmetik (termasuk halaman publik Pelayanan Publik di domain aplikasi). Masing-masing punya versi, penerbitan dan reset sendiri; perubahan satu tidak memengaruhi yang lain. Pratinjau lokal sebelum simpan, konfirmasi penerbitan, versi/konflik dan audit, pemulihan tema awal. Warna dan font tervalidasi, tidak menerima CSS/URL bebas. Format cetak resmi dan warna semantik tetap. Publik hanya menerima CSS token, bukan data admin. Tidak ada polling atau pengaturan tema mandiri pada anak aplikasi.
+
+## Pembagian pengelolaan data portal
+Data Induk Belutmetik mengelola identitas, legalitas, sarana prasarana, Dapodik, personel, alamat, koordinat, kontak serta tautan dan nama akun media sosial. Perluas impor Excel Profil Sekolah sesuai struktur yang diverifikasi, dengan pratinjau dan penggabungan aman terhadap data manual. Visi dan misi bukan bidang yang dapat diubah dari Belutmetik; pengelolaan berada di Kelola Mutu. Publik hanya membaca data yang layak ditampilkan; gunakan versi, audit, cache dan data cadangan yang ditandai.
