@@ -1,17 +1,24 @@
 
 :root {
-  --tema: #b91c1c;
-  --tema-gelap: #991b1b;
-  --tema-lembut: #fef2f2;
+  /* Token tema layar yang dapat disesuaikan. */
+  --warna-utama: #b91c1c;
+  --warna-gelap: #991b1b;
+  --warna-pekat: #450a0a;
+  --warna-lembut: #fef2f2;
+  --warna-garis: #fecaca;
+  --font-tema: Inter, system-ui, sans-serif;
+  --tema: var(--warna-utama);
+  --tema-gelap: var(--warna-gelap);
+  --tema-lembut: var(--warna-lembut);
   --tema-aksen: #d97706;
   --tema-latar: #f1f5f9;
   
   --m: var(--tema);
-  --mg: #450a0a;
+  --mg: var(--warna-pekat);
   --ml: var(--tema-lembut);
   --e: var(--tema-aksen);
 }
-body { font-family: Inter, system-ui, sans-serif !important; background-color: var(--tema-latar) !important; }
+body { font-family: var(--font-tema) !important; background-color: var(--tema-latar) !important; }
 .bg-tema, .pita { background-color: var(--tema) !important; }
 .hover-bg-tema-gelap:hover { background-color: var(--tema-gelap) !important; }
 .text-tema { color: var(--tema) !important; }

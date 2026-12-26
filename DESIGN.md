@@ -73,3 +73,8 @@ Berlaku untuk Belutmetik, Kelola Surat dan Kelola BMD. Sumber CSS utama: `web/pa
 - Pemulihan tampilan setelah pindah aplikasi harus idempoten: putuskan MutationObserver sebelum mengubah atribut yang diamatinya. Muat profil hanya saat transisi login atau fokus dengan pembatas permintaan. Cegah pengiriman login ganda dan batasi permintaan login 20 detik.
 
 - Login sukses menggunakan event eksplisit pn-login-ok, bukan MutationObserver atau fokus jendela. Profil otomatis maksimal sekali per token. Observer tabel dilepas selama pembaruan paginasi agar mutasi sendiri tidak memicu render ulang. Jangan mengulang permintaan API dari perubahan DOM.
+
+### Pengaturan tema layar
+- Token utama berada pada `web/tema-bersama.css`: `--warna-utama`, `--warna-gelap`, `--warna-pekat`, `--warna-lembut`, `--warna-garis`, `--font-tema`. Nilai awal mempertahankan identitas merah dan Inter.
+- Token diterapkan pada CSS portal, formulir dan panel bersama; CSS lokal Surat/BMD dan utilitas Tailwind masih memerlukan audit lanjutan. Pertahankan warna semantik status dan format cetak.
+- Font baru harus dimuat atau tersedia sebagai font sistem. Naikkan versi referensi aset saat penerbitan tema.

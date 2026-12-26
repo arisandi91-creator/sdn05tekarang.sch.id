@@ -1,5 +1,5 @@
 <!doctype html>
-<link rel="stylesheet" href="https://sdn05tekarang.sch.id/tema-bersama.css">
+<link rel="stylesheet" href="https://sdn05tekarang.sch.id/tema-bersama.css?v=7">
 <html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <script>(()=>{const k=new URLSearchParams(location.hash.slice(1)).get('pindah');if(k&&/^[a-f0-9]{64}$/.test(k)){sessionStorage.removeItem('bmd_session');sessionStorage.setItem('pn_kode_pindah',k);history.replaceState(null,'',location.pathname+location.search);}})();</script><title>Kelola BMD — SDN 05 Tekarang</title>
 <link rel="icon" href="https://sdn05tekarang.sch.id/img/logo.webp">
@@ -90,7 +90,7 @@ body.pn-admin aside.pn-sisi nav.pn-menu .pn-kategori{color:#f6dca3!important}
 @media(max-width:540px){#angka{gap:10px}#angka .aset-kartu{padding:12px;min-height:128px}#angka .aset-kartu b{font-size:1.15rem}#angka .aset-kartu .aset-label{font-size:.78rem}#angka .aset-kartu .aset-ikon{width:27px;height:27px;flex-basis:27px}}
 }
 @media screen{.ttd-hint{font-size:.85rem;color:#64748b;margin:0 0 10px}.ttd-hint a{color:#991b1b;font-weight:700}#ttd-pesan,#sandi-pesan{font-size:.85rem;color:#991b1b}#ttd-pesan:empty,#sandi-pesan:empty{display:none}#ttd input[readonly]{background:#f1f5f9;color:#475569}#ttd{grid-template-columns:repeat(2,minmax(0,1fr))}@media(max-width:640px){#ttd{grid-template-columns:1fr}}}
-</style><link rel="stylesheet" href="https://sdn05tekarang.sch.id/panel-ui.css?v=5"></head><body class="pn-bmd"><div class="pita"><div class="isi">Desa Tekarang, Kec. Tekarang, Kab. Sambas</div></div><header class="kepala"><div class="isi"><img src="https://sdn05tekarang.sch.id/img/logo.webp" alt="" onerror="this.remove()"><div class="merek"><b>SDN 05 Tekarang</b><span>Pendataan aset sekolah</span><p id="sync" role="status"></p></div><a class="balik" href="https://sdn05tekarang.sch.id">Portal sekolah</a></div></header>
+</style><link rel="stylesheet" href="https://sdn05tekarang.sch.id/panel-ui.css?v=6"></head><body class="pn-bmd"><div class="pita"><div class="isi">Desa Tekarang, Kec. Tekarang, Kab. Sambas</div></div><header class="kepala"><div class="isi"><img src="https://sdn05tekarang.sch.id/img/logo.webp" alt="" onerror="this.remove()"><div class="merek"><b>SDN 05 Tekarang</b><span>Pendataan aset sekolah</span><p id="sync" role="status"></p></div><a class="balik" href="https://sdn05tekarang.sch.id">Portal sekolah</a></div></header>
 <nav></nav><main>
 <section id="ringkas"><div class="ringkas-head"><div><h2>Ringkasan aset</h2><p>Inventaris SDN 05 Tekarang</p></div><span id="ringkas-status" role="status">Memuat data…</span></div><div id="angka" aria-busy="true"></div></section>
 <section id="kode"><h2>Daftar kode aset</h2><div class="r"><label>Cari nama atau kode<input id="kq" placeholder="misal: meja, 1.3.2.05" autocomplete="off"></label><label>Jenis<select id="kj"><option value="">Semua</option><option value="B">KIB B (peralatan dan mesin)</option><option value="E">KIB E (buku, seni, aset lainnya)</option></select></label></div>
@@ -365,5 +365,5 @@ $('#kpin').onkeydown=e=>{if(e.key==='Enter')$('#buka').click()};
 $('#keluar').onclick=async()=>{if(data.kotor)return info('Masih ada data yang belum tersimpan di database.');await fetch(API_URL,{method:'POST',body:JSON.stringify({action:'bmd_logout',pin:sessionStorage.bmd_session})}).catch(()=>{});sessionStorage.removeItem('bmd_session');location.reload()};
 aksesWidget('bmd','#bmd-turnstile',API_URL).then(w=>widgetBmd=w).catch(e=>$('#kmsg').textContent=e.message);
 if(!sessionStorage.bmd_session)$('#kunci').hidden=false;else sinkron();
-</script><script src="https://sdn05tekarang.sch.id/panel.js?v=19"></script>
+</script><script src="https://sdn05tekarang.sch.id/panel.js?v=20"></script>
 </body></html>
