@@ -58,3 +58,5 @@ Berlaku untuk Belutmetik, Kelola Surat dan Kelola BMD. Sumber CSS utama: `web/pa
 ### Daftar data dan pengumuman
 - Semua tabel data panel menggunakan pilihan 5, 10 (bawaan), 50, 100, Semua, dengan jumlah hasil dan navigasi halaman. Filter pencarian/bulan/status diterapkan sebelum paginasi. Kolom No sempit mengikuti isi, tidak diberi min-width 90 px. Paginasi hanya tampilan; ekspor dan cetak tetap berdasarkan seluruh data yang sesuai filter. Daftar kode aset besar dipaginasi sebelum render DOM.
 - Pengumuman berbeda dari berita: judul, isi, tanggal posting, batas opsional, sifat, status Terbit/Draf/Selesai. Terjadwal dan kedaluwarsa dihitung otomatis berdasarkan tanggal WIB. Publik hanya menampilkan maksimal tiga pengumuman aktif terbaru; admin tetap menyimpan riwayat dan dapat menandai selesai.
+
+- Running text portal di bawah header publik, sumber `pengumuman_list` (maksimal 3 aktif). Tampilkan judul dan batas waktu, tautkan ke halaman Pengumuman. Sembunyikan jika kosong; sediakan jeda, dukungan reduced motion dan navigasi keyboard. Jangan tampilkan pada panel internal.

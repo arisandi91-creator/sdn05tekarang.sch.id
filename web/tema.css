@@ -147,3 +147,25 @@ body[data-halaman] a:focus-visible,body[data-halaman] button:focus-visible{outli
 body[data-halaman="berita"] #wadah-daftar-berita>article,body[data-halaman="layanan"] main a.group{border-top-color:#b91c1c}
 @media(min-width:768px) and (max-width:1023px){body[data-halaman] #main-header nav a{font-size:11px;padding:10px 5px}}
 @media(max-width:767px){body[data-halaman] main h1{overflow-wrap:anywhere}body[data-halaman] main iframe{max-width:100%}}
+
+.portal-pengumuman{background:#fff8e8;border-bottom:1px solid #ead8a7;color:#334155;font-size:13px}
+.portal-pengumuman-inner{max-width:72rem;margin:auto;padding:0 16px;display:flex;align-items:center;gap:12px;min-height:36px}
+.portal-pengumuman-label{display:inline-flex;align-items:center;gap:6px;flex:none;color:#991b1b;font-weight:700;text-decoration:none}
+.portal-pengumuman-window{flex:1;min-width:0;overflow:auto;scrollbar-width:thin}
+.portal-pengumuman-track,.portal-pengumuman-group{display:flex;width:max-content;align-items:center}
+.portal-pengumuman-group a{display:inline-block;white-space:nowrap;padding:7px 24px 7px 0;color:#334155;text-decoration:none}
+.portal-pengumuman-group a:hover{text-decoration:underline}
+.portal-pengumuman-group a::after{content:' •';margin-left:24px;color:#b45309}
+.portal-pengumuman-group[aria-hidden=true]{display:none}
+.portal-pengumuman.berjalan .portal-pengumuman-window{overflow:hidden}
+.portal-pengumuman.berjalan .portal-pengumuman-group[aria-hidden=true]{display:flex}
+.portal-pengumuman.berjalan .portal-pengumuman-track{animation:portal-teks var(--durasi-teks) linear infinite}
+.portal-pengumuman.jeda .portal-pengumuman-track,.portal-pengumuman:hover .portal-pengumuman-track{animation-play-state:paused}
+.portal-pengumuman:focus-within .portal-pengumuman-track{animation-play-state:paused}
+.portal-pengumuman:has(.portal-pengumuman-window:focus-within) .portal-pengumuman-track{animation:none}
+.portal-pengumuman:has(.portal-pengumuman-window:focus-within) .portal-pengumuman-window{overflow:auto}
+.portal-pengumuman-pause{flex:none;width:28px;height:28px;border:1px solid #e5d4a6;border-radius:6px;background:#fff;color:#991b1b;cursor:pointer;font-weight:700}
+.portal-pengumuman-pause[hidden]{display:none}
+@keyframes portal-teks{to{transform:translateX(calc(-1 * var(--jarak-teks)))}}
+@media(max-width:480px){.portal-pengumuman-inner{gap:8px;padding:0 10px}.portal-pengumuman-label{font-size:11px}}
+@media(prefers-reduced-motion:reduce){.portal-pengumuman-track{animation:none!important}.portal-pengumuman-window{overflow:auto!important}}
