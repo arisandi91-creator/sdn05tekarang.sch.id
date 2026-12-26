@@ -284,3 +284,27 @@ test('perubahan tepat sebelum batch penghapusan Belutmetik tidak menghasilkan ar
   assert.equal(sql.prepare("SELECT judul FROM berita WHERE id='balapan-hapus'").get().judul,'Perubahan lain');
   assert.equal(sql.prepare("SELECT count(*) n FROM versi_data WHERE scope='arsip_humas'").get().n,0);
 });
+
+
+test('balapan penyimpanan Belutmetik mempertahankan perubahan lain dan membersihkan foto baru',async t=>{
+  const {call,verify,env,sql}=await sekolah(t);
+  env.ADMIN_KEY=crypto.randomUUID();verify('sdn05','admin_login');
+  const {token:password}=await call({action:'admin_login',password:env.ADMIN_KEY,turnstile:'uji'});
+  assert.ok(password);
+  sql.exec("INSERT INTO berita(id,judul,isi,status) VALUES('balapan-simpan','Awal','Isi','Draf')");
+  const {data:[row]}=await call({action:'admin_list',password,tabel:'berita'});
+  const media=new Map(),removed=[];
+  env.MEDIA={async put(key,bytes){media.set(key,bytes);},async delete(key){removed.push(key);media.delete(key);}};
+  const foto='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aSioAAAAASUVORK5CYII=';
+  const batch=env.DB.batch.bind(env.DB);
+  env.DB.batch=async stmts=>{
+    env.DB.batch=batch;
+    sql.exec("UPDATE berita SET judul='Perubahan lain' WHERE id='balapan-simpan'");
+    return batch(stmts);
+  };
+  const hasil=await call({action:'admin_simpan_berita',password,versi:row.versi,data:{id:row.id,judul:'Belutmetik lama',isi:'Isi',status:'Draf',gambar:foto}});
+  assert.equal(hasil.kode,'KONFLIK_VERSI');
+  assert.equal(sql.prepare("SELECT judul FROM berita WHERE id='balapan-simpan'").get().judul,'Perubahan lain');
+  assert.equal(media.size,0);
+  assert.equal(removed.length,1);
+});
