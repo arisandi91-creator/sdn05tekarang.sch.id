@@ -33,3 +33,8 @@ Basis kode sebelum dokumen serah terima: main `88599fe53425be210a5f312cec541a311
 5. Uji login nyata setelah batas kuota aman: admin, Surat, BMD, perpindahan aplikasi dua arah, logout, kedaluwarsa dan error jaringan. Reset admin nyata memerlukan persetujuan pemilik karena mencabut sesi dan mengubah sandi.
 6. Audit fungsi seluruh halaman dan print, bukan hanya sintaks. Kalender ditunda sampai kondisi memungkinkan; jangan menyimpulkan penyebab koneksi sebelum memeriksa.
 7. Perbarui catatan dan checklist ROADMAP setelah tiap kelompok kerja.
+
+## Portal publik — ef7c5c7
+- Slider menunggu DOMContentLoaded dan memberi label lanjut saat gerak dikurangi. Kalender memakai GET yang didukung Worker, tanpa POST otomatis setelah gagal. Cache per tab 3 menit untuk kalender dan 5 menit untuk slider.
+- Node 22, 5 tes lulus. Chromium lokal dengan API tiruan pada 1366, 768 dan 390 px berhasil menavigasi foto dengan klik dan Enter. Tiga pemuatan beranda dalam satu tab menghasilkan masing-masing satu permintaan aplikasi, pengumuman, slider dan kalender. Ini simulasi, bukan metrik kuota.
+- Belum deploy. Metadata Cloudflare tidak tersedia. Lanjutkan pemeriksaan tema dan sumber permintaan lain.

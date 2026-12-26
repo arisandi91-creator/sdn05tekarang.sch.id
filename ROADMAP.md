@@ -8,6 +8,7 @@ Target pemilik: menuntaskan proyek dalam satu bulan masa langganan. Tanggal akhi
 - [ ] Tes regresi otomatis untuk login, hak akses, pemulihan, perpindahan aplikasi, logout, timeout dan retry; gunakan data uji terpisah.
 - [ ] Audit lanjutan race autentikasi, penolakan bypass, expiry/rotasi recovery, dan integritas data saat gagal.
 - [ ] Verifikasi deployment Pages/Worker terkini, dokumentasikan rollback yang aman.
+- [x] Uji lokal jumlah permintaan beranda dan hilangkan POST otomatis kalender setelah GET gagal.
 - [ ] Audit sumber request dan penghematan kuota; jangan naik paket. Ukur sebelum/sesudah jika data tersedia.
 - [ ] Uji browser produksi terbatas setelah kuota aman. Jangan reset sandi nyata tanpa izin pemilik.
 
