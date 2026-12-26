@@ -1071,7 +1071,7 @@
             try {
               await adminApi('admin_hapus_berita', {
                 password: getPassword(),
-                id: b.id
+                id: b.id, versi: b.versi
               });
               muatBerita();
             } catch (err) {
