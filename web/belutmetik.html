@@ -429,7 +429,7 @@
 #dash .panel-tab .filter-bulan label{margin:0}
 #dash .panel-tab .pn-pilih-bulan{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:8px;align-items:center;width:min(340px,100%)}
 #dash .panel-tab .pn-pilih-bulan select{width:100%;min-width:0;margin:0;height:44px}
-#dash .panel-tab .pn-pilih-bulan .pn-bulan{width:44px;height:44px;margin:0;padding:0;font-size:1.2rem;color:#991b1b}
+#dash .panel-tab .pn-pilih-bulan .pn-bulan{width:44px;height:44px;margin:0;padding:0;font-size:1.2rem;color:var(--warna-gelap,#991b1b)}
 #dash .panel-tab .pn-pilih-bulan .pn-bulan:disabled{opacity:.4}
 #dash .panel-tab .filter-bulan+.sc{margin-top:10px}
 #dash .panel-tab .box-koreksi-hijriah .pesan-info:empty{display:none}
@@ -799,7 +799,7 @@
     </div>
   </div>
 
-  <script src="app.js?v=4"></script>
+  <script src="app.js?v=5"></script>
   <script>
     const T = {
       pengaduan: ['Pengaduan Masyarakat', ['tiket', 'kategori', 'nama', 'kontak', 'isi', 'anonim', 'status'], 'tanggapan', 0],
@@ -1835,7 +1835,7 @@ function olahDapodik(sheets){
     if(resetTersimpan)tampilReset(resetTersimpan);
     else if (getPassword()) adminApi('admin_list', { password: getPassword(), tabel: 'berita' }).then(() => { $('login').hidden = true; $('dash').hidden = false; window.dispatchEvent(new Event('pn-login-ok')); muatBerita(); muatErapor(); }).catch(() => sessionStorage.removeItem('sdn05_admin_session'));
   </script>
-<script src="data-sekolah.js?v=4"></script>
+<script src="data-sekolah.js?v=7"></script>
 <script>
 (() => {
   const q=id=>document.getElementById(id),pesan=t=>q('pesan-link').textContent=t;
@@ -1877,6 +1877,6 @@ function olahDapodik(sheets){
   document.querySelector('[data-tab="tab-umum"]').addEventListener('click',muat);
 })();
 </script>
-<script src="panel.js?v=22"></script>
+<script src="panel.js?v=23"></script>
 </body>
 </html>

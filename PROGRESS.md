@@ -33,3 +33,28 @@ Basis kode sebelum dokumen serah terima: main `88599fe53425be210a5f312cec541a311
 5. Uji login nyata setelah batas kuota aman: admin, Surat, BMD, perpindahan aplikasi dua arah, logout, kedaluwarsa dan error jaringan. Reset admin nyata memerlukan persetujuan pemilik karena mencabut sesi dan mengubah sandi.
 6. Audit fungsi seluruh halaman dan print, bukan hanya sintaks. Kalender ditunda sampai kondisi memungkinkan; jangan menyimpulkan penyebab koneksi sebelum memeriksa.
 7. Perbarui catatan dan checklist ROADMAP setelah tiap kelompok kerja.
+
+## Portal publik — ef7c5c7
+- Slider menunggu DOMContentLoaded dan memberi label lanjut saat gerak dikurangi. Kalender memakai GET yang didukung Worker, tanpa POST otomatis setelah gagal. Cache per tab 3 menit untuk kalender dan 5 menit untuk slider.
+- Node 22, 5 tes lulus. Chromium lokal dengan API tiruan pada 1366, 768 dan 390 px berhasil menavigasi foto dengan klik dan Enter. Tiga pemuatan beranda dalam satu tab menghasilkan masing-masing satu permintaan aplikasi, pengumuman, slider dan kalender. Ini simulasi, bukan metrik kuota.
+- Belum deploy. Metadata Cloudflare tidak tersedia. Lanjutkan pemeriksaan tema dan sumber permintaan lain.
+
+## Tema layar — 006464a
+- Warna dan font beranda, avatar, tombol simpan profil, pemilih aplikasi dan navigasi bulan mengikuti token pusat. Referensi panel v23, pemuat Surat v26. Aturan cetak dan status tidak diubah.
+- Chromium lokal pada beranda menunjukkan merah dan Inter, kemudian biru dan monospace dengan CSS sementara pada 390 px, lalu kembali ke nilai awal. Navigasi slider lulus pada tiga lebar. Sintaks panel dan pemuat Surat lulus. Panel setelah login dan cetak belum diuji visual.
+- Belum deploy. Lanjutkan otomatisasi pemeriksaan lokal dan audit sinkronisasi.
+
+## Regresi offline dan berita — 58227d0
+- Koreksi pengukuran awal beranda. Permintaan berita tertunda 1 detik sempat terlewat. Kini GET berita memakai cache 60 detik dengan kunci terpisah untuk tiga artikel terbaru dan daftar lengkap. Chromium menunggu artikel tampil pada tiap lebar. Tiga pemuatan satu tab menghasilkan 5 permintaan API tiruan total, masing-masing satu untuk aplikasi, pengumuman, kalender, slider dan berita. Tema sementara dan pemulihannya lulus pada ketiga lebar.
+- Sinkron BMD membatasi baca biasa 60 detik, termasuk pemicu fokus dan tab terlihat. Saat online kembali bisa memaksa sinkron. Penjaga e-Rapor membaca D1 sekali per permintaan yang mencapai handler, sebelum meneruskan ke asal bila buka. Tidak ada kesimpulan kuota produksi.
+- Node 22 memeriksa 33 skrip. 17 tes lulus (6 publik, 3 BMD, 8 e-Rapor). Build CSS lulus dengan peringatan basis data Browserslist lama. Lihat tests/README.md. Workflow PR diperbarui, belum dijalankan di GitHub. Chromium dijalankan terpisah.
+- Belum deploy atau mengakses aplikasi produksi. Berikutnya verifikasi integrasi dan cetak lokal, lalu metadata deployment dan kuota saat tersedia.
+
+## Surat dan cetak BMD — 177e096
+- CSS Tailwind yang dirujuk Surat belum ada di checkout. Hasil build 3.4.17 disertakan dengan URL v1. Build ulang identik. Chromium memuat aturan CSS, kolom identitas menerima fokus dan tingginya 48 px pada lebar 1366, 768 dan 390 px.
+- PDF KIR satu barang dan dua stiker dengan data tiruan memuat nama barang. Raster 96 dpi identik dengan 8698e06. Pemeriksaan 33 skrip dan 17 tes Node lulus. Panduan di tests/README.md.
+- Belum deploy. Lanjutkan pengujian dokumen Surat, KIB dan kasus banyak halaman. Login dan Turnstile produksi tidak diuji.
+
+## Cetak banyak halaman — 48b3f45
+- Chromium lokal menghasilkan PDF KIR dan stiker lebih dari satu halaman untuk 60 barang. Semua nama unik muncul tepat sekali per dokumen. Raster seluruh halaman cocok dengan 8698e06. Uji satu barang, tampilan Surat, beranda, 33 skrip dan 17 tes Node juga lulus.
+- Cabang codex/portal-offline tersimpan di GitHub. Belum ada verifikasi deployment. Berikutnya periksa status PR dan kuota Cloudflare sebelum uji produksi, lanjutkan uji KIB dan dokumen Surat lokal.

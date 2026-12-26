@@ -27,9 +27,9 @@
   <link rel="stylesheet" href="tailwind-beranda.css">
   <link rel="stylesheet" href="tema.css?v=10">
 
-  <script src="data-sekolah.js?v=5" defer></script>
+  <script src="data-sekolah.js?v=7" defer></script>
   <script src="layout.js?v=9" defer></script>
-  <script src="app.js?v=4" defer></script>
+  <script src="app.js?v=5" defer></script>
 
   <style>
     .agenda-libur { border-left: 4px solid #e11d48; }
@@ -39,25 +39,25 @@
 
   <style>
     /* Editorial identity — scoped to homepage for safe incremental rollout. */
-    body[data-halaman="beranda"] { --tema:#881c28; --tema-gelap:#65141e; --merah-utama:#881c28; --merah-gelap:#65141e; --gradasi-hero:#f5f3ee; --gradasi-visi:#202b35; --gradasi-footer:#881c28; background:#fff; color:#202b35; }
+    body[data-halaman="beranda"] { --tema:var(--warna-utama); --tema-gelap:var(--warna-gelap); --merah-utama:var(--warna-utama); --merah-gelap:var(--warna-gelap); --gradasi-hero:#f5f3ee; --gradasi-visi:#202b35; --gradasi-footer:var(--warna-utama); background:#fff; color:#202b35; }
     body[data-halaman="beranda"] .halaman-panel { animation:none; }
     #main-header { background:#fff; backdrop-filter:none; box-shadow:none; }
     #main-header > div:first-child { height:58px; }
     #main-header > div:first-child > a > div:first-child { width:42px;height:42px; }
     #main-header nav a { border-radius:0; padding:10px 8px; font-size:12px; }
-    #main-header nav a.bg-tema { background:transparent!important;color:#881c28;border-bottom:2px solid #881c28;box-shadow:none; }
+    #main-header nav a.bg-tema { background:transparent!important;color:var(--warna-utama);border-bottom:2px solid var(--warna-utama);box-shadow:none; }
     #main-header button { border-radius:4px; }
     .editorial-hero { background:#f5f3ee; border-bottom:1px solid #dedbd3; }
     .editorial-wrap { max-width:1152px;margin:auto;padding:64px 24px;display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:center; }
-    .editorial-kicker { font-size:11px;letter-spacing:.13em;text-transform:uppercase;font-weight:700;color:#881c28;display:flex;align-items:center;gap:12px; }
-    .editorial-kicker::before { content:"";width:28px;height:2px;background:#881c28; }
-    .editorial-hero h1 { font-family:Georgia,serif;font-weight:400;font-size:clamp(44px,6vw,76px);line-height:1.03;letter-spacing:-.045em;margin:22px 0;color:#202b35; }
+    .editorial-kicker { font-size:11px;letter-spacing:.13em;text-transform:uppercase;font-weight:700;color:var(--warna-utama);display:flex;align-items:center;gap:12px; }
+    .editorial-kicker::before { content:"";width:28px;height:2px;background:var(--warna-utama); }
+    .editorial-hero h1 { font-family:var(--font-tema);font-weight:400;font-size:clamp(44px,6vw,76px);line-height:1.03;letter-spacing:-.045em;margin:22px 0;color:#202b35; }
     .editorial-lead { font-size:16px;line-height:1.8;color:#46525d;max-width:530px; }
     .editorial-actions { display:flex;flex-wrap:wrap;gap:12px;margin-top:28px; }
-    .editorial-actions a { display:inline-flex;align-items:center;gap:12px;padding:13px 20px;font-weight:600;font-size:14px;border:1px solid #881c28;border-radius:3px; }
-    .editorial-primary { background:#881c28;color:#fff; }
-    .editorial-primary:hover { background:#65141e; }
-    .editorial-secondary { color:#881c28; }
+    .editorial-actions a { display:inline-flex;align-items:center;gap:12px;padding:13px 20px;font-weight:600;font-size:14px;border:1px solid var(--warna-utama);border-radius:3px; }
+    .editorial-primary { background:var(--warna-utama);color:#fff; }
+    .editorial-primary:hover { background:var(--warna-gelap); }
+    .editorial-secondary { color:var(--warna-utama); }
     .editorial-secondary:hover { background:#ebe5df; }
     .editorial-photo { margin:0;min-width:0; }
     .editorial-frame { aspect-ratio:4/3;position:relative;overflow:hidden;background:#e5dfd5; }
@@ -69,8 +69,8 @@
     .editorial-pillars p { font-size:13px;color:#53616b;line-height:1.5; }
     .bg-visi-tema { border:0!important; }
     .bg-visi-tema .text-emas { color:#e4c995!important; }
-    #beranda-visi { color:#fff;font-family:Georgia,serif;font-weight:400;font-size:clamp(19px,2.5vw,28px);line-height:1.6; }
-    main h2 { font-family:Georgia,serif;font-weight:400!important;font-size:clamp(25px,3vw,36px)!important;letter-spacing:-.025em; }
+    #beranda-visi { color:#fff;font-family:var(--font-tema);font-weight:400;font-size:clamp(19px,2.5vw,28px);line-height:1.6; }
+    main h2 { font-family:var(--font-tema);font-weight:400!important;font-size:clamp(25px,3vw,36px)!important;letter-spacing:-.025em; }
     main .rounded-2xl, main .rounded-xl { border-radius:5px; }
     main .shadow-xs, main .shadow-2xs, main .shadow-md { box-shadow:none; }
     main .bg-gradient-to-r, main .bg-gradient-to-br { background-image:none; }
@@ -81,16 +81,16 @@
     @media(prefers-reduced-motion:reduce){ body[data-halaman="beranda"] *,body[data-halaman="beranda"] *::before,body[data-halaman="beranda"] *::after{scroll-behavior:auto!important;transition:none!important;animation:none!important;} }
   </style>
 <style>
-body[data-halaman="beranda"]{--tema:#b91c1c;--tema-gelap:#991b1b;--tema-latar:#fff;--gradasi-footer:#b91c1c;--gradasi-visi:#b91c1c}
-.school-hero{position:relative;isolation:isolate;min-height:clamp(300px,calc(100svh - 110px),480px);display:flex;align-items:flex-end;background:#752020;overflow:hidden}
+body[data-halaman="beranda"]{--tema:var(--warna-utama);--tema-gelap:var(--warna-gelap);--tema-latar:#fff;--gradasi-footer:var(--warna-utama);--gradasi-visi:var(--warna-utama)}
+.school-hero{position:relative;isolation:isolate;min-height:clamp(300px,calc(100svh - 110px),480px);display:flex;align-items:flex-end;background:var(--warna-pekat);overflow:hidden}
 .school-hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
 .school-hero:after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#190c0cbd,transparent 85%);z-index:-1}
 .school-welcome{width:min(1152px,100%);margin:0 auto;padding:28px 24px;color:white}
-body[data-halaman="beranda"] main .school-welcome h1{font:800 clamp(32px,5vw,60px)/1.12 Inter,system-ui,sans-serif;color:white;margin:0 0 16px}
-.school-welcome a{display:inline-block;background:#b91c1c;color:white;padding:12px 20px;border-radius:6px;font-weight:700}
-body[data-halaman="beranda"] main h2{font-family:Inter,system-ui,sans-serif;font-weight:800!important;letter-spacing:-.035em}
+body[data-halaman="beranda"] main .school-welcome h1{font:800 clamp(32px,5vw,60px)/1.12 var(--font-tema);color:white;margin:0 0 16px}
+.school-welcome a{display:inline-block;background:var(--warna-utama);color:white;padding:12px 20px;border-radius:6px;font-weight:700}
+body[data-halaman="beranda"] main h2{font-family:var(--font-tema);font-weight:800!important;letter-spacing:-.035em}
 body[data-halaman="beranda"] main .rounded-2xl{border-radius:12px}body[data-halaman="beranda"] main .rounded-xl{border-radius:8px}
-body[data-halaman="beranda"] #beranda-visi{font-family:Inter,system-ui,sans-serif;font-size:clamp(16px,2vw,21px);color:#374151}.vision-home{background:#fff5f5;border-block:1px solid #fee2e2}.vision-home blockquote{font-weight:500}
+body[data-halaman="beranda"] #beranda-visi{font-family:var(--font-tema);font-size:clamp(16px,2vw,21px);color:#374151}.vision-home{background:var(--warna-lembut);border-block:1px solid var(--warna-garis)}.vision-home blockquote{font-weight:500}
 #wadah-berita-beranda article:hover{box-shadow:0 8px 24px #202b3515;transform:translateY(-3px)}
 @media(max-width:640px){.school-welcome{padding:28px 20px}}
 @media(prefers-reduced-motion:reduce){#wadah-berita-beranda article:hover{transform:none}}
@@ -420,10 +420,10 @@ body[data-halaman="beranda"] #beranda-visi{font-family:Inter,system-ui,sans-seri
 
     async function muatBeritaBeranda() {
       const wadah = document.getElementById('wadah-berita-beranda');
-      if (!wadah || typeof kirimKeSheets !== 'function') return;
+      if (!wadah || typeof window.ambilDataPublik !== 'function') return;
 
       try {
-        const res = await kirimKeSheets({ action: 'berita_list', limit: 3 });
+        const res = await window.ambilDataPublik('berita_terbaru');
         beritaTerbaru = res.data || [];
         if (beritaTerbaru.length === 0) return;
 
@@ -694,9 +694,9 @@ body[data-halaman="beranda"] #beranda-visi{font-family:Inter,system-ui,sans-seri
   </script>
 <style>#slider-kontrol[hidden]{display:none!important}#slider-kontrol button{background:#0009;color:white;border:1px solid #fff8;border-radius:8px;padding:8px 14px;font-size:20px;cursor:pointer}</style>
 <script>
-(async()=>{
+document.addEventListener('DOMContentLoaded', async()=>{
   try{
-    const r=await fetch(WEB_APP_URL+'?action=slider_list').then(r=>r.json());
+    const r=await window.ambilDataPublik('slider_list');
     if(!r.ok||!r.data.length)return;
     const slides=r.data,img=document.getElementById('hero-gambar'),judul=document.getElementById('hero-judul');
     let index=0,paused=matchMedia('(prefers-reduced-motion: reduce)').matches,seq=0;
@@ -709,14 +709,20 @@ body[data-halaman="beranda"] #beranda-visi{font-family:Inter,system-ui,sans-seri
     }
     await tampil(0);
     if(slides.length<2)return;
-    document.getElementById('slider-kontrol').hidden=false;
+    document.getElementById("slider-kontrol").hidden=false;
     document.getElementById('slide-prev').onclick=()=>tampil(index-1);
     document.getElementById('slide-next').onclick=()=>tampil(index+1);
-    document.getElementById('slide-pause').onclick=e=>{paused=!paused;e.currentTarget.textContent=paused?'▶':'Ⅱ';e.currentTarget.setAttribute('aria-label',paused?'Lanjutkan slider':'Jeda slider');};
+    const jeda=document.getElementById('slide-pause');
+    function perbaruiJeda(){
+      jeda.textContent=paused?'▶':'Ⅱ';
+      jeda.setAttribute('aria-label',paused?'Lanjutkan slider':'Jeda slider');
+    }
+    jeda.onclick=()=>{paused=!paused;perbaruiJeda();};
+    perbaruiJeda();
     setInterval(()=>{if(!paused&&!document.hidden)tampil(index+1);},6000);
     let x;img.parentElement.addEventListener('touchstart',e=>{x=e.touches[0].clientX;},{passive:true});img.parentElement.addEventListener('touchend',e=>{const d=e.changedTouches[0].clientX-x;if(Math.abs(d)>60)tampil(index+(d<0?1:-1));},{passive:true});
   }catch{}
-})();
+});
 </script>
 </body>
 </html>

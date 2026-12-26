@@ -24,9 +24,9 @@
   <link rel="stylesheet" href="tailwind-portal.css">
   <link rel="stylesheet" href="tema.css?v=10">
 
-  <script src="data-sekolah.js?v=5"></script>
+  <script src="data-sekolah.js?v=7"></script>
   <script src="layout.js?v=9" defer></script>
-  <script src="app.js?v=4"></script>
+  <script src="app.js?v=5"></script>
 </head>
 <body data-halaman="berita" class="min-h-screen flex flex-col">
 
@@ -194,10 +194,10 @@
     async function muatArtikelBerita() {
       const wadah = document.getElementById('wadah-daftar-berita');
       const labelJumlah = document.getElementById('jumlah-berita');
-      if (!wadah || typeof kirimKeSheets !== 'function') return;
+      if (!wadah || typeof window.ambilDataPublik !== 'function') return;
 
       try {
-        const res = await kirimKeSheets({ action: 'berita_list' });
+        const res = await window.ambilDataPublik('berita_list');
         semuaArtikel = res.data || [];
         labelJumlah.textContent = `${semuaArtikel.length} Artikel Terbit`;
 

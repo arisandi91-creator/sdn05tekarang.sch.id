@@ -8,6 +8,8 @@ Target pemilik: menuntaskan proyek dalam satu bulan masa langganan. Tanggal akhi
 - [ ] Tes regresi otomatis untuk login, hak akses, pemulihan, perpindahan aplikasi, logout, timeout dan retry; gunakan data uji terpisah.
 - [ ] Audit lanjutan race autentikasi, penolakan bypass, expiry/rotasi recovery, dan integritas data saat gagal.
 - [ ] Verifikasi deployment Pages/Worker terkini, dokumentasikan rollback yang aman.
+- [x] Uji lokal jumlah permintaan beranda dan hilangkan POST otomatis kalender setelah GET gagal.
+- [x] Simulasikan pembatasan baca BMD, keputusan penjaga e-Rapor dan cache berita terpisah.
 - [ ] Audit sumber request dan penghematan kuota; jangan naik paket. Ukur sebelum/sesudah jika data tersedia.
 - [ ] Uji browser produksi terbatas setelah kuota aman. Jangan reset sandi nyata tanpa izin pemilik.
 
@@ -15,8 +17,11 @@ Target pemilik: menuntaskan proyek dalam satu bulan masa langganan. Tanggal akhi
 - [x] Token tema pusat dibuat, warna/font awal dipertahankan.
 - [x] Portal, Belutmetik, panel dan sebagian besar CSS lokal Surat/BMD sudah menggunakan token.
 - [ ] Selesaikan audit sisa hard-coded warna/font pada semua halaman dan komponen dinamis. Pertahankan warna status, logo, cetak.
+- [x] Uji sementara warna tombol dan font judul beranda di Chromium, termasuk pemulihan nilai awal.
 - [ ] Uji perubahan tema sementara secara lokal, lalu kembalikan warna merah dan Inter.
 - [ ] Audit tampilan desktop/HP, navigasi, label, formulir, pesan gagal/sukses, empty state, aksesibilitas dasar.
+- [x] Uji fokus kolom identitas Surat dan bandingkan raster KIR serta dua stiker BMD dengan 8698e06.
+- [x] Periksa kelengkapan dan perbandingan raster KIR serta stiker untuk 60 barang lintas halaman.
 - [ ] Periksa PDF/cetak Surat dan cetak BMD/stiker terhadap tampilan acuan; jangan ubah format resmi.
 
 ## P1 — Audit fungsional
@@ -29,6 +34,7 @@ Target pemilik: menuntaskan proyek dalam satu bulan masa langganan. Tanggal akhi
 
 ## P2 — Penyelesaian dan serah terima
 - [ ] Dokumentasi sederhana untuk admin, pengaturan akun, pemulihan sandi, perubahan tema, backup dan rollback.
+- [x] Tambahkan panduan tes lokal dan pemeriksaan sintaks serta regresi Node pada workflow PR.
 - [ ] Rapikan instruksi build/test dan tambah validasi otomatis yang relevan tanpa memperkenalkan biaya atau dependensi besar.
 - [ ] Audit final keamanan, responsif, link rusak, performa dan regresi.
 - [ ] Ringkas daftar fitur terverifikasi, batasan yang tersisa, langkah pemilik, status deployment final.
