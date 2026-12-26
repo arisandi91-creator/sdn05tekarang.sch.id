@@ -695,9 +695,9 @@ export default {
           if(!personal||!personal[role])return out(gagal('Hak akses tidak sesuai.'));
           const kode=hex(crypto.getRandomValues(new Uint8Array(32))),hash=await sha('pindah:'+kode),now=Date.now(),asal=await sha('pegawai:'+scope+':'+b.pin);
           const hasil=await db.batch([
-            db.prepare('DELETE FROM akun_pindah WHERE expires<=? OR id=?').bind(now,personal.id),
+            db.prepare('DELETE FROM akun_pindah WHERE expires<=?').bind(now),
             db.prepare('INSERT INTO akun_pindah(kode,id,scope,versi,expires) SELECT ?,a.id,?,a.versi,? FROM akun_pegawai a JOIN akun_sesi s ON s.id=a.id AND s.versi=a.versi WHERE s.token=? AND s.scope=? AND s.expires>? AND a.'+role+'=1').bind(hash,tujuan,now+300000,asal,scope,now),
-            db.prepare('DELETE FROM akun_sesi WHERE id=? AND EXISTS(SELECT 1 FROM akun_pindah WHERE kode=?)').bind(personal.id,hash)
+            db.prepare('DELETE FROM akun_sesi WHERE token=? AND scope=? AND id=? AND EXISTS(SELECT 1 FROM akun_pindah WHERE kode=?)').bind(asal,scope,personal.id,hash)
           ]);
           if(!hasil[1].meta?.changes)return out(gagal('Sesi berakhir. Masuk kembali.'));
           return out({ok:true,kode});
@@ -729,7 +729,7 @@ export default {
             if(typeof b.password_lama!=='string'||b.password_lama.length>1024||personal.hash!==await hashSandi(b.password_lama,personal.hash.split(':')[1]))return out(gagal('Kata sandi lama tidak sesuai.'));
             const changed=await run('UPDATE akun_pegawai SET hash=?,versi=? WHERE id=? AND versi=?',await hashSandi(b.password_baru),crypto.randomUUID(),personal.id,personal.versi);
             if(!changed.meta?.changes)return out(gagal('Akun berubah. Masuk kembali.'));
-            await run('DELETE FROM akun_sesi WHERE id=?',personal.id);
+            await db.batch([db.prepare('DELETE FROM akun_sesi WHERE id=?').bind(personal.id),db.prepare('DELETE FROM akun_pindah WHERE id=?').bind(personal.id)]);
           }else{
             const k='pw',lama=await setelan(k)||'';
             if(!await cekSandi(b.password_lama))return out(gagal('Kata sandi lama tidak sesuai.'));
