@@ -65,17 +65,19 @@ async function siapkan() {
     'CREATE TABLE IF NOT EXISTS link (id INTEGER PRIMARY KEY, nama TEXT, url TEXT, publik INTEGER NOT NULL DEFAULT 1)',
     `CREATE VIEW IF NOT EXISTS rekap_skm AS SELECT tahun, triwulan, COUNT(*) AS responden, ROUND((${[1,2,3,4,5,6,7,8,9].map(i => `AVG(u${i})`).join('+')})/9*25, 2) AS ikm FROM survei GROUP BY tahun, triwulan`
   ].map(q => db.prepare(q)));
-  // kolom baru untuk tabel yang sudah terlanjur dibuat
-  await run('ALTER TABLE pengumuman ADD COLUMN sifat TEXT').catch(() => {});
-  await run('ALTER TABLE pengumuman ADD COLUMN batas TEXT').catch(() => {});
-  await run('ALTER TABLE akun_pegawai ADD COLUMN username TEXT').catch(() => {});
-  const kolomAkun=await semua('PRAGMA table_info(akun_pegawai)');
-  for(const role of ['humas','bos','mutu','layanan']) if(!kolomAkun.some(c=>c.name===role)) {
-    try { await run('ALTER TABLE akun_pegawai ADD COLUMN '+role+' INTEGER NOT NULL DEFAULT 0'); }
-    catch(err) { if(!(await semua('PRAGMA table_info(akun_pegawai)')).some(c=>c.name===role)) throw err; }
+  // Hindari ALTER yang pasti gagal pada skema yang sudah dimigrasikan.
+  for(const [table,columns] of [
+    ['pengumuman',{sifat:'TEXT',batas:'TEXT'}],
+    ['akun_pegawai',{username:'TEXT',humas:'INTEGER NOT NULL DEFAULT 0',bos:'INTEGER NOT NULL DEFAULT 0',mutu:'INTEGER NOT NULL DEFAULT 0',layanan:'INTEGER NOT NULL DEFAULT 0'}],
+    ['link',{publik:'INTEGER NOT NULL DEFAULT 1'}]
+  ]){
+    const existing=await semua('PRAGMA table_info('+table+')');
+    for(const [name,type] of Object.entries(columns)) if(!existing.some(c=>c.name===name)){
+      try { await run('ALTER TABLE '+table+' ADD COLUMN '+name+' '+type); }
+      catch(err) { if(!(await semua('PRAGMA table_info('+table+')')).some(c=>c.name===name)) throw err; }
+    }
   }
   await run('CREATE UNIQUE INDEX IF NOT EXISTS akun_username ON akun_pegawai(username COLLATE NOCASE) WHERE username IS NOT NULL');
-  await run('ALTER TABLE link ADD COLUMN publik INTEGER NOT NULL DEFAULT 1').catch(() => {});
   if (!(await semua("SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'data'")).length) return;
   const lama = await semua('SELECT tabel, id, isi FROM data ORDER BY urut');
   await db.batch([
