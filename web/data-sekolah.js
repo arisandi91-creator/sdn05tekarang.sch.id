@@ -133,7 +133,7 @@ window.hariIniSekolah = () => new Date(tanggalWIB.format(Date.now()) + 'T12:00:0
 // Cache hanya data publik; tidak menyimpan sesi, token, atau respons admin.
 window.ambilDataPublik = (() => {
   const aktif = new Map();
-  const durasi = { aplikasi: 300000, pengumuman_list: 60000, kalender_list: 180000, slider_list: 300000, berita_list: 60000, berita_terbaru: 60000 };
+  const durasi = { aplikasi: 300000, pengumuman_list: 60000, kalender_list: 180000, slider_list: 300000, berita_list: 60000, berita_terbaru: 60000, visi_misi: 300000 };
   return function (jenis, paksaSegar = false) {
     if (!Object.prototype.hasOwnProperty.call(durasi, jenis)) return Promise.reject(Error('Jenis data tidak didukung.'));
     const url = new URL(window.DATA_SEKOLAH.apiLink);
@@ -142,7 +142,7 @@ window.ambilDataPublik = (() => {
       url.searchParams.set('limit', '3');
     } else if (jenis !== 'aplikasi') url.searchParams.set('action', jenis);
     const key = 'sdn05_publik_v1:' + url.href;
-    const valid = data => jenis === 'aplikasi' ? Array.isArray(data) : data && data.ok === true && Array.isArray(data.data);
+    const valid = data => jenis === 'aplikasi' ? Array.isArray(data) : data && data.ok === true && (jenis === 'visi_misi' ? (data.data === null || (typeof data.data?.visi === 'string' && data.data.visi.trim() && Array.isArray(data.data.misi) && data.data.misi.length > 0 && data.data.misi.every(x => typeof x === 'string' && x.trim()))) : Array.isArray(data.data));
     if (aktif.has(key)) return aktif.get(key);
     try {
       const c = !paksaSegar && JSON.parse(sessionStorage.getItem(key) || 'null');
