@@ -21,6 +21,7 @@ Target pemilik: menuntaskan proyek dalam satu bulan masa langganan. Tanggal akhi
 - [ ] Uji perubahan tema sementara secara lokal, lalu kembalikan warna merah dan Inter.
 - [ ] Audit tampilan desktop/HP, navigasi, label, formulir, pesan gagal/sukses, empty state, aksesibilitas dasar.
 - [x] Uji fokus kolom identitas Surat dan bandingkan raster KIR serta dua stiker BMD dengan 8698e06.
+- [x] Periksa kelengkapan dan perbandingan raster KIR serta stiker untuk 60 barang lintas halaman.
 - [ ] Periksa PDF/cetak Surat dan cetak BMD/stiker terhadap tampilan acuan; jangan ubah format resmi.
 
 ## P1 — Audit fungsional

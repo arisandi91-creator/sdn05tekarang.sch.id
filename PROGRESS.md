@@ -54,3 +54,7 @@ Basis kode sebelum dokumen serah terima: main `88599fe53425be210a5f312cec541a311
 - CSS Tailwind yang dirujuk Surat belum ada di checkout. Hasil build 3.4.17 disertakan dengan URL v1. Build ulang identik. Chromium memuat aturan CSS, kolom identitas menerima fokus dan tingginya 48 px pada lebar 1366, 768 dan 390 px.
 - PDF KIR satu barang dan dua stiker dengan data tiruan memuat nama barang. Raster 96 dpi identik dengan 8698e06. Pemeriksaan 33 skrip dan 17 tes Node lulus. Panduan di tests/README.md.
 - Belum deploy. Lanjutkan pengujian dokumen Surat, KIB dan kasus banyak halaman. Login dan Turnstile produksi tidak diuji.
+
+## Cetak banyak halaman — 48b3f45
+- Chromium lokal menghasilkan PDF KIR dan stiker lebih dari satu halaman untuk 60 barang. Semua nama unik muncul tepat sekali per dokumen. Raster seluruh halaman cocok dengan 8698e06. Uji satu barang, tampilan Surat, beranda, 33 skrip dan 17 tes Node juga lulus.
+- Cabang codex/portal-offline tersimpan di GitHub. Belum ada verifikasi deployment. Berikutnya periksa status PR dan kuota Cloudflare sebelum uji produksi, lanjutkan uji KIB dan dokumen Surat lokal.
