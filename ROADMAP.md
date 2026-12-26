@@ -79,3 +79,5 @@ Keputusan terbaru menggantikan rancangan lama yang melibatkan DASI SPJ atau pers
 - [ ] Launching: uji seluruh halaman, izin, login/pindah, privasi, akurasi data dan IKM, noindex/sitemap, link, HP/desktop, cetak, backup/rollback, kuota, subdomain aktif dan dokumen resmi. Catat bukti; jangan mengklaim selesai tanpa uji. Kerjakan batch independen bila ada blocker.
 
 - PR 9 • Fondasi izin 0/1/2 dan sesi terpisah diuji lokal. Lanjutkan uji browser Pemantau, pemulihan dan verifikasi lintas domain setelah konfigurasi disetujui.
+
+- PR 9 • Halaman Transparansi dan API ringkasan diuji lokal. Lanjutkan impor file, riwayat koreksi, kategori dan cakupan SKM.

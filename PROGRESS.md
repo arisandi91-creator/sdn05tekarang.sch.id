@@ -125,3 +125,6 @@ Branch codex/fondasi-ekosistem, draft PR #9. Main dan produksi tidak diubah dala
 
 ## PR 9 • Izin dan sesi (4c3363b)
 D1 lokal dan Turnstile simulasi. 45 uji Node lulus. Suite lokal meliputi CSS, portal, kalender, simpan, tiga lebar layar, KIR dan stiker identik dengan 8698e06 serta tiga ekspor KIB. Uji perpindahan enam aplikasi di API. Belum menguji perpindahan lintas domain nyata. Migrasi memerlukan ADMIN_USERNAME dan ADMIN_TOTP_SECRET serta domain terdaftar sebelum aktivasi. Tanpa keduanya alur baru Super Admin tertutup. Produksi tidak diakses.
+
+## PR 9 • Transparansi (3cb0cf4)
+47 uji Node lulus. Chromium lokal dengan CSS hasil build lulus pada 390/768/1024/1366, filter tahun dan pembeda nihil/belum tersedia. API menyimpan versi ringkasan per tahun/sumber dengan audit atomik. Draf tidak menimpa publikasi. Baru kontrak matriks Mutu dan objek BOS, belum pembacaan PDF utuh atau penyimpanan bukti. Sumber sementara BOS Reguler dan BOS Kinerja. Tanpa deployment.
