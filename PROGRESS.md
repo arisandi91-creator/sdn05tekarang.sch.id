@@ -140,3 +140,6 @@ Suite lokal lulus, 51 uji Node, 56 skrip, Chromium empat panel termasuk fixture 
 
 ## PR 9 • Regresi integrasi (96057da)
 54 tes Node, simulasi Chromium empat panel, Pemantau Surat/BMD dan alur Belutmetik ke BOS lalu kembali lulus. Diperbaiki navigasi fragmen dalam tab, pembaruan template BMD setelah Pemantau tampil dan pengambilan profil ganda. Pada 967dd62 syntax GitHub, pratinjau portal dan BMD lulus, Pages Surat masih gagal dengan symlink. Diganti salinan fisik esurat dari surat dengan uji kesamaan. Gunakan surat sebagai sumber tunggal dan salin ke esurat selama transisi. Tidak mengubah pengaturan Pages atau main.
+
+## PR 9 • Impor BOS (b7d8da8)
+Semua pemeriksaan GitHub dan Pages untuk 6e176f3 lulus. 55 uji Node lulus dan dua PDF sintetis dari ReportLab berhasil dibaca di Chromium dengan pdfjs-dist 5.4.624. Jalankan bash tests/semua.sh /path/jszip.min.js /path/pdfjs-dist/build untuk menyertakan PDF. Worker memvalidasi ulang tabel, menjaga cakupan dan menghitung versi RKAS. Format diterima terbatas pada teks dengan urutan Tahap I, Tahap II, Jumlah, total eksplisit dan penomoran lengkap. Belum diverifikasi pada PDF asli, tabel terpotong atau format alternatif. Tanpa deployment produksi.
