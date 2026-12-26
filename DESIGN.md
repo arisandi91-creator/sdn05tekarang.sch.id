@@ -88,3 +88,8 @@ Berlaku untuk Belutmetik, Kelola Surat dan Kelola BMD. Sumber CSS utama: `web/pa
 
 - Tema layar Surat dan BMD mengikuti token pusat untuk warna utama, warna gelap, warna lembut, garis dan font. Aturan cetak lokal tidak diubah. Warna status/peringatan tetap semantik.
 - Sesi pemulihan admin kedaluwarsa tidak lagi memblokir login normal; kunci lama tetap tidak dapat diklaim ulang. Penerbitan sesi normal memeriksa hash kata sandi yang sudah diverifikasi.
+
+## Ekstensi aplikasi dan portal — 26 Desember 2026
+- Tema pusat, panel, ukuran kontrol, profil dan perpindahan aplikasi juga berlaku untuk BOS, Mutu dan area internal Layanan. Akses publik Layanan bukan layar login. Ikon konsisten, label natural, header portal ramping, footer merah dengan aksen emas, foto asli, buku tamu proporsional. Transparansi pada navigasi publik.
+- Belutmetik sidebar kelompok Utama, Konten Website, Data Sekolah, Aplikasi dan Akses, Sistem. Pertahankan seluruh fungsi lama sampai pengganti teruji; Aplikasi Sekolah dan Akun Pegawai menjadi sumber izin. Tidak ada persetujuan publikasi BOS/Mutu oleh admin. Noindex area internal dan jangan masukkan sitemap; halaman publik Layanan dan Transparansi dapat diindeks.
+- Layanan Digital (direktori aplikasi) dibedakan dari Pelayanan Publik. Survei lama dihapus ketika Layanan siap, tanpa redirect sesuai keputusan pemilik. Ringkasan publik tanpa data pribadi, data mentah atau angka ilustrasi.
