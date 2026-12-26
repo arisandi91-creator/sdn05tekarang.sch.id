@@ -1769,7 +1769,7 @@ function olahDapodik(sheets){
         const hasilLogin = await adminApi('admin_login', { password: pw, turnstile: widgetLogin === undefined ? '' : turnstile.getResponse(widgetLogin) });
         sessionStorage.setItem('sdn05_admin_session', hasilLogin.token);
         $('login').hidden = true;
-        $('dash').hidden = false;
+        $('dash').hidden = false; window.dispatchEvent(new Event('pn-login-ok'));
         muatBerita();
         muatErapor();
       } catch (err) {
@@ -1790,7 +1790,7 @@ function olahDapodik(sheets){
     };
 
     sessionStorage.removeItem('sdn05_admin_pw');
-    if (getPassword()) adminApi('admin_list', { password: getPassword(), tabel: 'berita' }).then(() => { $('login').hidden = true; $('dash').hidden = false; muatBerita(); muatErapor(); }).catch(() => sessionStorage.removeItem('sdn05_admin_session'));
+    if (getPassword()) adminApi('admin_list', { password: getPassword(), tabel: 'berita' }).then(() => { $('login').hidden = true; $('dash').hidden = false; window.dispatchEvent(new Event('pn-login-ok')); muatBerita(); muatErapor(); }).catch(() => sessionStorage.removeItem('sdn05_admin_session'));
   </script>
 <script src="data-sekolah.js?v=4"></script>
 <script>
@@ -1834,6 +1834,6 @@ function olahDapodik(sheets){
   document.querySelector('[data-tab="tab-umum"]').addEventListener('click',muat);
 })();
 </script>
-<script src="panel.js?v=17"></script>
+<script src="panel.js?v=18"></script>
 </body>
 </html>

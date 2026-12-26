@@ -141,6 +141,7 @@ sessionStorage.removeItem('esurat_pin_sdn05tekarang');
             try { sessionStorage.setItem(KUNCI_SESI_PIN, PIN_AKTIF); } catch (e) {}
           }
 
+          window.dispatchEvent(new Event('pn-login-ok'));
           STATE = res;
 
           document.getElementById('badge-nomor-berikutnya').textContent = `Urutan: #${STATE.nomorUrutBerikutnya}`;

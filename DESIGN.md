@@ -71,3 +71,5 @@ Berlaku untuk Belutmetik, Kelola Surat dan Kelola BMD. Sumber CSS utama: `web/pa
 - Turnstile pada login dan konfirmasi pindah aplikasi: ukuran fleksibel mengikuti lebar formulir, bahasa Indonesia, rata tengah, jarak 16 px dari kotak kata sandi dan tombol masuk; tombol 44 px dan teks bantuan berjarak 16 px. Verifikasi tidak dinonaktifkan.
 
 - Pemulihan tampilan setelah pindah aplikasi harus idempoten: putuskan MutationObserver sebelum mengubah atribut yang diamatinya. Muat profil hanya saat transisi login atau fokus dengan pembatas permintaan. Cegah pengiriman login ganda dan batasi permintaan login 20 detik.
+
+- Login sukses menggunakan event eksplisit pn-login-ok, bukan MutationObserver atau fokus jendela. Profil otomatis maksimal sekali per token. Observer tabel dilepas selama pembaruan paginasi agar mutasi sendiri tidak memicu render ulang. Jangan mengulang permintaan API dari perubahan DOM.
