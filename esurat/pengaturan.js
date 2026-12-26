@@ -34,7 +34,26 @@
     q('tab-btn-arsip').parentElement.append(tombol);
     const section=buat('section',{id:'panel-'+nama,className:'tab-panel hidden space-y-6'});
     document.querySelector('main').append(section);
-    keys.forEach(k=>section.append(bagian(k)));
+    if(keys.length===1){section.append(bagian(keys[0]));return;}
+    const nav=buat('div',{className:'flex flex-wrap gap-2'});
+    nav.setAttribute('aria-label','Kategori data master');
+    const items=keys.map(k=>{
+      const content=bagian(k);
+      const button=btn(k==='es_kamus'?'Jenis Surat & Template':'Guru & Tendik',()=>pilih(k));
+      nav.append(button);
+      return {k,content,button};
+    });
+    function pilih(k){
+      for(const item of items){
+        const aktif=item.k===k;
+        item.content.hidden=!aktif;
+        item.content.classList.toggle('hidden',!aktif);
+        item.button.className='px-4 py-2 rounded-xl text-xs sm:text-sm font-bold cursor-pointer '+(aktif?'bg-tema text-white':'border border-slate-200 bg-white text-slate-700');
+        item.button.setAttribute('aria-pressed',String(aktif));
+      }
+    }
+    section.append(nav,...items.map(x=>x.content));
+    pilih(keys[0]);
   }
   function bagian(tabel) {
     const [judul,kolom]=DAFTAR[tabel], master=tabel!=='es_atur';
