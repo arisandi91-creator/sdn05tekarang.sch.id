@@ -799,7 +799,7 @@
     </div>
   </div>
 
-  <script src="app.js?v=4"></script>
+  <script src="app.js?v=5"></script>
   <script>
     const T = {
       pengaduan: ['Pengaduan Masyarakat', ['tiket', 'kategori', 'nama', 'kontak', 'isi', 'anonim', 'status'], 'tanggapan', 0],
@@ -1835,7 +1835,7 @@ function olahDapodik(sheets){
     if(resetTersimpan)tampilReset(resetTersimpan);
     else if (getPassword()) adminApi('admin_list', { password: getPassword(), tabel: 'berita' }).then(() => { $('login').hidden = true; $('dash').hidden = false; window.dispatchEvent(new Event('pn-login-ok')); muatBerita(); muatErapor(); }).catch(() => sessionStorage.removeItem('sdn05_admin_session'));
   </script>
-<script src="data-sekolah.js?v=4"></script>
+<script src="data-sekolah.js?v=6"></script>
 <script>
 (() => {
   const q=id=>document.getElementById(id),pesan=t=>q('pesan-link').textContent=t;

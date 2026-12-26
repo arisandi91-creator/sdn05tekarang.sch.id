@@ -129,8 +129,8 @@ window.cobaGambarLain = function (img, daftarNama, saatGagalSemua) {
 // Cache hanya data publik; tidak menyimpan sesi, token, atau respons admin.
 window.ambilDataPublik = (() => {
   const aktif = new Map();
-  const durasi = { aplikasi: 300000, pengumuman_list: 60000 };
-  return function (jenis) {
+  const durasi = { aplikasi: 300000, pengumuman_list: 60000, kalender_list: 180000, slider_list: 300000 };
+  return function (jenis, paksaSegar = false) {
     if (!Object.prototype.hasOwnProperty.call(durasi, jenis)) return Promise.reject(Error('Jenis data tidak didukung.'));
     const url = new URL(window.DATA_SEKOLAH.apiLink);
     if (jenis !== 'aplikasi') url.searchParams.set('action', jenis);
@@ -138,7 +138,7 @@ window.ambilDataPublik = (() => {
     const valid = data => jenis === 'aplikasi' ? Array.isArray(data) : data && data.ok === true && Array.isArray(data.data);
     if (aktif.has(key)) return aktif.get(key);
     try {
-      const c = JSON.parse(sessionStorage.getItem(key) || 'null');
+      const c = !paksaSegar && JSON.parse(sessionStorage.getItem(key) || 'null');
       if (c && Number.isFinite(c.waktu) && Date.now() >= c.waktu && Date.now() - c.waktu < durasi[jenis] && valid(c.data)) return Promise.resolve(c.data);
     } catch {}
     const task = (async () => {

@@ -27,9 +27,9 @@
   <link rel="stylesheet" href="tailwind-beranda.css">
   <link rel="stylesheet" href="tema.css?v=10">
 
-  <script src="data-sekolah.js?v=5" defer></script>
+  <script src="data-sekolah.js?v=6" defer></script>
   <script src="layout.js?v=9" defer></script>
-  <script src="app.js?v=4" defer></script>
+  <script src="app.js?v=5" defer></script>
 
   <style>
     .agenda-libur { border-left: 4px solid #e11d48; }
@@ -694,9 +694,9 @@ body[data-halaman="beranda"] #beranda-visi{font-family:Inter,system-ui,sans-seri
   </script>
 <style>#slider-kontrol[hidden]{display:none!important}#slider-kontrol button{background:#0009;color:white;border:1px solid #fff8;border-radius:8px;padding:8px 14px;font-size:20px;cursor:pointer}</style>
 <script>
-(async()=>{
+document.addEventListener('DOMContentLoaded', async()=>{
   try{
-    const r=await fetch(WEB_APP_URL+'?action=slider_list').then(r=>r.json());
+    const r=await window.ambilDataPublik('slider_list');
     if(!r.ok||!r.data.length)return;
     const slides=r.data,img=document.getElementById('hero-gambar'),judul=document.getElementById('hero-judul');
     let index=0,paused=matchMedia('(prefers-reduced-motion: reduce)').matches,seq=0;
@@ -709,14 +709,20 @@ body[data-halaman="beranda"] #beranda-visi{font-family:Inter,system-ui,sans-seri
     }
     await tampil(0);
     if(slides.length<2)return;
-    document.getElementById('slider-kontrol').hidden=false;
+    document.getElementById("slider-kontrol").hidden=false;
     document.getElementById('slide-prev').onclick=()=>tampil(index-1);
     document.getElementById('slide-next').onclick=()=>tampil(index+1);
-    document.getElementById('slide-pause').onclick=e=>{paused=!paused;e.currentTarget.textContent=paused?'▶':'Ⅱ';e.currentTarget.setAttribute('aria-label',paused?'Lanjutkan slider':'Jeda slider');};
+    const jeda=document.getElementById('slide-pause');
+    function perbaruiJeda(){
+      jeda.textContent=paused?'▶':'Ⅱ';
+      jeda.setAttribute('aria-label',paused?'Lanjutkan slider':'Jeda slider');
+    }
+    jeda.onclick=()=>{paused=!paused;perbaruiJeda();};
+    perbaruiJeda();
     setInterval(()=>{if(!paused&&!document.hidden)tampil(index+1);},6000);
     let x;img.parentElement.addEventListener('touchstart',e=>{x=e.touches[0].clientX;},{passive:true});img.parentElement.addEventListener('touchend',e=>{const d=e.changedTouches[0].clientX-x;if(Math.abs(d)>60)tampil(index+(d<0?1:-1));},{passive:true});
   }catch{}
-})();
+});
 </script>
 </body>
 </html>

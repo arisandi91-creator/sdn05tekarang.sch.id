@@ -37,40 +37,8 @@ async function adminApi(action, payloadTambahan) {
   return await kirimKeSheets(Object.assign({ action: action }, payloadTambahan || {}));
 }
 
-async function ambilKalenderPendidikan(paksaSegar) {
-  const KUNCI_CACHE = 'sdn05_kalender_cache_v1';
-  const DURASI_CACHE = 3 * 60 * 1000;
-
-  if (!paksaSegar) {
-    try {
-      const mentah = sessionStorage.getItem(KUNCI_CACHE);
-      if (mentah) {
-        const paket = JSON.parse(mentah);
-        if (paket && (Date.now() - paket.waktu) < DURASI_CACHE && paket.hasil) {
-          return paket.hasil;
-        }
-      }
-    } catch (e) {}
-  }
-
-  let hasil;
-  try {
-    const respon = await fetch(WEB_APP_URL + '?action=kalender_list');
-    if (!respon.ok) throw new Error('Gagal memuat kalender.');
-    hasil = await respon.json();
-    if (!hasil.ok) throw new Error(hasil.error || 'Data kalender tidak valid.');
-  } catch (err) {
-    hasil = await kirimKeSheets({ action: 'kalender_list' });
-  }
-
-  try {
-    sessionStorage.setItem(KUNCI_CACHE, JSON.stringify({
-      waktu: Date.now(),
-      hasil: hasil
-    }));
-  } catch (e) {}
-
-  return hasil;
+function ambilKalenderPendidikan(paksaSegar) {
+  return window.ambilDataPublik('kalender_list', paksaSegar);
 }
 
 function formatTanggalHijriah(dateObj, offsetHari, opsiFormat) {
