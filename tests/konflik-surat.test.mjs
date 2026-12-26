@@ -23,7 +23,7 @@ test('two editors cannot overwrite or delete a newer agenda snapshot',()=>{
  }finally{db.close();}
 });
 test('scan update cannot replace existing scan or recreate a deleted agenda',()=>{
- const sql=source.match(/run\('(UPDATE agenda_surat_keluar SET Link_PDF=\? WHERE id=\? AND Status_Kode=\? AND Link_PDF=\?)'/)?.[1];
+ const sql=source.match(/prepare\('(UPDATE agenda_surat_keluar SET Link_PDF=\? WHERE id=\? AND Status_Kode=\? AND Link_PDF=\?)'/)?.[1];
  assert.ok(sql);
  const db=new DatabaseSync(':memory:');
  try{

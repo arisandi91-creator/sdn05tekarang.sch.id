@@ -1,3 +1,4 @@
+import {catatAgenda} from './agenda.mjs';
 import {info,kirim,rekap} from './skm.mjs';
 import {redaksi} from './redaksi.mjs';
 import {pusat} from './pusat.mjs';
@@ -56,6 +57,8 @@ async function siapkan() {
     'CREATE INDEX IF NOT EXISTS akun_sesi_id ON akun_sesi(id)',
     'CREATE TABLE IF NOT EXISTS akun_pindah (kode TEXT PRIMARY KEY,id TEXT NOT NULL,scope TEXT NOT NULL,versi TEXT NOT NULL,expires INTEGER NOT NULL)',
     'CREATE TABLE IF NOT EXISTS admin_attempts (ip TEXT PRIMARY KEY, count INTEGER NOT NULL, expires INTEGER NOT NULL)',
+    'CREATE TABLE IF NOT EXISTS bmd_barang (urut INTEGER PRIMARY KEY, kib TEXT, kode TEXT, nama TEXT, jumlah TEXT, harga TEXT, tanggal TEXT, isi TEXT)',
+    'CREATE TABLE IF NOT EXISTS agenda_permintaan(permintaan TEXT PRIMARY KEY,sidik TEXT NOT NULL,id TEXT NOT NULL)',
     ...schema,
     'CREATE TABLE IF NOT EXISTS link (id INTEGER PRIMARY KEY, nama TEXT, url TEXT, publik INTEGER NOT NULL DEFAULT 1)',
     `CREATE VIEW IF NOT EXISTS rekap_skm AS SELECT tahun, triwulan, COUNT(*) AS responden, ROUND((${[1,2,3,4,5,6,7,8,9].map(i => `AVG(u${i})`).join('+')})/9*25, 2) AS ikm FROM survei GROUP BY tahun, triwulan`
@@ -205,7 +208,13 @@ async function resetAdminSelesai(binding,key,b){
 }
 
 const baris = async t => (await semua(`SELECT * FROM "${tabelD1(t)}" ORDER BY urut DESC`)).map(({ urut, ...r }) => Object.fromEntries(Object.entries(r).map(([k, v]) => [k, v ?? ''])));
-const ambil = async (t, id) => (await baris(t)).find(r => r.id === id);
+const ambil = async (t,id) => {
+  if(typeof id!=='string'||(!Object.hasOwn(K,t)&&!Object.hasOwn(KOLOM_ES,t)))return;
+  const row=(await semua(`SELECT * FROM "${tabelD1(t)}" WHERE id=?`,id))[0];
+  if(!row)return;
+  delete row.urut;
+  return Object.fromEntries(Object.entries(row).map(([k,v])=>[k,v??'']));
+};
 const tulis = (t, r) => sisipBaris(t, r, 'timpa').run();
 const saring = (t, d) => Object.fromEntries(K[t].split(' ').map(k => [k, String(d[k] ?? '')]));
 async function gambar(v, asal) {
@@ -515,6 +524,11 @@ async function kelolaSurat(p, a, asal) {
     throw Error('Sesi terkunci. Masukkan ulang kunci akses.');
   }
   if(actor.surat===2)return {sukses:true,wajibPin:true,pemantau:true,ringkasan:await ringkasanBaca('esurat')};
+  const catat=(aksi,ref)=>audit(db,actor,'esurat',aksi,ref,'berhasil',true);
+  async function tulisAgenda(q,ref){
+    const [result]=await db.batch([q,catat(a,ref)]);
+    return result;
+  }
   const cfg = await atur();
   const kepala = await semua("SELECT p.Nama_Lengkap,p.NIP_NUPTK,p.Pangkat_Golongan FROM master_pegawai p JOIN personel_meta m ON m.id=p.id WHERE m.kelompok='pimpinan' AND UPPER(COALESCE(p.Status_Aktif,'YA'))='YA' ORDER BY m.urutan,p.urut");
   const kepsek = kepala.length===1? kepala[0]:null;
@@ -565,7 +579,7 @@ async function kelolaSurat(p, a, asal) {
     await pesan('es_keluar', id, r);
     try {
       const h = await gas({ aksi: 'surat', templateId, folderId: cfg.ID_FOLDER_SURAT_KELUAR, nama: `${urut}_${r.Jenis_Surat}_${r.Perihal}`, tag, url });
-      await tulis('es_keluar', { id, ...r, Link_PDF: h.linkPdf, Link_Docs: h.linkDocs });
+      await tulisAgenda(sisipBaris('es_keluar', { id, ...r, Link_PDF: h.linkPdf, Link_Docs: h.linkDocs },'timpa'),id);
       return { sukses: true, nomorSurat: nomor, tanggalSurat: tglIndo, modeTte: qr ? 'TTE-QR' : 'BASAH', urlVerifikasi: url, linkDocs: h.linkDocs, linkPdf: h.linkPdf };
     } catch (err) {
       await hapusBaris('es_keluar', id);
@@ -590,7 +604,7 @@ async function kelolaSurat(p, a, asal) {
     if(p.tabel==='es_atur'&&['NAMA_KEPSEK','NIP_KEPSEK','PANGKAT_KEPSEK'].includes(lama?.Key))throw Error('Data kepala sekolah dikelola melalui Belutmetik.');
     if (a === 'es_master_hapus') {
       if (p.tabel === 'es_atur') throw Error('Pengaturan sistem tidak bisa dihapus.');
-      await hapusBaris(p.tabel, p.id);
+      await tulisAgenda(db.prepare('DELETE FROM '+tabelD1(p.tabel)+' WHERE id=?').bind(p.id),p.id);
       return { ok: true };
     }
     if (p.tabel === 'es_atur' && !lama) throw Error('Pilih pengaturan yang akan diubah.');
@@ -598,7 +612,7 @@ async function kelolaSurat(p, a, asal) {
     for (const k of kolom) if (p.data?.[k] !== undefined) r[k] = String(p.data[k]).trim();
     if (p.tabel === 'es_kamus') r.ID_Template_Docs = (r.ID_Template_Docs || '').match(/\/d\/([\w-]+)/)?.[1] || r.ID_Template_Docs || '';
     if (p.tabel !== 'es_atur' && !r[kolom[0]]) throw Error('Nama wajib diisi.');
-    await tulis(p.tabel, r);
+    await tulisAgenda(sisipBaris(p.tabel,r,'timpa'),r.id);
     return { ok: true, id: r.id };
   }
   if (a === 'es_hapus' || a === 'es_ubah') {
@@ -607,11 +621,11 @@ async function kelolaSurat(p, a, asal) {
     if(!lama||p.versiData!==await versiAgenda(p.tabel,lama))return konflikAgenda();
     const {sql,nilai}=syaratAgenda(p.tabel,lama),t=tabelD1(p.tabel);
     let hasil;
-    if(a==='es_hapus')hasil=await run(`DELETE FROM "${t}" WHERE ${sql}`,...nilai);
+    if(a==='es_hapus')hasil=await tulisAgenda(db.prepare(`DELETE FROM "${t}" WHERE ${sql}`).bind(...nilai),p.id);
     else{
       const k=BOLEH[p.tabel].filter(k=>p.data?.[k]!==undefined);
       if(!k.length)return {ok:true};
-      hasil=await run(`UPDATE "${t}" SET ${k.map(x=>`"${x}"=?`).join(',')} WHERE ${sql}`,...k.map(x=>String(p.data[x])),...nilai);
+      hasil=await tulisAgenda(db.prepare(`UPDATE "${t}" SET ${k.map(x=>`"${x}"=?`).join(',')} WHERE ${sql}`).bind(...k.map(x=>String(p.data[x])),...nilai),p.id);
     }
     return hasil.meta?.changes?{ok:true}:konflikAgenda();
   }
@@ -640,7 +654,7 @@ async function kelolaSurat(p, a, asal) {
       Tanggal_Surat: tgl(p.tanggalSurat), Jenis_Surat: p.kelompok || 'Surat Manual', Tujuan_Penerima: nama[i], Perihal: p.perihal,
       Penandatangan: cfg.NAMA_KEPSEK || '-', Status_Kode: 'Manual', Link_PDF: '-', Link_Docs: '-', Timestamp: kini, cek: ''
     }));
-    try { await db.batch(rows.map(r => sisipBaris('es_keluar', r))); }
+    try { await db.batch([...rows.map(r => sisipBaris('es_keluar', r)),catat(a,rows[0].id)]); }
     catch { throw Error('Nomor sudah dipakai. Segarkan lalu coba lagi.'); }
     return { ok: true, nomor: rows.map(r => r.Nomor_Surat) };
   }
@@ -649,29 +663,10 @@ async function kelolaSurat(p, a, asal) {
     if (!r || !p.fileBase64) throw Error('Pilih surat dan file scan.');
     if(r.Status_Kode!=='Manual'||r.Link_PDF!=='-')return konflikAgenda();
     const link=await unggah(cfg.ID_FOLDER_ARSIP_DIGITAL,r.No_Urut);
-    const hasil=await run('UPDATE agenda_surat_keluar SET Link_PDF=? WHERE id=? AND Status_Kode=? AND Link_PDF=?',link,r.id,'Manual','-');
+    const hasil=await tulisAgenda(db.prepare('UPDATE agenda_surat_keluar SET Link_PDF=? WHERE id=? AND Status_Kode=? AND Link_PDF=?').bind(link,r.id,'Manual','-'),r.id);
     return hasil.meta?.changes?{ok:true}:konflikAgenda();
   }
-  if (a === 'es_masuk') {
-    const n = tiga((await baris('es_masuk')).length + 1), no = `SM-${n}/${tahunIni}`;
-    const link = await unggah(cfg.ID_FOLDER_SURAT_MASUK, n) || '-';
-    await pesan('es_masuk', 'sm-' + crypto.randomUUID(), {
-      No_Agenda: no, Tanggal_Diterima: tgl(p.tanggalDiterima), Nomor_Surat_Asal: p.nomorSuratAsal || '-', Tanggal_Surat_Asal: tgl(p.tanggalSuratAsal),
-      Instansi_Pengirim: p.instansiPengirim || '-', Perihal: p.perihal || '-', Disposisi: p.disposisi || 'Menunggu Disposisi Kepala Sekolah',
-      Status_Tindak_Lanjut: p.statusTindakLanjut, Link_File_Arsip: link, Timestamp: kini
-    });
-    return { sukses: true, noAgenda: no, linkFile: link };
-  }
-  if (a === 'es_arsip') {
-    const tahun = String(p.tahun || tahunIni), kode = `ARS-${tahun}-${tiga((await baris('es_arsip')).length + 1)}`;
-    const link = await unggah(cfg.ID_FOLDER_ARSIP_DIGITAL, kode) || '-';
-    await pesan('es_arsip', 'ar-' + crypto.randomUUID(), {
-      Kode_Arsip: kode, Tahun: tahun, Kategori: p.kategori, Judul_Dokumen: p.judulDokumen || '-',
-      Keterangan: [p.nomorDokumen && 'No: ' + p.nomorDokumen, p.tanggalDokumen && 'Tgl: ' + tgl(p.tanggalDokumen), p.keterangan].filter(Boolean).join(' · ') || '-',
-      Link_File: link, Waktu_Input: kini
-    });
-    return { sukses: true, kodeArsip: kode, linkFile: link };
-  }
+  if(a==='es_masuk'||a==='es_arsip')return catatAgenda(db,actor,p,{tahunIni,tgl,kini,unggah,cfg,sha});
   throw Error('Perintah tidak dikenali.');
 }
 
@@ -702,12 +697,12 @@ async function bmd(b) {
   const actor=await akunPribadi(b.pin,'bmd');
   if(actor&&actor.bmd!==1&&b.aksi!=='muat')return gagal('Pemantau hanya dapat membaca laporan.');
   if (!actor) return { error: 'Kunci akses salah.' };
-  await run('CREATE TABLE IF NOT EXISTS bmd_barang (urut INTEGER PRIMARY KEY, kib TEXT, kode TEXT, nama TEXT, jumlah TEXT, harga TEXT, tanggal TEXT, isi TEXT)');
   if(actor.bmd===2)return {pemantau:true,ringkasan:await ringkasanBaca('bmd')};
   const rev = Number(await setelan('bmd_rev') || 0);
-  const barang = (await semua('SELECT isi FROM bmd_barang ORDER BY urut')).map(x => JSON.parse(x.isi));
   const ttd = JSON.parse(await setelan('bmd_ttd') || 'null')||{};
   if(b.aksi==='penandatangan')return {ttd:await penandatanganBmd({...ttd,...(typeof b.bendaharaId==='string'?{bendaharaId:b.bendaharaId}:{})})};
+  if(b.aksi==='muat' && b.revDikenal===rev)return {rev,tetap:true,ttd:await penandatanganBmd(ttd)};
+  const barang = (await semua('SELECT isi FROM bmd_barang ORDER BY urut')).map(x => JSON.parse(x.isi));
   if (b.aksi === 'muat') return { rev, barang, ttd:await penandatanganBmd(ttd) };
   if (b.aksi !== 'simpan' || !Array.isArray(b.barang)) return { error: 'Perintah tidak dikenali.' };
   const fingerprint=await sha(JSON.stringify([actor.id,b.rev,b.barang,b.ttd?.tempat,b.ttd?.bendaharaId]));
@@ -720,8 +715,11 @@ async function bmd(b) {
   const hasil = await db.batch([
     db.prepare("INSERT OR REPLACE INTO setelan(k,v) SELECT 'bmd_cadangan',? WHERE "+guard).bind(JSON.stringify(barang),expected),
     db.prepare('DELETE FROM bmd_barang WHERE '+guard).bind(expected),
-    ...b.barang.map(x => db.prepare('INSERT INTO bmd_barang (kib, kode, nama, jumlah, harga, tanggal, isi) SELECT ?, ?, ?, ?, ?, ?, ? WHERE '+guard)
-      .bind(...[x.j, x.aset, x.nama, x.jumlah, x.harga, x.tgl].map(v => String(v ?? '')), JSON.stringify(x),expected)),
+    db.prepare(`INSERT INTO bmd_barang (kib,kode,nama,jumlah,harga,tanggal,isi)
+      SELECT json_extract(value,'$[0]'),json_extract(value,'$[1]'),json_extract(value,'$[2]'),
+             json_extract(value,'$[3]'),json_extract(value,'$[4]'),json_extract(value,'$[5]'),json_extract(value,'$[6]')
+      FROM json_each(?) WHERE `+guard+' ORDER BY key')
+      .bind(JSON.stringify(b.barang.map(x=>[...[x.j,x.aset,x.nama,x.jumlah,x.harga,x.tgl].map(v=>String(v??'')),JSON.stringify(x)])),expected),
     db.prepare("INSERT OR REPLACE INTO setelan(k,v) SELECT 'bmd_ttd',? WHERE "+guard).bind(JSON.stringify({tempat:String(b.ttd?.tempat||'').slice(0,200),bendaharaId:String(b.ttd?.bendaharaId||'').slice(0,100)}),expected),
     db.prepare("INSERT OR REPLACE INTO setelan(k,v) SELECT 'bmd_permintaan',? WHERE "+guard).bind(fingerprint,expected),
     db.prepare("INSERT OR REPLACE INTO setelan(k,v) SELECT 'bmd_rev',? WHERE "+guard).bind(String(rev + 1),expected),

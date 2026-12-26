@@ -508,6 +508,13 @@ sessionStorage.removeItem('esurat_pin_sdn05tekarang');
     }
 
     let sedangMenyimpan = false;
+    const permintaanAgenda = {};
+    for (const id of ['form-surat-masuk','form-arsip']) {
+      const baru = () => { permintaanAgenda[id] = crypto.randomUUID(); };
+      document.getElementById(id).addEventListener('input',baru);
+      document.getElementById(id).addEventListener('reset',baru);
+      baru();
+    }
 
     async function prosesSimpanSuratMasuk(e) {
       e.preventDefault();
@@ -517,6 +524,7 @@ sessionStorage.removeItem('esurat_pin_sdn05tekarang');
       try {
         const fileData = await bacaFileBase64(document.getElementById('masuk-file'));
         const payload = {
+          permintaan: permintaanAgenda['form-surat-masuk'],
           pin: PIN_AKTIF,
           tanggalDiterima: document.getElementById('masuk-tgl-terima').value,
           tanggalSuratAsal: document.getElementById('masuk-tgl-surat').value,
@@ -561,6 +569,7 @@ sessionStorage.removeItem('esurat_pin_sdn05tekarang');
       try {
         const fileData = await bacaFileBase64(document.getElementById('arsip-file'));
         const payload = {
+          permintaan: permintaanAgenda['form-arsip'],
           pin: PIN_AKTIF,
           tahun: document.getElementById('arsip-tahun').value,
           kategori: document.getElementById('arsip-kategori').value,

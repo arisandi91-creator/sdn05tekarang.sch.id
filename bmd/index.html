@@ -187,7 +187,8 @@ function sinkron(paksa=false){
   if(data.kotor||!amanTarik())return;
   try{
    if(!siapData){$('#angka').setAttribute('aria-busy','true');status('Mengambil data dari database...');}
-   const j=await api({aksi:'muat'});
+   const j=await api({aksi:'muat',revDikenal:siapData?data.rev:null});
+   if(j.tetap&&siapData&&data.rev===j.rev)j.barang=data.barang;
    if(j.pemantau){mulaiSinkron=false;$('main').inert=false;$('#kunci').hidden=true;window.dispatchEvent(new Event('pn-login-ok'));return window.tampilPemantau(j.ringkasan)}
    if(!Array.isArray(j.barang)||!Number.isInteger(j.rev))throw Error('Respons database tidak valid.');
    if(data.kotor||!amanTarik())return;
