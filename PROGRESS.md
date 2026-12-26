@@ -49,3 +49,8 @@ Basis kode sebelum dokumen serah terima: main `88599fe53425be210a5f312cec541a311
 - Sinkron BMD membatasi baca biasa 60 detik, termasuk pemicu fokus dan tab terlihat. Saat online kembali bisa memaksa sinkron. Penjaga e-Rapor membaca D1 sekali per permintaan yang mencapai handler, sebelum meneruskan ke asal bila buka. Tidak ada kesimpulan kuota produksi.
 - Node 22 memeriksa 33 skrip. 17 tes lulus (6 publik, 3 BMD, 8 e-Rapor). Build CSS lulus dengan peringatan basis data Browserslist lama. Lihat tests/README.md. Workflow PR diperbarui, belum dijalankan di GitHub. Chromium dijalankan terpisah.
 - Belum deploy atau mengakses aplikasi produksi. Berikutnya verifikasi integrasi dan cetak lokal, lalu metadata deployment dan kuota saat tersedia.
+
+## Surat dan cetak BMD — 177e096
+- CSS Tailwind yang dirujuk Surat belum ada di checkout. Hasil build 3.4.17 disertakan dengan URL v1. Build ulang identik. Chromium memuat aturan CSS, kolom identitas menerima fokus dan tingginya 48 px pada lebar 1366, 768 dan 390 px.
+- PDF KIR satu barang dan dua stiker dengan data tiruan memuat nama barang. Raster 96 dpi identik dengan 8698e06. Pemeriksaan 33 skrip dan 17 tes Node lulus. Panduan di tests/README.md.
+- Belum deploy. Lanjutkan pengujian dokumen Surat, KIB dan kasus banyak halaman. Login dan Turnstile produksi tidak diuji.
