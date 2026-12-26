@@ -5,7 +5,7 @@ import { dirname, resolve, relative, posix } from 'node:path';
 import { fileURLToPath } from 'node:url';
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'..');
 const output=resolve(root,'dist/worker');
-const allowed=new Set(['worker','layanan','bos','mutu']);
+const allowed=new Set(["belutmetik","bos","layanan","mutu","worker"]);
 const files=new Map();
 async function visit(name){
   if(!/^[a-zA-Z0-9_-]+\/[a-zA-Z0-9_-]+\.(?:js|mjs)$/.test(name)||!allowed.has(name.split('/')[0]))throw Error('Modul tidak diizinkan: '+name);
