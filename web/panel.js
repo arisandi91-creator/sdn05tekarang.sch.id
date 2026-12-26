@@ -45,7 +45,7 @@
   .pn-form h1{font:800 20px/1.35 Inter,system-ui,sans-serif!important;color:#0f172a;margin:4px 0!important;padding:0!important;border:0!important;text-transform:none!important}
   .pn-form h1::after{display:none!important}
   .pn-form h1+p{font-size:13px;color:#64748b;margin:0 0 18px}
-  .pn-form label{display:block;font:700 12px Inter,system-ui,sans-serif!important;color:#334155;text-align:left;margin:0 0 6px!important}
+  .pn-form label{display:block;font:700 12px/1.45 Inter,system-ui,sans-serif!important;color:#334155;text-align:left;margin:0 0 8px!important}
   .pn-form input[type=password]{box-sizing:border-box;width:100%!important;text-align:center;font-size:18px!important;letter-spacing:.2em;padding:12px!important;border:1px solid #cbd5e1!important;border-radius:12px!important;background:#fff!important}
   .pn-form button{display:block;box-sizing:border-box;width:100%!important;margin:16px 0 0!important;padding:13px!important;border:0;border-radius:12px!important;background:var(--tema,#991b1b)!important;color:#fff!important;font:700 14px Inter,system-ui,sans-serif!important;cursor:pointer}
   .pn-bulan{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border:1px solid #cbd5e1;border-radius:10px;background:#fff;cursor:pointer;margin:0;color:#991b1b}
@@ -61,7 +61,6 @@
     body.pn-admin .pn-menu button:is(.aktif,.bg-tema,.on){background:#ffffff22!important;color:#fff!important;box-shadow:inset 3px 0 #f0c766}
     body.pn-admin .pn-menu button svg{width:19px;height:19px;flex:none}
     body.pn-admin .pn-isi{background:#f8fafc;box-sizing:border-box;min-height:calc(100vh - 104px)}
-    body.pn-admin .pn-isi :is(input:not([type=checkbox]):not([type=radio]):not([type=hidden]),select){box-sizing:border-box;min-height:var(--pn-input);border-radius:var(--pn-radius);max-width:100%}
     body.pn-admin .pn-isi :is(button,a):focus-visible{outline:2px solid #d4a72c;outline-offset:2px}
     body.pn-admin .pn-isi button:disabled{opacity:.55;cursor:not-allowed}
     @media(max-width:900px){body.pn-admin .pn-badan.buka .pn-sisi{width:100%}body.pn-admin .pn-badan.buka .pn-menu{position:static;max-height:none}body.pn-admin .pn-isi{width:100%;padding:16px}.pn-badan.tutup.buka .pn-sisi{display:block}}
@@ -225,7 +224,7 @@
     .pn-avatar{width:64px;height:64px;flex:0 0 64px;border-radius:50%;overflow:hidden;background:#fef2f2;color:#991b1b;display:grid;place-items:center}
     .pn-profil .pn-profil-info b{display:block;font-size:16px}
     .pn-profil .pn-profil-info p,.pn-profil .pn-profil-note{font-size:13px;color:#64748b;margin:4px 0;overflow-wrap:anywhere}
-    .pn-profil .pn-sandi-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+    .pn-profil .pn-sandi-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--ui-field-gap,16px)}
     .pn-profil label{display:block;font-size:13px;font-weight:700;margin:0}
     .pn-profil input{display:block;width:100%;box-sizing:border-box;border:1px solid #cbd5e1;background:#fff;border-radius:10px;height:44px;padding:10px;margin:8px 0 0;font:inherit}
     .pn-profil .pn-save{margin-top:16px;min-height:44px;padding:10px 16px;background:#b91c1c;color:#fff;border:0;border-radius:10px;font-weight:700;cursor:pointer}
@@ -234,7 +233,7 @@
     .pn-profil .pn-profil-footer .pn-keluar{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:10px 16px;border:1px solid #fecaca;border-radius:10px;background:#fef2f2;color:#991b1b;font:700 13px/1.4 Inter,system-ui,sans-serif;cursor:pointer;margin:0;width:auto}
     .pn-profil .pn-profil-footer .pn-keluar.hidden{display:none}
     .pn-profil .pn-profil-footer .pn-keluar svg{width:18px;height:18px;flex:none}
-    .pn-masuk .pn-form #login-nip{height:48px;width:100%;box-sizing:border-box;border:1px solid #cbd5e1;border-radius:10px;padding:10px;font-size:14px;text-align:left;margin:4px 0 12px!important;background:#fff}
+    .pn-masuk .pn-form #login-nip{height:48px;width:100%;box-sizing:border-box;border:1px solid #cbd5e1;border-radius:10px;padding:10px;font-size:14px;text-align:left;margin:0 0 16px!important;background:#fff}
     @media(max-width:640px){.pn-profil{padding:18px}.pn-profil .pn-sandi-grid{grid-template-columns:1fr}}
   `));
   const svgUser='<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/></svg>';

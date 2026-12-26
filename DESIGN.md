@@ -2,7 +2,7 @@
 
 ## Identitas
 - Merah #B91C1C, merah gelap #991B1B, putih #FFFFFF, latar netral #F1F5F9, teks #1F2937.
-- Inter dengan fallback system-ui; judul sans-serif, kartu 8–12 px, kontrol sentuh utama minimal 44 px.
+- Inter dengan fallback system-ui; judul sans-serif; gunakan standar ukuran dan jarak di bawah.
 - Gunakan foto sekolah asli dan logo pusat https://sdn05tekarang.sch.id/img/logo.webp.
 
 ## Bahasa
@@ -18,3 +18,39 @@
 - Jangan mengubah fungsi, data, atau format cetak saat revisi visual.
 - SEO hanya untuk halaman publik; canonical dan metadata berbagi harus sesuai URL. Jangan memasukkan halaman internal ke sitemap.
 - Build Tailwind lokal harus diuji sebelum CDN dilepas. Ukur performa sebelum dan sesudah.
+
+## Standar antarmuka aplikasi internal
+
+Berlaku untuk Belutmetik, Kelola Surat dan Kelola BMD. Sumber CSS utama: `web/panel-ui.css` (dimuat pada ketiga aplikasi); kerangka header, sidebar, login dan profil bersama: `web/panel.js`. DASI Guru dikelola di repositori terpisah.
+
+| Komponen | Standar |
+| --- | --- |
+| Label ke input/select/textarea/file | 8 px |
+| Antara dua field atau baris grid | 16 px |
+| Jarak horizontal antar kolom | 16 px |
+| Antara bagian/kartu | 24 px |
+| Jarak antartombol | 8 px |
+| Padding kartu | 20 px desktop, 16 px HP |
+| Input, select, tanggal, file | minimal 44 px |
+| Tombol utama/sekunder | minimal 44 px |
+| Tombol aksi tabel | minimal 36 px |
+| Textarea | minimal 88 px, dapat diperbesar vertikal |
+| Radius kontrol | 10 px |
+| Radius kartu | 12 px |
+| Font isi field | Inter/system-ui, 16 px; file 14 px |
+| Font label | 14 px, semibold/bold, line-height 1.45 |
+
+### Tata letak
+- Satu field terdiri dari label dan kontrol. Gunakan gap 8 px, bukan margin yang terakumulasi. Field berikutnya dimulai 16 px setelah kontrol sebelumnya, termasuk transisi dari judul/isian penuh ke grid berikutnya.
+- Label dan input pada baris yang sama harus sejajar. Gunakan grid dengan `minmax(0,1fr)` atau kolom responsif, bukan lebar berdasarkan panjang placeholder. URL, pencarian, nomor, tanggal, sandi dan unggah mengikuti font serta kotak yang sama.
+- Desktop: 2–4 kolom sesuai panjang konten; profil sandi 3 kolom. Pada lebar layar <=640 px, field formulir ditumpuk menjadi satu kolom. Tabel boleh scroll horizontal tanpa membuat seluruh halaman melebar.
+- Checkbox dan radio tetap berukuran wajar dengan jarak teks 8 px; jangan memberi tinggi atau lebar input teks pada keduanya.
+- Tombol dalam toolbar sejajar; aksi utama merah, sekunder netral, hapus warna merah lembut. Status disabled harus jelas. Foto kosong dan pesan kosong tidak mengambil ruang.
+- Header dan sidebar seragam. Profil di kanan atas memuat identitas, perubahan kata sandi dan keluar; Pengaturan di sidebar hanya untuk pengaturan aplikasi.
+
+### Penerapan dan validasi
+- Gunakan token `--ui-label-gap`, `--ui-field-gap`, `--ui-section-gap`, `--ui-action-gap`, `--ui-control-height`, `--ui-action-height`, `--ui-radius`, `--ui-card-radius`, dan `--ui-card-padding` dari CSS pusat. Jangan membuat aturan jarak berbeda untuk tiap menu tanpa alasan.
+- Aturan panel berlaku khusus layar (`@media screen`). Jangan mengubah hasil cetak KIB/KIR, stiker, surat, template Google Docs, atau ekspor Excel.
+- Uji semua tab: Berita, Pengumuman, Kalender, Impor Dapodik, Personel, Slider, Aplikasi, Rekap Layanan, Akun dan Pengaturan; Surat keluar/masuk, Agenda, Arsip, Manual, Master, Pengaturan; Ringkasan BMD, Kode, Barang, Kwitansi, Satu barang, Ruangan, Dokumen, Pengaturan; juga login dan profil.
+- Verifikasi minimal pada lebar 1366 px, 768 px, 390 px, zoom 125%, fokus keyboard, label panjang, input tanggal, file, dropdown, validasi, loading dan error. Pemeriksaan sintaks tidak menggantikan uji browser.
+- Naikkan versi URL CSS/JS bersama saat mengubahnya. Pastikan aset pusat tersedia dan ketiga Pages selesai deploy sebelum menyatakan perubahan aktif.

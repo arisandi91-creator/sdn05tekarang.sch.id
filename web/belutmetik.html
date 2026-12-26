@@ -409,9 +409,8 @@
     border-radius:8px;margin:0 4px 0 0;vertical-align:middle;
   }
   #dash .panel-tab button:disabled{opacity:.55;cursor:not-allowed}
-  #tab-kalender .grid-agenda{grid-template-columns:repeat(4,minmax(0,1fr));align-items:start;margin-top:16px;gap:16px}
-   #tab-kalender .grid-agenda label{display:block;margin:0 0 8px;font-size:.875rem;line-height:1.4}
-  #tab-kalender .grid-agenda :is(input,select){box-sizing:border-box;width:100%;min-width:0;height:44px;margin:0;font-size:.95rem}
+  #tab-kalender .grid-agenda{grid-template-columns:repeat(4,minmax(0,1fr))}
+  #tab-kalender .grid-agenda :is(input,select){width:100%}
   #tab-kalender .grid-agenda>div{min-width:0}
   @media(max-width:1350px){#tab-kalender .grid-agenda{grid-template-columns:repeat(2,minmax(0,1fr))}}
   @media(max-width:600px){#tab-kalender .grid-agenda{grid-template-columns:1fr}}
@@ -422,17 +421,9 @@
 #dash .panel-tab .grid-2{gap:16px}
 #dash .panel-tab .grid-2>div,#dash .panel-tab .grid-2>label{min-width:0}
 #dash #app-form .grid-2{grid-template-columns:repeat(2,minmax(0,1fr))}
-#dash #app-form :is(#app-nama,#app-url){display:block;box-sizing:border-box;width:100%;min-width:0;min-height:44px;padding:10px 14px;border:1px solid #cbd5e1;border-radius:10px;background:#fff;color:#1e293b;font:400 16px/1.4 Inter,system-ui,sans-serif;margin:8px 0 0}
-#dash #app-form :is(#app-nama,#app-url)::placeholder{font:inherit;color:#94a3b8}
-#dash #app-form :is(#app-nama,#app-url):focus{outline:none;border-color:#991b1b;box-shadow:0 0 0 3px #991b1b14}
-#dash #app-form #app-url[readonly]{background:#f8fafc;color:#475569}
 #dash #daftar-link td:nth-child(2){overflow-wrap:anywhere}
 @media(max-width:640px){#dash #app-form .grid-2{grid-template-columns:minmax(0,1fr)}}
 #dash .panel-tab label{line-height:1.45}
-#dash .panel-tab label:not(.data-check):not(.cek-email)>:is(input:not([type=checkbox]):not([type=radio]),select,textarea){display:block;margin-top:8px}
-#dash .panel-tab label[for]+:is(input:not([type=checkbox]),select,textarea){margin-top:8px}
-#dash .panel-tab .grid-2 label{margin-top:0}
-#dash .panel-tab .grid-2 :is(input,select){margin-bottom:0}
 #dash .panel-tab :is(input[type=date],select){padding-right:12px}
 #dash .panel-tab .filter-bulan{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;background:#fff;border:1px solid var(--garis);border-radius:12px;padding:12px 16px;margin-top:16px}
 #dash .panel-tab .filter-bulan label{margin:0}
@@ -455,6 +446,7 @@
   #tb button { display: none; }
   @page { size: A4 landscape; margin: 10mm; }
 </style>
+  <link rel="stylesheet" href="panel-ui.css?v=1">
 </head>
 <body class="admin">
 
@@ -562,7 +554,7 @@
 
         <label for="b-foto-file">Foto Berita (Unggah dari HP/Laptop atau isi link di bawah)</label>
         <input type="file" id="b-foto-file" accept="image/*">
-        <input type="text" id="b-gambar" placeholder="Atau tempel tautan gambar (opsional)" style="margin-top:8px;">
+        <input type="text" id="b-gambar" aria-label="Tautan gambar (opsional)" placeholder="Atau tempel tautan gambar (opsional)">
 
         <div class="pratinjau-foto" id="wadah-pratinjau-foto" hidden>
           <img id="img-pratinjau-foto" src="" alt="Pratinjau Foto Berita">
@@ -1858,6 +1850,6 @@ function olahDapodik(sheets){
   document.querySelector('[data-tab="tab-umum"]').addEventListener('click', muat);
 })();
 </script>
-<script src="panel.js?v=11"></script>
+<script src="panel.js?v=12"></script>
 </body>
 </html>

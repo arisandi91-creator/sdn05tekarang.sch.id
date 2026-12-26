@@ -49,12 +49,6 @@ main .rounded-2xl{border-radius:12px}main .rounded-xl{border-radius:8px}.input-b
 @media(max-width:640px){.input-baku{font-size:16px}}
 
 @media screen{
-main .input-baku{box-sizing:border-box;border-radius:10px;padding:10px 12px;line-height:1.4;min-width:0}
-main input.input-baku:not([type=checkbox]):not([type=radio]),main select.input-baku{min-height:44px}
-main textarea.input-baku{min-height:76px;resize:vertical}
-main label{line-height:1.45}
-main label+.input-baku{margin-top:4px}
-main label>.input-baku{display:block;margin-top:8px}
 main form button[type=submit],main form button[type=reset]{min-height:44px;border-radius:10px;font-size:.875rem;line-height:1.35}
 main table :is(button,a){display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:7px 11px;border-radius:8px;line-height:1.25;box-sizing:border-box}
 main .grid>*{min-width:0}
