@@ -111,4 +111,4 @@ Keputusan terbaru menggantikan rancangan lama yang melibatkan DASI SPJ atau pers
 - [ ] Sesuaikan kode PR #9 dengan kebijakan password-only Super Admin (tetap Turnstile), identitas internal otomatis, tanpa ADMIN_USERNAME/ADMIN_TOTP_SECRET sebagai prasyarat. Hilangkan kebutuhan input username/kode autentikator dari login dan transfer admin, pertahankan akun dan alur pegawai. Uji seluruh jalur, isolasi aktor/scope, recovery, rate limit dan audit. Jangan mengaktifkan 2FA sebelum pemilik meminta. Tidak menyentuh konfigurasi produksi.
 
 ## Tampilan global
-- [ ] Uji pengaturan Tampilan Belutmetik, publikasi tema global, cache/fallback, isolasi akses, kontrak stylesheet dan perubahan tema di portal serta tujuh panel dengan browser; uji cetak resmi dan kuota sebelum aktivasi.
+- [ ] Uji pengaturan Tampilan Belutmetik, publikasi dua tema independen Website/Aplikasi, cache/fallback, isolasi akses, kontrak stylesheet dan perubahan tema di portal serta tujuh panel dengan browser; uji cetak resmi dan kuota sebelum aktivasi.

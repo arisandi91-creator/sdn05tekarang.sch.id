@@ -22,3 +22,12 @@ test('token sidebar, warna dan ukuran berada di satu sumber',()=>{
   assert.doesNotMatch(read(p),/background:\s*#8f171b/);
  }
 });
+
+test('cakupan HTML membedakan website dan aplikasi termasuk Belutmetik lama dan Layanan publik',()=>{
+ for(const p of ['web/belutmetik.html','bmd/index.html','surat/index.html','esurat/index.html','operasional/panel.html','layanan/index.html'])
+  assert.match(read(p),/<html[^>]*data-tema="aplikasi"/,p);
+ for(const p of ['web/index.html','web/profil.html','web/berita.html','web/layanan.html','web/transparansi.html'])
+  assert.doesNotMatch(read(p),/<html[^>]*data-tema="aplikasi"/,p);
+ assert.match(read('web/belutmetik.html'),/Tema Website/);
+ assert.match(read('web/belutmetik.html'),/Tema Aplikasi/);
+});

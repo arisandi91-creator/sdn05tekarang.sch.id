@@ -2,7 +2,7 @@ import {catatAgenda} from './agenda.mjs';
 import {info,kirim,rekap} from './skm.mjs';
 import {redaksi} from './redaksi.mjs';
 import {pusat} from './pusat.mjs';
-import {bacaTema,simpanTema,cssTema} from './tema.mjs';
+import {bacaTema,simpanTema,cssPublik} from './tema.mjs';
 import {laporan,publik} from './laporan.mjs';
 import {schema,permissions,labels,audit,admin,adminOrigin,logs,pindahAdmin,terbitAdmin,ambilAdmin} from './kendali.mjs';
 const kesiapanDB = new WeakMap();
@@ -314,7 +314,7 @@ async function aksi(b, asal) {
   if (a === 'slider_list') return {ok:true,data:await semua('SELECT id,judul,gambar,urutan FROM slider WHERE aktif=1 ORDER BY urutan,id LIMIT 5')};
   if (!await sesiValid(b.password)) return gagal('Sesi login tidak berlaku. Silakan masuk kembali.');
   if(['admin_pusat','admin_evaluasi','admin_cadangan_bmd','admin_sesi','admin_cabut_sesi'].includes(a))return pusat(db,b);
-  if(a==='admin_tema_baca')return bacaTema(db);
+  if(a==='admin_tema_baca')return bacaTema(db,b.scope);
   if(a==='admin_tema_simpan')return simpanTema(db,b,await sha(b.password));
   if(a==='admin_log')return {ok:true,data:await logs(db,b)};
   if(a==='admin_aplikasi_list')return {ok:true,data:await daftarAplikasi()};
@@ -755,7 +755,7 @@ return {
       if (req.method === 'GET' && q.action === 'turnstile_config') return out({ ok: true, sitekey: e.TURNSTILE_SITEKEY || '', faktorAdmin:false });
       await pastikanStruktur(e.DB);
       if(req.method==='GET'&&q.action==='tema_css'){
-        const data=await bacaTema(db),body=data.versi?cssTema(data.tema):'/* Tema bawaan dari CSS pusat. */';
+        const body=await cssPublik(db);
         const etag='"'+await sha(body)+'"';
         const headers={'Content-Type':'text/css; charset=utf-8','Cache-Control':'public, max-age=300','ETag':etag,'X-Content-Type-Options':'nosniff','Access-Control-Allow-Origin':'*'};
         return req.headers.get('If-None-Match')===etag?new Response(null,{status:304,headers}):new Response(body,{headers});
