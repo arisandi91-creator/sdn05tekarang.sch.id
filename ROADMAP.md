@@ -38,7 +38,7 @@ Target pemilik: menuntaskan proyek dalam satu bulan masa langganan. Tanggal akhi
 - [ ] Investigasi kalender jika dapat diuji tanpa beban produksi berlebihan.
 
 ## P2 — Penyelesaian dan serah terima
-- [ ] Dokumentasi sederhana untuk admin, pengaturan akun, pemulihan sandi, perubahan tema, backup dan rollback.
+- [x] Dokumentasi sederhana untuk admin, pengaturan akun, pemulihan sandi, perubahan tema, backup dan rollback.
 - [x] Tambahkan panduan tes lokal dan pemeriksaan sintaks serta regresi Node pada workflow PR.
 - [x] Gabungkan pemeriksaan Node, build CSS, Chromium, PDF BMD dan Excel dalam tests/semua.sh serta jalankan semuanya.
 - [ ] Rapikan instruksi build/test dan tambah validasi otomatis yang relevan tanpa memperkenalkan biaya atau dependensi besar.

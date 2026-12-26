@@ -87,3 +87,7 @@ Pemilik mengonfirmasi bahwa login dan pindah antar aplikasi berhasil pada alur y
 - Dua kasus gagal sebelum perbaikan. Permintaan susulan saat proses simpan berlangsung tertunda sampai siklus berikutnya dan respons dengan revisi sama dianggap tersimpan. Kini antrean menunggu kenaikan satu revisi sesuai kontrak Worker sebelum mengirim susulan.
 - Lima tes penyimpanan BMD lulus, termasuk konflik, kegagalan koneksi dan revisi kosong. Seluruh tests/semua.sh lulus dengan 22 tes Node, build CSS, simulasi Chromium, PDF dan Excel. Data Browserslist lama menghasilkan peringatan.
 - Belum deploy pada tahap ini. Uji dengan D1 produksi tidak dilakukan. Berikutnya lengkapi panduan operator.
+
+## Panduan operator — 5fcb56b
+- PANDUAN.md mencakup akses pegawai, rujukan pemulihan admin, pengecekan Surat, cadangan dan konflik BMD, tema serta rollback. Nama tombol dicocokkan dengan antarmuka. Tidak dilakukan pemulihan atau rollback nyata.
+- Periksa hasil PR dan metadata Pages setelah penggabungan. Pengujian Google Docs dan PDF Surat asli, kuota Worker serta integrasi produksi masih terpisah.
