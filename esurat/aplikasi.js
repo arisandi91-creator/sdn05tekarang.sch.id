@@ -75,7 +75,9 @@ sessionStorage.removeItem('esurat_pin_sdn05tekarang');
       el.classList.toggle('hidden', !tampil);
     }
 
+    let timerAlert;
     function tampilAlert(pesan, tipe) {
+      clearTimeout(timerAlert);
       const el = document.getElementById('alert-info');
       el.className = 'p-4 rounded-2xl border text-xs sm:text-sm font-semibold ' +
         (tipe === 'error'
@@ -84,7 +86,7 @@ sessionStorage.removeItem('esurat_pin_sdn05tekarang');
       el.textContent = pesan;
       el.classList.remove('hidden');
       if (tipe !== 'error') {
-        setTimeout(() => el.classList.add('hidden'), 6000);
+        timerAlert = setTimeout(() => el.classList.add('hidden'), 6000);
       }
     }
 
@@ -444,11 +446,18 @@ sessionStorage.removeItem('esurat_pin_sdn05tekarang');
         paragrafPenutup: document.getElementById('din-penutup').value
       };
 
+      document.getElementById('kartu-hasil-surat').classList.add('hidden');
+      for (const jenis of ['docs', 'pdf', 'verifikasi']) {
+        document.getElementById('hasil-link-' + jenis).removeAttribute('href');
+      }
       tampilLoading(true, modeTte === 'TTE_QR' ? 'Menyusun surat & membuat QR TTE...' : 'Menyusun Google Docs & mencetak PDF...');
       google.script.run
         .withSuccessHandler(res => {
           tampilLoading(false);
-          if (!res || !res.sukses) return;
+          if (!res?.sukses || !res.nomorSurat || !res.linkDocs || !res.linkPdf) {
+            tampilAlert('Hasil penerbitan belum lengkap. Periksa agenda keluar sebelum mencoba lagi.', 'error');
+            return;
+          }
 
           document.getElementById('hasil-nomor-surat').textContent = res.nomorSurat;
           document.getElementById('hasil-tanggal-surat').textContent = res.tanggalSurat;
@@ -564,13 +573,22 @@ sessionStorage.removeItem('esurat_pin_sdn05tekarang');
     }
 
     /* ================= RENDER TABEL AGENDA & ARSIP ================= */
+    function cocokPencarian(row, q) {
+      if (!q) return true;
+      return Object.entries(row).some(([key, value]) => {
+        if (key.startsWith('Link_') || ['cek', 'Timestamp', 'Waktu_Input'].includes(key)) return false;
+        const teks = String(value ?? '').replace(/&#(34|60|62);/g, (_, kode) => String.fromCharCode(kode));
+        return teks.toLowerCase().includes(q);
+      });
+    }
+
     function renderTabelKeluar() {
-      const q = (document.getElementById('cari-keluar').value || '').toLowerCase();
+      const q = (document.getElementById('cari-keluar').value || '').trim().toLowerCase();
       const tbody = document.getElementById('tbody-keluar');
-      const data = STATE.agendaKeluar.filter(r => JSON.stringify(r).toLowerCase().includes(q));
+      const data = STATE.agendaKeluar.filter(r => cocokPencarian(r, q));
 
       if (data.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="5" class="py-6 text-center text-slate-400">Belum ada data di Agenda_Surat_Keluar.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="5" class="py-6 text-center text-slate-400">' + (q ? 'Tidak ada hasil yang cocok.' : 'Belum ada surat keluar.') + '</td></tr>';
         return;
       }
 
@@ -595,12 +613,12 @@ sessionStorage.removeItem('esurat_pin_sdn05tekarang');
     }
 
     function renderTabelMasuk() {
-      const q = (document.getElementById('cari-masuk').value || '').toLowerCase();
+      const q = (document.getElementById('cari-masuk').value || '').trim().toLowerCase();
       const tbody = document.getElementById('tbody-masuk');
-      const data = STATE.agendaMasuk.filter(r => JSON.stringify(r).toLowerCase().includes(q));
+      const data = STATE.agendaMasuk.filter(r => cocokPencarian(r, q));
 
       if (data.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="4" class="py-6 text-center text-slate-400">Belum ada data di Agenda_Surat_Masuk.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="4" class="py-6 text-center text-slate-400">' + (q ? 'Tidak ada hasil yang cocok.' : 'Belum ada surat masuk.') + '</td></tr>';
         return;
       }
 
@@ -626,12 +644,12 @@ sessionStorage.removeItem('esurat_pin_sdn05tekarang');
     }
 
     function renderTabelArsip() {
-      const q = (document.getElementById('cari-arsip').value || '').toLowerCase();
+      const q = (document.getElementById('cari-arsip').value || '').trim().toLowerCase();
       const tbody = document.getElementById('tbody-arsip');
-      const data = STATE.arsipDigital.filter(r => JSON.stringify(r).toLowerCase().includes(q));
+      const data = STATE.arsipDigital.filter(r => cocokPencarian(r, q));
 
       if (data.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="4" class="py-6 text-center text-slate-400">Belum ada dokumen di Arsip_Digital.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="4" class="py-6 text-center text-slate-400">' + (q ? 'Tidak ada hasil yang cocok.' : 'Belum ada dokumen arsip.') + '</td></tr>';
         return;
       }
 
