@@ -119,16 +119,16 @@ async function sesiValid(token, scope = 'admin') {
   const row = (await semua('SELECT expires FROM admin_sessions WHERE token = ?', await sha(token)))[0];
   return !!row && row.expires > Date.now();
 }
-async function sesiBaru() {
+async function sesiBaru(verifiedHash) {
   const token = hex(crypto.getRandomValues(new Uint8Array(32)));
   await run('DELETE FROM admin_sessions WHERE expires <= ?', Date.now());
-  const hasil=await run('INSERT INTO admin_sessions (token, expires) SELECT ?,? WHERE NOT EXISTS(SELECT 1 FROM admin_reset_session)', await sha(token), Date.now() + 8 * 3600000);
+  const hasil=await run('INSERT INTO admin_sessions (token, expires) SELECT ?,? WHERE NOT EXISTS(SELECT 1 FROM admin_reset_session WHERE expires>?) AND COALESCE((SELECT v FROM setelan WHERE k=\'pw\'),\'\')=?', await sha(token), Date.now() + 8 * 3600000,Date.now(),verifiedHash||'');
   if(!hasil.meta?.changes)throw Error('Pemulihan admin sedang berlangsung.');
   return token;
 }
 async function cekSandi(pw) {
   if (typeof pw !== 'string' || !pw || pw.length > 1024) return false;
-  const pending=await semua('SELECT token FROM admin_reset_session LIMIT 1');
+  const pending=await semua('SELECT token FROM admin_reset_session WHERE expires>? LIMIT 1',Date.now());
   if(pending.length)return false;
   const h = await setelan('pw');
   if (!h) return pw === env.ADMIN_KEY;
@@ -776,15 +776,19 @@ export default {
             if(!token)return out(gagal('Kunci pemulihan tidak tersedia. Buat kunci baru.'));
             return out({ok:true,reset_required:true,reset_token:token});
           }
+          const before=await setelan('pw');
           if (!await cekSandi(b.password)) return out(gagal('Kunci akses salah.'));
           const stored = await setelan('pw');
+          if(before!==stored)return out(gagal('Kata sandi berubah. Masuk kembali.'));
+          let verifiedHash=stored;
           if (!stored || !stored.startsWith('pbkdf2:')) {
             const upgraded = await hashSandi(b.password);
             if (stored) await run('UPDATE setelan SET v = ? WHERE k = ? AND v = ?', upgraded, 'pw', stored);
             else await run('INSERT OR IGNORE INTO setelan (k, v) VALUES (?, ?)', 'pw', upgraded);
+            verifiedHash=upgraded;
           }
           await run('DELETE FROM admin_attempts WHERE ip = ?', ip);
-          return out({ ok: true, token: await sesiBaru() });
+          return out({ ok: true, token: await sesiBaru(verifiedHash) });
         }
         if (b.aksi) return out(await bmd(b));
         return out(await (a.startsWith('es_') ? esurat(b, a, u.origin) : aksi(b, u.origin)));

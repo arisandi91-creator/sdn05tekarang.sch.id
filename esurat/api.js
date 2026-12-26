@@ -33,8 +33,8 @@ window.google = { script: { get run() {
   return run;
 } } };
 document.addEventListener('DOMContentLoaded', () => {
-  for (const src of ['manual.js?v=4', 'pengaturan.js?v=7', 'https://sdn05tekarang.sch.id/panel.js?v=21']) document.body.appendChild(Object.assign(document.createElement('script'), { src, async: false }));
-  document.head.insertAdjacentHTML('beforeend', '<link rel="stylesheet" href="https://sdn05tekarang.sch.id/tema-bersama.css?v=7">');
+  for (const src of ['manual.js?v=4', 'pengaturan.js?v=7', 'https://sdn05tekarang.sch.id/panel.js?v=22']) document.body.appendChild(Object.assign(document.createElement('script'), { src, async: false }));
+  document.head.insertAdjacentHTML('beforeend', '<link rel="stylesheet" media="screen" href="https://sdn05tekarang.sch.id/tema-bersama.css?v=7">');
   const label = document.querySelector('label[for="input-pin-sekolah"]');
   if (label) label.textContent = 'Kata sandi';
   const ket = document.querySelector('#layar-kunci-pin h1 + p');

@@ -60,3 +60,15 @@ main .grid>*{min-width:0}
 .pn-menu button{display:flex;align-items:center;gap:11px}
 .pn-menu .pn-kategori{font-size:.75rem;font-weight:700;padding:12px 12px 5px}
 }
+
+/* Tema layar dari portal; aturan cetak tetap. */
+@media screen{
+body{font-family:var(--font-tema,Inter,system-ui,sans-serif)}
+.bg-tema{background-color:var(--warna-utama,#b91c1c)}
+.bg-tema-gelap,.hover-bg-tema-gelap:hover{background-color:var(--warna-gelap,#991b1b)}
+.text-tema{color:var(--warna-utama,#b91c1c)}
+.border-tema,.input-baku:focus{border-color:var(--warna-utama,#b91c1c)}
+.bg-tema-lembut{background-color:var(--warna-lembut,#fef2f2)}
+#layar-kunci-pin{background:var(--warna-utama,#b91c1c)}
+button:focus-visible,a:focus-visible{outline-color:var(--warna-utama,#b91c1c)}
+}
