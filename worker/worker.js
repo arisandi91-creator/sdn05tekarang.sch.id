@@ -764,8 +764,9 @@ return {
         const headers={'Content-Type':'text/css; charset=utf-8','Cache-Control':'public, max-age=300','ETag':etag,'X-Content-Type-Options':'nosniff','Access-Control-Allow-Origin':'*'};
         return req.headers.get('If-None-Match')===etag?new Response(null,{status:304,headers}):new Response(body,{headers});
       }
-      if(req.method==='GET'&&['visi_misi','profil_sekolah'].includes(q.action)){
-        const body=JSON.stringify(await (q.action==='profil_sekolah'?bacaProfil(db):bacaVisiMisiPublik(db))),etag='"'+await sha(body)+'"';
+      if(req.method==='GET'&&['visi_misi','profil_sekolah','data_portal'].includes(q.action)){
+        const data=q.action==='data_portal'?await Promise.all([bacaProfil(db),bacaVisiMisiPublik(db)]).then(([profil,visiMisi])=>({ok:true,data:{profil:profil.data,visiMisi:visiMisi.data},versi:{profil:profil.versi,visiMisi:visiMisi.versi}})):await (q.action==='profil_sekolah'?bacaProfil(db):bacaVisiMisiPublik(db));
+        const body=JSON.stringify(data),etag='"'+await sha(body)+'"';
         const headers={...H,'Cache-Control':'public, max-age=300',ETag:etag,'Content-Type':'application/json; charset=utf-8','X-Content-Type-Options':'nosniff'};
         return req.headers.get('If-None-Match')===etag?new Response(null,{status:304,headers}):new Response(body,{headers});
       }
