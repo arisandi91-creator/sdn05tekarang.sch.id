@@ -58,6 +58,19 @@ async function siapkan() {
     db.prepare('ALTER TABLE data RENAME TO data_cadangan')
   ]);
 }
+// Satu inisialisasi struktur per isolate dan binding D1; kegagalan dapat dicoba ulang.
+const kesiapanDB = new WeakMap();
+function pastikanStruktur(binding) {
+  let siap = kesiapanDB.get(binding);
+  if (!siap) {
+    siap = siapkan().catch(err => {
+      kesiapanDB.delete(binding);
+      throw err;
+    });
+    kesiapanDB.set(binding, siap);
+  }
+  return siap;
+}
 const H = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'GET, POST, PUT', 'Access-Control-Allow-Headers': 'Content-Type, Authorization' };
 const out = (d, status = 200) => Response.json(d, { status, headers: { ...H, 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' } });
 const gagal = e => ({ ok: false, error: e });
@@ -625,9 +638,9 @@ export default {
         if (!obj) return new Response('Tidak ada',{status:404});
         return new Response(obj.body,{headers:{'Content-Type':obj.httpMetadata.contentType,'Cache-Control':'public, max-age=86400','X-Content-Type-Options':'nosniff'}});
       }
-      await siapkan();
       const u = new URL(req.url), q = Object.fromEntries(u.searchParams);
-      if (q.action === 'turnstile_config') return out({ ok: true, sitekey: e.TURNSTILE_SITEKEY || '' });
+      if (req.method === 'GET' && q.action === 'turnstile_config') return out({ ok: true, sitekey: e.TURNSTILE_SITEKEY || '' });
+      await pastikanStruktur(e.DB);
       if (req.method === 'POST') {
         const b = JSON.parse(await req.text());
         const a = String(b.action || '');
