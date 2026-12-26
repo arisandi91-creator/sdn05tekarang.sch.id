@@ -138,3 +138,7 @@ Keputusan terbaru menggantikan rancangan lama yang melibatkan DASI SPJ atau pers
 
 - [x] Tambahkan diagnosis raster per jenis cetak dan artefak PDF sintetis pada kegagalan CI (e1ac302, f5afaa3).
 - [ ] Bandingkan artefak acuan/aktual; pulihkan format resmi bila berubah, tanpa mengganti baseline diam-diam.
+
+- [x] Tambahkan pemeriksaan sesi dan izin atomik pada mutasi redaksi serta tes pencabutan tepat sebelum batch (f70fd07, bdcac9d).
+- [ ] Verifikasi CI penguatan redaksi dan selesaikan audit R2 serta batas kedaluwarsa sesi.
+- [ ] Bandingkan bukti cetak sintetis artefak 17922890581 dari run 51975102920; empat raster berbeda.
