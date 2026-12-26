@@ -23,7 +23,7 @@ def respond(route):
         assert route.request.method == "GET"
         calls[action] += 1
         slides = [dict(judul=t, gambar="/gedung.webp") for t in ("Satu", "Dua")]
-        data = slides if action == "slider_list" else []
+        data = slides if action == "slider_list" else {"profil": None, "visiMisi": None} if action == "data_portal" else []
         if action == "berita_list":
             assert parse_qs(url.query)["limit"] == ["3"]
             data = [dict(judul="Berita uji", isi="Isi uji", tanggal="2026-01-01")]
@@ -60,6 +60,6 @@ with sync_playwright() as pw:
         expect(link).to_have_css("background-color", "rgb(185, 28, 28)")
         expect(title).to_have_css("font-family", "Inter, system-ui, sans-serif")
     assert not errors, errors
-    assert calls == {"": 1, "slider_list": 1, "berita_list": 1, "kalender_list": 1, "pengumuman_list": 1}, calls
+    assert calls == {"": 1, "slider_list": 1, "berita_list": 1, "kalender_list": 1, "pengumuman_list": 1, "data_portal": 1}, calls
     print("Beranda lulus pada tiga lebar layar", calls)
     browser.close()
