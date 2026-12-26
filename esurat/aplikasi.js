@@ -8,7 +8,7 @@ async function aksesMasuk(scope,pin,widget,api){
  if(!pin)throw Error('Masukkan kata sandi.');
  if(widget===undefined||!window.turnstile||!turnstile.getResponse(widget))throw Error('Verifikasi keamanan belum selesai. Coba kembali setelah verifikasi berhasil.');
  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),20000);
- try{const r=await (await fetch(api,{method:'POST',signal:controller.signal,body:JSON.stringify({action:scope+'_login',pin,nip:document.getElementById('login-nip')?.value.trim()||'',kode_pindah:sessionStorage.getItem('pn_kode_pindah')||'',turnstile:turnstile.getResponse(widget)})})).json();if(!r.ok)throw Error(r.error);sessionStorage.removeItem('pn_kode_pindah');return r.token}catch(e){if(e.name==='AbortError')throw Error('Waktu koneksi habis. Coba masuk kembali.');throw e;}finally{clearTimeout(timer);turnstile.reset(widget)}
+ try{const r=await (await fetch(api,{method:'POST',signal:controller.signal,body:JSON.stringify({action:scope+'_login',pin,nip:document.getElementById('login-nip')?.value.trim()||'',kode_pindah:sessionStorage.getItem('pn_kode_pindah')||'',turnstile:turnstile.getResponse(widget)})})).json();if(!r.ok){if(/^(Kode pindah (?:berakhir|sudah digunakan|tidak valid))\b/i.test(r.error||'')&&sessionStorage.getItem('pn_kode_pindah')){sessionStorage.removeItem('pn_kode_pindah');window.dispatchEvent(new Event('pn-pindah-invalid'));}throw Error(r.error);}sessionStorage.removeItem('pn_kode_pindah');return r.token}catch(e){if(e.name==='AbortError')throw Error('Waktu koneksi habis. Coba masuk kembali.');throw e;}finally{clearTimeout(timer);turnstile.reset(widget)}
 }
 
 let widgetEs;
@@ -46,7 +46,7 @@ sessionStorage.removeItem('esurat_pin_sdn05tekarang');
       const input=document.getElementById('input-pin-sekolah');
       input.insertAdjacentHTML('afterend','<div id="es-turnstile"></div>');
       aksesWidget('esurat','#es-turnstile',API).then(w=>widgetEs=w).catch(err=>{const el=document.getElementById('pesan-error-pin');el.textContent=err.message;el.classList.remove('hidden')});
-      muatDataAwal(true);
+      if (PIN_AKTIF) muatDataAwal(true);
     });
 
     async function prosesBukaKunciPin(e) {
@@ -55,7 +55,7 @@ sessionStorage.removeItem('esurat_pin_sdn05tekarang');
       const errEl = document.getElementById('pesan-error-pin');
       const btn=document.getElementById('btn-buka-pin');if(btn.disabled)return;btn.disabled=true;
       errEl.classList.add('hidden');
-      try { PIN_AKTIF=await aksesMasuk('esurat',inputEl.value,widgetEs,API);inputEl.value='';muatDataAwal(false); } catch(err){errEl.textContent=err.message;errEl.classList.remove('hidden');}finally{btn.disabled=false;}
+      try { if (!PIN_AKTIF) { PIN_AKTIF=await aksesMasuk('esurat',inputEl.value,widgetEs,API); sessionStorage.setItem(KUNCI_SESI_PIN,PIN_AKTIF); inputEl.value=''; } await muatDataAwal(false); } catch(err){errEl.textContent=err.message;errEl.classList.remove('hidden');}finally{btn.disabled=false;}
     }
 
     function kunciAplikasi() {
@@ -113,11 +113,16 @@ sessionStorage.removeItem('esurat_pin_sdn05tekarang');
       }
     }
 
+    let sedangMuat = null;
     function muatDataAwal(cekAwal) {
+      if (sedangMuat) return sedangMuat;
+      if (!PIN_AKTIF) return Promise.resolve();
+      const sesi = PIN_AKTIF;
       tampilLoading(true, 'Memeriksa akses & memuat data...');
-      google.script.run
+      sedangMuat = google.script.run
         .withSuccessHandler(res => {
           tampilLoading(false);
+          if (PIN_AKTIF !== sesi) return;
           if (!res) {
             tampilAlert('Respons server kosong. Pastikan Deploy diatur ke "Jalankan sebagai: Saya" dan "Yang memiliki akses: Siapa saja".', 'error');
             return;
@@ -125,7 +130,9 @@ sessionStorage.removeItem('esurat_pin_sdn05tekarang');
 
           if (res.terkunci) {
             document.getElementById('layar-kunci-pin').classList.remove('hidden');
-            if (!cekAwal && PIN_AKTIF) {
+            PIN_AKTIF = '';
+            sessionStorage.removeItem(KUNCI_SESI_PIN);
+            if (sesi) {
               const errEl = document.getElementById('pesan-error-pin');
               errEl.textContent = res.pesan || 'PIN akses salah.';
               errEl.classList.remove('hidden');
@@ -156,9 +163,17 @@ sessionStorage.removeItem('esurat_pin_sdn05tekarang');
         })
         .withFailureHandler(err => {
           tampilLoading(false);
-          tampilAlert('Gagal memuat data sekolah: ' + err.message, 'error');
+          if (PIN_AKTIF !== sesi) return;
+          const pesan = 'Gagal memuat data sekolah: ' + err.message;
+          tampilAlert(pesan, 'error');
+          if (!document.getElementById('layar-kunci-pin').classList.contains('hidden')) {
+            const el = document.getElementById('pesan-error-pin');
+            el.textContent = pesan + '. Tekan tombol masuk untuk mencoba memuat ulang.';
+            el.classList.remove('hidden');
+          }
         })
-        .getInitialData(PIN_AKTIF);
+        .getInitialData(sesi).finally(() => { sedangMuat = null; });
+      return sedangMuat;
     }
 
     function isiDropdownKamus() {

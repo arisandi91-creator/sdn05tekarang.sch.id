@@ -128,7 +128,7 @@ async function aksesMasuk(scope,pin,widget,api){
  if(!pin)throw Error('Masukkan kata sandi.');
  if(widget===undefined||!window.turnstile||!turnstile.getResponse(widget))throw Error('Verifikasi keamanan belum selesai. Coba kembali setelah verifikasi berhasil.');
  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),20000);
- try{const r=await (await fetch(api,{method:'POST',signal:controller.signal,body:JSON.stringify({action:scope+'_login',pin,nip:document.getElementById('login-nip')?.value.trim()||'',kode_pindah:sessionStorage.getItem('pn_kode_pindah')||'',turnstile:turnstile.getResponse(widget)})})).json();if(!r.ok)throw Error(r.error);sessionStorage.removeItem('pn_kode_pindah');return r.token}catch(e){if(e.name==='AbortError')throw Error('Waktu koneksi habis. Coba masuk kembali.');throw e;}finally{clearTimeout(timer);turnstile.reset(widget)}
+ try{const r=await (await fetch(api,{method:'POST',signal:controller.signal,body:JSON.stringify({action:scope+'_login',pin,nip:document.getElementById('login-nip')?.value.trim()||'',kode_pindah:sessionStorage.getItem('pn_kode_pindah')||'',turnstile:turnstile.getResponse(widget)})})).json();if(!r.ok){if(/^(Kode pindah (?:berakhir|sudah digunakan|tidak valid))\b/i.test(r.error||'')&&sessionStorage.getItem('pn_kode_pindah')){sessionStorage.removeItem('pn_kode_pindah');window.dispatchEvent(new Event('pn-pindah-invalid'));}throw Error(r.error);}sessionStorage.removeItem('pn_kode_pindah');return r.token}catch(e){if(e.name==='AbortError')throw Error('Waktu koneksi habis. Coba masuk kembali.');throw e;}finally{clearTimeout(timer);turnstile.reset(widget)}
 }
 
 let widgetBmd;
@@ -140,7 +140,7 @@ let infoTimer;
 const info=t=>{clearTimeout(infoTimer);$('#pesan').textContent=t;infoTimer=setTimeout(()=>{$('#pesan').textContent=''},4500)};
 let timer,ubah=0,antre=Promise.resolve();
 const status=t=>{for(const id of ['sync','sync-detail','ringkas-status']){const e=$('#'+id);if(e)e.textContent=t;}};
-let siapData=false,konflik=false,memuat=false,menyimpan=false,mulaiSinkron=false;
+let siapData=false,konflik=false,memuat=false,menyimpan=false,mulaiSinkron=false,terakhirTarik=0;
 $('main').inert=true;
 const amanTarik=()=>!siapData||(edit<0&&['ringkas','kode','barang'].includes(document.querySelector('main section.on')?.id));
 async function api(q){const c=new AbortController(),t=setTimeout(()=>c.abort(),15000);try{const r=await fetch(API_URL,{method:'POST',cache:'no-store',signal:c.signal,body:JSON.stringify({...q,pin:sessionStorage.bmd_session})});if(!r.ok)throw Error('HTTP '+r.status);const j=await r.json();if(j.error||j.ok===false)throw Error(j.error||'Permintaan gagal.');return j}finally{clearTimeout(t)}}
@@ -163,11 +163,11 @@ function kirim(){
  menyimpan=true;
  return antre=antre.then(simpanKeServer).finally(()=>{menyimpan=false;if(data.kotor&&!konflik&&navigator.onLine)status('Ada perubahan yang belum tersimpan. Sinkronisasi akan mencoba lagi.');});
 }
-function sinkron(){
- if(!mulaiSinkron||!sessionStorage.bmd_session||memuat||konflik)return antre;
+function sinkron(paksa=false){
+ if(!mulaiSinkron||!sessionStorage.bmd_session||memuat||konflik||!navigator.onLine)return antre;
  if(data.kotor)return kirim();
- if(!amanTarik())return antre;
- memuat=true;
+ if(!amanTarik()||(!paksa&&Date.now()-terakhirTarik<60000))return antre;
+ terakhirTarik=Date.now();memuat=true;
  return antre=antre.then(async()=>{
   if(data.kotor||!amanTarik())return;
   try{
@@ -184,7 +184,7 @@ function sinkron(){
    status('Tersinkron otomatis.');
   }catch(e){
    if(/kunci akses salah/i.test(e.message)&&!data.kotor){sessionStorage.removeItem('bmd_session');siapData=false;$('main').inert=true;$('#kunci').hidden=false;$('#kmsg').textContent='Sesi berakhir. Silakan masuk kembali.';}
-   if(!siapData)$('#angka').setAttribute('aria-busy','false');
+   if(!siapData){$('#angka').setAttribute('aria-busy','false');if(sessionStorage.bmd_session)$('#kmsg').textContent='Akses berhasil, tetapi data belum termuat. Tekan tombol masuk untuk mencoba kembali.';}
    status('Gagal memuat: '+(e.name==='AbortError'?'Waktu koneksi habis':e.message)+'. Mencoba lagi otomatis.');
   }
  }).finally(()=>{memuat=false;});
@@ -352,18 +352,18 @@ $('#pulih').onchange=async e=>{try{const d=JSON.parse(await e.target.files[0].te
 $('#tpl').onchange=async e=>{try{$('#stat').textContent='Membaca template...';const b=await e.target.files[0].arrayBuffer();await muat(b);await db(b)}catch(x){$('#stat').textContent='Template tidak bisa dibaca: '+x.message}};
 form();tampil();ttd();mulaiSinkron=true;
 localStorage.removeItem('pin');
-window.addEventListener('online',()=>sinkron());
+window.addEventListener('online',()=>sinkron(true));
 window.addEventListener('focus',()=>sinkron());
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)sinkron()});
-setInterval(()=>{if(!document.hidden)sinkron()},30000);
+setInterval(()=>{if(!document.hidden)sinkron()},60000);
 window.addEventListener('beforeunload',e=>{if(data.kotor){e.preventDefault();e.returnValue=''}});
 fetch('template.xlsx').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(muat).catch(()=>db().then(b=>{if(!b)throw 0;return muat(b)}).catch(()=>$('#stat').textContent='Pilih file template .xlsx yang asli.'));
 $('#buka').onclick=async()=>{const btn=$('#buka');if(btn.disabled)return;btn.disabled=true;$('#kmsg').textContent='Memeriksa akses...';
- try{sessionStorage.bmd_session=await aksesMasuk('bmd',$('#kpin').value,widgetBmd,API_URL);$('#kpin').value=$('#kmsg').textContent='';await sinkron()}
- catch(e){sessionStorage.removeItem('bmd_session');$('#kmsg').textContent=e.message}finally{btn.disabled=false}};
+ try{if(!sessionStorage.bmd_session)sessionStorage.bmd_session=await aksesMasuk('bmd',$('#kpin').value,widgetBmd,API_URL);$('#kpin').value=$('#kmsg').textContent='';if(!navigator.onLine)throw Error('Tidak ada koneksi internet. Coba kembali.');await sinkron(true)}
+ catch(e){$('#kmsg').textContent=e.message}finally{btn.disabled=false}};
 $('#kpin').onkeydown=e=>{if(e.key==='Enter')$('#buka').click()};
 $('#keluar').onclick=async()=>{if(data.kotor)return info('Masih ada data yang belum tersimpan di database.');await fetch(API_URL,{method:'POST',body:JSON.stringify({action:'bmd_logout',pin:sessionStorage.bmd_session})}).catch(()=>{});sessionStorage.removeItem('bmd_session');location.reload()};
 aksesWidget('bmd','#bmd-turnstile',API_URL).then(w=>widgetBmd=w).catch(e=>$('#kmsg').textContent=e.message);
 if(!sessionStorage.bmd_session)$('#kunci').hidden=false;else sinkron();
-</script><script src="https://sdn05tekarang.sch.id/panel.js?v=18"></script>
+</script><script src="https://sdn05tekarang.sch.id/panel.js?v=19"></script>
 </body></html>
