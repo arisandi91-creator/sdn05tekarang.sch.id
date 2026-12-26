@@ -132,3 +132,6 @@ Keputusan terbaru menggantikan rancangan lama yang melibatkan DASI SPJ atau pers
 
 - [x] Perbaiki tanggal berita default WIB dan validasi tanggal masukan (65e93cb); tambahkan regresi (39bcdde).
 - [ ] Verifikasi regresi baru dan audit revokasi saat mutasi Humas/Layanan serta transaksi R2.
+
+- [x] Jalankan suite Chromium pada CI; selaraskan tiga ekspektasi bahasa lama berdasarkan log 51974603709.
+- [ ] Investigasi perbedaan raster KIR/stiker terhadap 8698e06, pertahankan pembanding dan verifikasi ulang seluruh suite.
