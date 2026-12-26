@@ -434,6 +434,7 @@ async function aksi(b, asal) {
     if(!row||b.versi!==await sha(JSON.stringify(row)))return konflik();
     const [hasil]=await db.batch([
       db.prepare('DELETE FROM slider WHERE '+Object.keys(row).map(k=>k+' IS ?').join(' AND ')+' AND '+guardMediaAdmin).bind(...Object.values(row),...await argsMediaAdmin()),
+      db.prepare("INSERT INTO versi_data SELECT 'arsip_humas',?,1,?,?,?,? WHERE changes()=1").bind('slider/'+crypto.randomUUID(),Date.now(),admin.id,JSON.stringify(row),crypto.randomUUID()),
       audit(db,admin,'admin','hapus_slider',row.id,'berhasil',true)
     ]);
     return hasil.meta.changes?{ok:true}:konflik();
@@ -530,6 +531,7 @@ async function aksi(b, asal) {
       if(!row||b.versi!==await sha(JSON.stringify(row)))return konflik();
       const [hasil]=await db.batch([
         db.prepare('DELETE FROM '+t+' WHERE '+Object.keys(row).map(k=>k+' IS ?').join(' AND ')+' AND '+guardMediaAdmin).bind(...Object.values(row),...await argsMediaAdmin()),
+        db.prepare("INSERT INTO versi_data SELECT 'arsip_humas',?,1,?,?,?,? WHERE changes()=1").bind(t+'/'+crypto.randomUUID(),Date.now(),admin.id,JSON.stringify(row),crypto.randomUUID()),
         audit(db,admin,'admin','hapus_'+t,row.id,'berhasil',true)
       ]);
       return hasil.meta.changes?{ok:true}:konflik();
