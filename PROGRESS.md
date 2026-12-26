@@ -137,3 +137,6 @@ Suite lokal lulus, 51 uji Node, 56 skrip, Chromium empat panel termasuk fixture 
 
 ## PR 9 • SKM (a9e4898)
 53 uji Node lulus, Chromium lokal SKM nonaktif/aktif dan empat panel lulus, Turnstile simulasi. Survei baru terpisah dari survei lama. ID permintaan, jeda 10 menit per kode perangkat dan layanan. Semester dan tahun berbasis WIB, pembobotan sama, publikasi agregat semester selesai minimal 10 respons melalui Pengelola. SKM_MINIMUM hanya dapat menaikkan ambang. SKM_AKTIF tetap tidak diatur. Konfirmasi keberlakuan SK, pedoman resmi dan Turnstile diperlukan sebelum aktivasi. Belum deploy.
+
+## PR 9 • Regresi integrasi (96057da)
+54 tes Node, simulasi Chromium empat panel, Pemantau Surat/BMD dan alur Belutmetik ke BOS lalu kembali lulus. Diperbaiki navigasi fragmen dalam tab, pembaruan template BMD setelah Pemantau tampil dan pengambilan profil ganda. Pada 967dd62 syntax GitHub, pratinjau portal dan BMD lulus, Pages Surat masih gagal dengan symlink. Diganti salinan fisik esurat dari surat dengan uji kesamaan. Gunakan surat sebagai sumber tunggal dan salin ke esurat selama transisi. Tidak mengubah pengaturan Pages atau main.
