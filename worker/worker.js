@@ -468,7 +468,7 @@ async function aksi(b, asal) {
 
   if (a === 'admin_list') {
     if (!K[b.tabel]) return gagal('Tabel tidak valid.');
-    const l = await baris(b.tabel);
+    const l = b.tabel === 'berita' ? await Promise.all((await semua('SELECT * FROM berita ORDER BY urut DESC')).map(async row => { const versi = await sha(JSON.stringify(row)); const {urut,...r}=row; return {...Object.fromEntries(Object.entries(r).map(([k,v])=>[k,v??''])),versi}; })) : await baris(b.tabel);
     return { ok: true, data: b.tabel === 'kalender' ? urutTanggal(l) : l, koreksi_hijriah: koreksi };
   }
   if (a === 'admin_update') {
@@ -513,6 +513,16 @@ async function aksi(b, asal) {
     return { ok: true, id: r.id, mode: lama ? 'edit' : 'baru' };
   }
   if (['admin_hapus_berita', 'admin_hapus_kalender', 'admin_hapus_pengumuman'].includes(a)) {
+    if(a==='admin_hapus_berita'){
+      const row=(await semua('SELECT * FROM berita WHERE id=?',String(b.id)))[0];
+      const konflik=()=>({ok:false,kode:'KONFLIK_VERSI',error:'Data berubah. Muat ulang daftar terlebih dahulu.'});
+      if(!row||b.versi!==await sha(JSON.stringify(row)))return konflik();
+      const [hasil]=await db.batch([
+        db.prepare('DELETE FROM berita WHERE '+Object.keys(row).map(k=>k+' IS ?').join(' AND ')+' AND '+guardMediaAdmin).bind(...Object.values(row),...await argsMediaAdmin()),
+        audit(db,admin,'admin','hapus_berita',row.id,'berhasil',true)
+      ]);
+      return hasil.meta.changes?{ok:true}:konflik();
+    }
     const x = await hapusBaris(a.slice(12), String(b.id));
     return x.meta.changes ? { ok: true } : gagal('Data tidak ditemukan.');
   }
