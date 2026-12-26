@@ -11,6 +11,7 @@ Target pemilik: menuntaskan proyek dalam satu bulan masa langganan. Tanggal akhi
 - [x] Uji lokal jumlah permintaan beranda dan hilangkan POST otomatis kalender setelah GET gagal.
 - [x] Simulasikan pembatasan baca BMD, keputusan penjaga e-Rapor dan cache berita terpisah.
 - [ ] Audit sumber request dan penghematan kuota; jangan naik paket. Ukur sebelum/sesudah jika data tersedia.
+- [x] Pemilik berhasil login dan berpindah antar aplikasi pada alur yang dicoba.
 - [ ] Uji browser produksi terbatas setelah kuota aman. Jangan reset sandi nyata tanpa izin pemilik.
 
 ## P1 — Tema dan pengalaman pengguna

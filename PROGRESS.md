@@ -74,3 +74,6 @@ Basis kode sebelum dokumen serah terima: main `88599fe53425be210a5f312cec541a311
 - Node 22.24.0, 33 skrip dan 17 tes lulus tanpa dilewati. Build CSS portal dan Surat lulus, CSS Surat identik. Peringatan data Browserslist lama. Skrip validasi sintaks Worker dan Belutmetik juga lulus.
 - Chromium lokal lulus untuk beranda dan layar awal Surat pada tiga lebar, 7 pencarian, 3 respons penerbitan tiruan, KIR dan stiker termasuk 60 barang, serta ekspor KIB tiga periode.
 - Pada 26 Desember 2026 batas waktu produksi belum berlalu. Belum ada akses metrik kuota Worker. Periksa kuota mulai 27 Desember 2026 pukul 07.00 WIB sebelum pengujian nyata. Google Docs dan PDF Surat asli belum diuji.
+
+## Uji langsung oleh pemilik
+Pemilik mengonfirmasi bahwa login dan pindah antar aplikasi berhasil pada alur yang dicoba. Pasangan aplikasi dan arah perpindahan belum dirinci. Hasil ini belum mencakup logout, sesi kedaluwarsa atau gangguan jaringan. Tidak ada perubahan kode atau pengujian produksi tambahan oleh Codex.
