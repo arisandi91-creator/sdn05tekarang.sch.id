@@ -77,3 +77,8 @@ Basis kode sebelum dokumen serah terima: main `88599fe53425be210a5f312cec541a311
 
 ## Uji langsung oleh pemilik
 Pemilik mengonfirmasi bahwa login dan pindah antar aplikasi berhasil pada alur yang dicoba. Pasangan aplikasi dan arah perpindahan belum dirinci. Hasil ini belum mencakup logout, sesi kedaluwarsa atau gangguan jaringan. Tidak ada perubahan kode atau pengujian produksi tambahan oleh Codex.
+
+## Penyimpanan Surat — 5c89961
+- Simulasi 1 Januari 2027 pukul 00.15 WIB sebelumnya menampilkan 31 Desember 2026. Tanggal awal dan sesudah simpan kini memakai Asia/Pontianak. Tahun arsip mengikuti tanggal sekolah.
+- Enam simulasi Chromium untuk surat masuk dan arsip lulus. Pengiriman berulang hanya memicu satu permintaan selama proses. Respons gagal dan konfirmasi tanpa nomor mempertahankan isian. Konfirmasi lengkap mengosongkan isian dan menyegarkan daftar.
+- Pengujian memakai API tiruan. Belum deploy pada tahap ini. Berikutnya uji antrean BMD.
