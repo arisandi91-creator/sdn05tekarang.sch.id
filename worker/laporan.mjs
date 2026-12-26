@@ -19,7 +19,7 @@ export function penerimaanAktual(rows, tahun) {
       !Number.isSafeInteger(nominal) ||
       nominal <= 0
     )
-      throw Error('Periksa tanggal, tahap dan nominal.');
+      throw Error('Periksa tanggal, tahap, dan nominal.');
     const key = [tanggal, tahap, nominal].join('/');
     if (seen.has(key)) throw Error('Pencairan ganda.');
     seen.add(key);
@@ -157,7 +157,7 @@ export async function laporan(db, actor, b) {
       }
     } else ringkasan = siapkan(b);
   } catch {
-    return gagal('Validasi laporan gagal. Periksa identitas, periode, angka dan kelengkapan.');
+    return gagal('Validasi laporan gagal. Periksa identitas, periode, angka, dan kelengkapan.');
   }
   const isi = JSON.stringify({ terbit: b.terbit, ringkasan, ...pemulihan });
   const [x] = await db.batch([
