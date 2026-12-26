@@ -232,3 +232,7 @@ Run 51974603709 berhasil memasang Chromium dan menjalankan suite. Empat kegagala
 
 ## Diagnosis raster cetak — e1ac302, f5afaa3
 CSS acuan 8698e06 menerapkan latar tema pada body dengan !important di seluruh media; CSS baru membatasinya pada layar. Ini kandidat penyebab perbedaan raster, belum terbukti tunggal. Tes cetak kini menjalankan pembanding 1 dan 60 barang untuk KIR dan stiker sebelum melaporkan seluruh perbedaan; CI menyimpan PDF sintetis acuan/aktual saat gagal selama 3 hari. Baseline dan kesetaraan raster tetap dipertahankan. Tidak ada dokumen sekolah asli, perubahan format cetak atau produksi. Hasil CI dan pemeriksaan bukti masih diperlukan.
+
+
+## Otorisasi atomik redaksi — f70fd07, bdcac9d
+Mutasi tambah/ubah/hapus Humas dan Layanan kini menggunakan syarat sesi, scope, kedaluwarsa, versi akun, status personel dan izin Pengelola dalam SQL mutasi; sesi Super Admin diperiksa pada scope terkait. Tambah regresi pencabutan izin/sesi sebelum batch, tanpa mutasi atau audit sukses palsu. Hasil CI kode baru belum diverifikasi. R2 masih perlu audit objek yatim apabila unggahan berhasil tetapi transaksi ditolak. Run 51975102920: syntax lulus; raster berbeda pada KIR dan stiker untuk 1 dan 60 barang; artefak 17922890581 tersedia. Tidak ada akses produksi, merge atau deployment.
