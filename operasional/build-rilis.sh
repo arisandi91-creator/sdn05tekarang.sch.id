@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build lima aplikasi tanpa mengakses Worker/D1 produksi.
+# Bangun delapan proyek Pages tanpa mengakses Worker/D1 produksi.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 alat=$(mktemp -d)
@@ -17,7 +17,6 @@ test -s dist/bos/pdf.min.mjs
 test -s dist/bos/pdf.worker.min.mjs
 test -s dist/mutu/jszip.min.js
 test -s dist/mutu/form-visi-misi.mjs
-printf 'Lima aplikasi berhasil dibangun.\n'
 
 # Samakan direktori hasil rilis portal, Surat, dan BMD dengan panel lain.
 for app in web surat bmd; do
@@ -33,3 +32,5 @@ done
 for app in web surat bmd belutmetik humas bos mutu layanan; do
   test -s "dist/$app/index.html"
 done
+
+printf 'Delapan proyek Pages berhasil dibangun.\n'
