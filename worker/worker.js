@@ -5,6 +5,7 @@ import {pusat} from './pusat.mjs';
 import {bacaTema,simpanTema,cssPublik} from './tema.mjs';
 import {laporan,publik} from './laporan.mjs';
 import {visiMisi,bacaVisiMisiPublik} from './visi-misi.mjs';
+import {bacaProfil,simpanProfil} from './profil-sekolah.mjs';
 import {schema,permissions,labels,audit,admin,adminOrigin,logs,pindahAdmin,terbitAdmin,ambilAdmin} from './kendali.mjs';
 const kesiapanDB = new WeakMap();
 export default {fetch(req,env){return aplikasi(env).fetch(req,env)}};
@@ -315,6 +316,8 @@ async function aksi(b, asal) {
   if (a === 'slider_list') return {ok:true,data:await semua('SELECT id,judul,gambar,urutan FROM slider WHERE aktif=1 ORDER BY urutan,id LIMIT 5')};
   if (!await sesiValid(b.password)) return gagal('Sesi login tidak berlaku. Silakan masuk kembali.');
   if(['admin_pusat','admin_evaluasi','admin_cadangan_bmd','admin_sesi','admin_cabut_sesi'].includes(a))return pusat(db,b);
+  if(a==='admin_profil_baca')return bacaProfil(db);
+  if(a==='admin_profil_simpan')return simpanProfil(db,b,await sha(b.password));
   if(a==='admin_tema_baca')return bacaTema(db,b.scope);
   if(a==='admin_tema_simpan')return simpanTema(db,b,await sha(b.password));
   if(a==='admin_log')return {ok:true,data:await logs(db,b)};
@@ -761,8 +764,8 @@ return {
         const headers={'Content-Type':'text/css; charset=utf-8','Cache-Control':'public, max-age=300','ETag':etag,'X-Content-Type-Options':'nosniff','Access-Control-Allow-Origin':'*'};
         return req.headers.get('If-None-Match')===etag?new Response(null,{status:304,headers}):new Response(body,{headers});
       }
-      if(req.method==='GET'&&q.action==='visi_misi'){
-        const body=JSON.stringify(await bacaVisiMisiPublik(db)),etag='"'+await sha(body)+'"';
+      if(req.method==='GET'&&['visi_misi','profil_sekolah'].includes(q.action)){
+        const body=JSON.stringify(await (q.action==='profil_sekolah'?bacaProfil(db):bacaVisiMisiPublik(db))),etag='"'+await sha(body)+'"';
         const headers={...H,'Cache-Control':'public, max-age=300',ETag:etag,'Content-Type':'application/json; charset=utf-8','X-Content-Type-Options':'nosniff'};
         return req.headers.get('If-None-Match')===etag?new Response(null,{status:304,headers}):new Response(body,{headers});
       }
