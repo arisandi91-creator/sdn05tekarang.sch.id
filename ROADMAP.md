@@ -135,3 +135,6 @@ Keputusan terbaru menggantikan rancangan lama yang melibatkan DASI SPJ atau pers
 
 - [x] Jalankan suite Chromium pada CI; selaraskan tiga ekspektasi bahasa lama berdasarkan log 51974603709.
 - [ ] Investigasi perbedaan raster KIR/stiker terhadap 8698e06, pertahankan pembanding dan verifikasi ulang seluruh suite.
+
+- [x] Tambahkan diagnosis raster per jenis cetak dan artefak PDF sintetis pada kegagalan CI (e1ac302, f5afaa3).
+- [ ] Bandingkan artefak acuan/aktual; pulihkan format resmi bila berubah, tanpa mengganti baseline diam-diam.
