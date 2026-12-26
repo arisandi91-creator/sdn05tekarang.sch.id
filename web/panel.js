@@ -101,7 +101,8 @@
     pengaduan:'M3 4h18v13H9l-6 4zM8 9h8m-8 4h5',
     laporan:'M4 20V4m0 16h16M8 16v-5m5 5V7m5 9v-8',
     keuangan:'M3 5h16v14H3zM19 9h3v6h-6V9zM18 12h.01',
-    rapor:'M4 3h16v18H4zM8 8h8m-8 4h8m-8 5 2 2 5-5'
+    rapor:'M4 3h16v18H4zM8 8h8m-8 4h8m-8 5 2 2 5-5',
+    visi_misi:'M12 3v3m9 6h-3M12 21v-3M3 12h3M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10zM12 10v4m-2-2h4'
   });
   const aliasIkon=Object.freeze({ringkasan:'ringkas',dokumentasi:'media',slider:'media',buku_tamu:'tamu',btk:'tamu',btkp:'tamu',survei:'laporan',skm:'laporan',penerimaan:'keuangan','tab-layanan':'laporan','tab-berita':'berita','tab-umum':'pengumuman','tab-slider':'media','tab-kalender':'kalender','tab-dapodik':'impor','tab-personel':'personel','tab-link':'aplikasi','tab-akun':'akun','tab-sandi':'atur'});
   function pasangIkonMenu(button,key){
