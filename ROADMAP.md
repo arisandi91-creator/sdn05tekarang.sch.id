@@ -1,0 +1,37 @@
+# Roadmap penyelesaian SDN 05 Tekarang
+
+Target pemilik: menuntaskan proyek dalam satu bulan masa langganan. Tanggal akhir persis belum dikonfirmasi. Fokus pada sistem stabil dan mudah dikelola, bukan menambah fitur tanpa kebutuhan. Baca AGENTS.md dan PROGRESS.md.
+
+## P0 — Stabilitas, keamanan, biaya
+- [x] Login bersama Surat/BMD dinonaktifkan pada server dan UI.
+- [x] Pemulihan admin melalui ADMIN_RESET_KEY dan penguncian sesi pemulihan diterapkan; perbaikan expiry/race dasar sudah deploy.
+- [ ] Tes regresi otomatis untuk login, hak akses, pemulihan, perpindahan aplikasi, logout, timeout dan retry; gunakan data uji terpisah.
+- [ ] Audit lanjutan race autentikasi, penolakan bypass, expiry/rotasi recovery, dan integritas data saat gagal.
+- [ ] Verifikasi deployment Pages/Worker terkini, dokumentasikan rollback yang aman.
+- [ ] Audit sumber request dan penghematan kuota; jangan naik paket. Ukur sebelum/sesudah jika data tersedia.
+- [ ] Uji browser produksi terbatas setelah kuota aman. Jangan reset sandi nyata tanpa izin pemilik.
+
+## P1 — Tema dan pengalaman pengguna
+- [x] Token tema pusat dibuat, warna/font awal dipertahankan.
+- [x] Portal, Belutmetik, panel dan sebagian besar CSS lokal Surat/BMD sudah menggunakan token.
+- [ ] Selesaikan audit sisa hard-coded warna/font pada semua halaman dan komponen dinamis. Pertahankan warna status, logo, cetak.
+- [ ] Uji perubahan tema sementara secara lokal, lalu kembalikan warna merah dan Inter.
+- [ ] Audit tampilan desktop/HP, navigasi, label, formulir, pesan gagal/sukses, empty state, aksesibilitas dasar.
+- [ ] Periksa PDF/cetak Surat dan cetak BMD/stiker terhadap tampilan acuan; jangan ubah format resmi.
+
+## P1 — Audit fungsional
+- [ ] Portal publik: beranda, profil/personel, berita, pengumuman, kalender, kontak, layanan, daftar aplikasi, gambar dan tautan.
+- [ ] Belutmetik: pengelolaan konten, slider, pegawai/Dapodik, akun dan hak akses, pengumuman, kalender, daftar aplikasi, e-rapor dan layanan.
+- [ ] Surat: login, data awal, agenda masuk/keluar, generator, arsip, verifikasi QR publik, pengaturan dan cetak.
+- [ ] BMD: login, ringkasan, kode aset, barang, penyimpanan, konflik revisi, sinkron/offline, ekspor/cetak dan stiker.
+- [ ] Periksa semua halaman aktual yang ditemukan dari tree; daftar di atas bukan batas inventaris. Catat masalah, perbaiki dan uji.
+- [ ] Investigasi kalender jika dapat diuji tanpa beban produksi berlebihan.
+
+## P2 — Penyelesaian dan serah terima
+- [ ] Dokumentasi sederhana untuk admin, pengaturan akun, pemulihan sandi, perubahan tema, backup dan rollback.
+- [ ] Rapikan instruksi build/test dan tambah validasi otomatis yang relevan tanpa memperkenalkan biaya atau dependensi besar.
+- [ ] Audit final keamanan, responsif, link rusak, performa dan regresi.
+- [ ] Ringkas daftar fitur terverifikasi, batasan yang tersisa, langkah pemilik, status deployment final.
+
+## Pola pelaksanaan
+Kerjakan P0 dan tugas P1 yang independen dalam batch. Jika terblokir akses/kuota, pindah ke tes lokal, dokumentasi atau audit CSS. Jangan menunggu "OK" per langkah. Bila lingkungan Codex tidak memiliki izin merge/deploy, siapkan PR teruji dan laporkan hanya tindakan minimum yang dibutuhkan pemilik. Setiap tanda centang memerlukan bukti yang dicatat di PROGRESS.md.

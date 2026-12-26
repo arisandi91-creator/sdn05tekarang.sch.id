@@ -1,0 +1,35 @@
+# Progres SDN 05 Tekarang — serah terima 26 Desember 2026 (WIB)
+
+Basis kode sebelum dokumen serah terima: main `88599fe53425be210a5f312cec541a3116d0383f`. Selalu cek HEAD baru. Dokumen ini merekam pekerjaan yang dilaporkan dan diverifikasi pada sesi sebelumnya; bukan sertifikat bahwa semua fungsi produksi telah diuji.
+
+## Arsitektur
+- Portal sekolah dan admin: web/ (Belutmetik: web/belutmetik.html). Surat: esurat/. BMD: bmd/. API: worker/worker.js, Worker sdn05-api. D1 dan R2 melalui binding, beberapa integrasi GAS. Ada worker/penjaga-erapor.js yang perlu diaudit terpisah.
+- Cloudflare Pages: sdn05tekarang, sdn05-surat, sdn05-bmd. Produksi dari main. Worker diunggah melalui API pengelolaan; belum ada alur deploy Worker otomatis yang terverifikasi.
+- Workflow yang ada: .github/workflows/build-css.yml, validate-internal.yml, validate-security.yml. Periksa trigger aktual. web/BUILD-CSS.md dan DESIGN.md adalah rujukan.
+
+## Riwayat perbaikan
+| Commit | Perubahan dan hasil |
+|---|---|
+| 52d9917 | Login pindah aplikasi, timeout 20 detik, pemulihan kode pindah, penanganan respons lambat; BMD sinkron 60 detik. 10 simulasi login dan 5 simulasi BMD lulus. Tiga Pages pernah dikonfirmasi deploy. Bug freeze nyata belum diuji ulang. |
+| 7be1bf7 | Worker: turnstile_config tidak membutuhkan D1; inisialisasi schema memakai WeakMap per binding. Mock lulus; efisiensi aktual bergantung kestabilan referensi binding. Ini mengurangi operasi D1, bukan jumlah invocation Worker. |
+| 9aea1c6 | Cache publik sessionStorage dan deduplikasi fetch untuk aplikasi (5 menit) dan pengumuman (1 menit), timeout 12 detik, 5 mock lulus. |
+| e8f3d54 | Token warna/font pusat dalam web/tema-bersama.css; portal, Belutmetik dan panel memakai token. |
+| c5cd1fb | Hapus login bersama Surat/BMD di server dan UI, cabut validitas sesi bersama lama. Belutmetik admin tetap terpisah. 6 simulasi sesi lulus. Worker dan tiga Pages terkonfirmasi. |
+| c2bc47c | Pemulihan admin satu kali, sesi khusus terpisah, warning wajib ganti sandi, pencabutan sesi admin lama. 8 mock lulus. Secret ADMIN_RESET_KEY dibuat nonaktif; ADMIN_KEY tidak diubah. Worker dan tiga Pages terkonfirmasi saat itu. |
+| 88599fe | Sesi pemulihan kedaluwarsa tidak menghalangi login normal; penerbitan sesi admin memeriksa hash kata sandi terverifikasi. Tema layar lokal Surat/BMD dan font panel lebih terpusat. 7 mock dan sintaks lulus, Worker berhasil di-deploy dan seluruh nama binding dipertahankan. Status Pages untuk commit ini belum diperiksa. |
+
+## Keadaan operasional terakhir
+- Binding Worker: ADMIN_KEY, ADMIN_RESET_KEY, DB, GAS_KEY, GAS_URL, MEDIA, TURNSTILE_SECRET, TURNSTILE_SITEKEY. Jangan catat nilainya.
+- Pemulihan: pemilik mengedit ADMIN_RESET_KEY menjadi sandi sementara unik minimal 12 karakter, deploy, login melalui Turnstile, wajib mengganti sandi minimal 8 karakter, lalu login ulang. Sesi khusus 15 menit dan tidak berhak mengelola API. Kunci lama tidak boleh dipakai ulang. ADMIN_KEY tetap. Jangan mengaktifkan reset untuk tes produksi.
+- Saat cek 26 Des, tersedia satu akun pegawai dengan akses Surat dan BMD. Jangan menganggap jumlah ini masih tetap. Pengaturan akun dari Belutmetik.
+- Pemilik melaporkan kuota Worker harian melampaui 100.000; billing tidak dapat diverifikasi karena scope API terbatas. Tidak ada perubahan paket. Hindari request produksi hingga 27 Des 2026 07.00 WIB dan periksa kuota terlebih dahulu. Jangan mengaitkan masalah dengan internet pemilik tanpa bukti.
+- Koneksi GitHub dan Cloudflare pada ChatGPT pernah putus/normal kembali; akses Codex perlu diverifikasi sendiri.
+
+## Pekerjaan terbuka
+1. Verifikasi build Pages untuk main terbaru melalui metadata deployment jika akses tersedia, tanpa mengetes endpoint aplikasi.
+2. Buat tes regresi autentikasi yang dapat dijalankan ulang (mock atau D1 lokal), terutama reset satu kali, race reset/normal login, expiry, perubahan password, sesi lama dan pembatasan API. Audit tambahan untuk reset setelah rotasi secret, perilaku refresh/expired pada UI dan kemungkinan race dengan perubahan sandi normal.
+3. Audit tema pusat hingga seluruh halaman layar, termasuk panel.js CSS template, utilitas Tailwind, dan hard-coded warna/jenis font di web, esurat, bmd. Jangan menyentuh warna semantik atau print. Periksa dampak CSS bersama pada hasil cetak BMD dan Surat; bandingkan sebelum/sesudah.
+4. Audit invocation Worker: polling, fokus/visibility, gambar media, kalender fallback dan penjaga-erapor; bedakan invocation dari D1. Cari bukti analytics jika akses read-only tersedia. Jangan menyimpulkan penyebab kuota tanpa metrik.
+5. Uji login nyata setelah batas kuota aman: admin, Surat, BMD, perpindahan aplikasi dua arah, logout, kedaluwarsa dan error jaringan. Reset admin nyata memerlukan persetujuan pemilik karena mencabut sesi dan mengubah sandi.
+6. Audit fungsi seluruh halaman dan print, bukan hanya sintaks. Kalender ditunda sampai kondisi memungkinkan; jangan menyimpulkan penyebab koneksi sebelum memeriksa.
+7. Perbarui catatan dan checklist ROADMAP setelah tiap kelompok kerja.
