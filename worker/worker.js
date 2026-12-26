@@ -30,6 +30,7 @@ async function siapkan() {
   const semuaTabel = [...Object.keys(K), ...Object.keys(KOLOM_ES)];
   await db.batch([
     ...semuaTabel.map(t => `CREATE TABLE IF NOT EXISTS "${tabelD1(t)}" (urut INTEGER PRIMARY KEY, id TEXT UNIQUE, ${kolomD1(t).slice(1).map(x => `"${x}" TEXT`)})`),
+    'CREATE TABLE IF NOT EXISTS personel_dapodik (id TEXT PRIMARY KEY, nip TEXT, nuptk TEXT, status TEXT)',
     'CREATE TABLE IF NOT EXISTS personel_nama (id TEXT PRIMARY KEY, nama TEXT NOT NULL, depan TEXT NOT NULL, belakang TEXT NOT NULL)',
     'CREATE TABLE IF NOT EXISTS personel_meta (id TEXT PRIMARY KEY, kelompok TEXT, foto TEXT, tugas TEXT, urutan INTEGER, publik INTEGER, sumber TEXT)',
     'CREATE TABLE IF NOT EXISTS slider (id TEXT PRIMARY KEY, judul TEXT, gambar TEXT, urutan INTEGER, aktif INTEGER)',
@@ -114,6 +115,28 @@ async function email(to, tiket, status, tanggapan) {
   } catch { return false; }
 }
 
+
+async function rencanaDapodik(data){
+  const people=data?.people,stats=data?.stats;
+  if(!Array.isArray(people)||people.length<1||people.length>250||!stats||!['l','p','rombel'].every(k=>Number.isInteger(stats[k])&&stats[k]>0&&stats[k]<=10000))throw Error('Data impor tidak valid.');
+  const old=await semua("SELECT p.*,m.kelompok,m.foto,m.tugas,m.urutan,m.publik,m.sumber,n.nama AS nama_asli,n.depan,n.belakang,d.nip,d.nuptk FROM master_pegawai p LEFT JOIN personel_meta m ON p.id=m.id LEFT JOIN personel_nama n ON p.id=n.id LEFT JOIN personel_dapodik d ON p.id=d.id");
+  const norm=v=>String(v||'').trim().replace(/\s+/g,' ').toUpperCase();
+  const idval=v=>/^\d{10,18}$/.test(v||'')?v:'';
+  const seen=new Set(),matched=new Set(),plan=[];
+  for(const x of people){
+    const nama=String(x.nama||'').trim(),nip=idval(x.nip),nuptk=idval(x.nuptk);
+    if(!nama||nama.length>160||!['pimpinan','guru','tendik'].includes(x.kelompok)||seen.has(norm(nama)))throw Error('Nama atau kelompok personel tidak valid/ganda.');
+    seen.add(norm(nama));
+    const hits=old.filter(o=>!['komite','ekstra'].includes(o.kelompok)&&((nip&&(o.nip===nip||o.NIP_NUPTK===nip))||(nuptk&&(o.nuptk===nuptk||o.NIP_NUPTK===nuptk))||norm(o.nama_asli||o.Nama_Lengkap)===norm(nama)));
+    if(hits.length>1||(hits[0]&&matched.has(hits[0].id)))throw Error('Pencocokan ganda: '+nama);
+    const o=hits[0];
+    if(o&&((nip&&o.nip&&nip!==o.nip)||(nuptk&&o.nuptk&&nuptk!==o.nuptk)))throw Error('Identitas berbeda: '+nama);
+    if(o)matched.add(o.id);
+    plan.push({x:{nama,nip,nuptk,kelompok:x.kelompok,jabatan:String(x.jabatan||'').slice(0,160),pangkat:String(x.pangkat||'').slice(0,80),status:String(x.status||'').slice(0,80),tugas:String(x.tugas||'').slice(0,160)},o});
+  }
+  return {plan,legacy:old.filter(o=>!o.kelompok&&!matched.has(o.id)),stats:{l:stats.l,p:stats.p,rombel:stats.rombel,periode:String(stats.periode||'').slice(0,10)}};
+}
+
 async function aksi(b, asal) {
   const a = b.action || 'simpan';
   if (a === 'simpan') {
@@ -155,10 +178,33 @@ async function aksi(b, asal) {
 
   if (a === 'personel_list') {
     const rows=await semua("SELECT p.Nama_Lengkap AS nama,p.Jabatan AS jabatan,m.kelompok,m.foto,m.tugas FROM master_pegawai p JOIN personel_meta m ON p.id=m.id WHERE m.publik=1 AND UPPER(COALESCE(p.Status_Aktif,'YA'))='YA' ORDER BY m.urutan,p.urut");
-    return {ok:true,data:rows,siap:!!(await setelan('personel_siap'))};
+    return {ok:true,data:rows,siap:!!(await setelan('personel_siap')),stats:JSON.parse(await setelan('dapodik_stat')||'null')};
   }
   if (a === 'slider_list') return {ok:true,data:await semua('SELECT id,judul,gambar,urutan FROM slider WHERE aktif=1 ORDER BY urutan,id LIMIT 5')};
   if (!await sesiValid(b.password)) return gagal('Sesi login tidak berlaku. Silakan masuk kembali.');
+  if (a === 'admin_dapodik_stat')return {ok:true,stats:JSON.parse(await setelan('dapodik_stat')||'null')};
+  if (a === 'admin_dapodik_tambahan'){
+    const s=JSON.parse(await setelan('dapodik_stat')||'null');if(!s)return gagal('Impor data siswa terlebih dahulu.');
+    if(![b.l,b.p].every(v=>Number.isInteger(v)&&v>=0&&v<=10000))return gagal('Tambahan tidak valid.');
+    await simpanSetelan('dapodik_stat',JSON.stringify({...s,tambahanL:b.l,tambahanP:b.p}));return {ok:true};
+  }
+  if (a === 'admin_dapodik_preview'||a === 'admin_dapodik_simpan'){
+    const {plan,legacy,stats}=await rencanaDapodik(b.data);
+    if(a==='admin_dapodik_preview')return {ok:true,preview:plan.map(({x,o})=>({nama:x.nama,jabatan:x.jabatan,status:o?'Perbarui':'Baru'})),legacy:legacy.length};
+    const sql=[];
+    for(const {x,o} of plan){
+      const id=o?.id||crypto.randomUUID(),depan=o?.depan||'',belakang=o?.belakang||'';
+      const nama=[depan,x.nama].filter(Boolean).join(' ')+(belakang?', '+belakang:'');
+      sql.push(sisipBaris('es_pegawai',{id,ID_PTK:o?.ID_PTK||id,Nama_Lengkap:nama,NIP_NUPTK:x.nip||x.nuptk||o?.NIP_NUPTK||'',Pangkat_Golongan:x.pangkat,Jabatan:o?.kelompok?o.Jabatan:x.jabatan,Status_Aktif:o?.Status_Aktif||'YA'},'timpa'));
+      sql.push(db.prepare('INSERT OR REPLACE INTO personel_nama VALUES(?,?,?,?)').bind(id,x.nama,depan,belakang));
+      sql.push(db.prepare('INSERT OR REPLACE INTO personel_meta VALUES(?,?,?,?,?,?,?)').bind(id,x.kelompok,o?.foto||'',o?.tugas||x.tugas,o?.urutan||99,o?.publik??1,'Dapodik'));
+      sql.push(db.prepare('INSERT OR REPLACE INTO personel_dapodik VALUES(?,?,?,?)').bind(id,x.nip,x.nuptk,x.status));
+    }
+    if(b.reset===true)for(const o of legacy)sql.push(db.prepare('DELETE FROM master_pegawai WHERE id=?').bind(o.id));
+    const s=JSON.parse(await setelan('dapodik_stat')||'null');
+    sql.push(db.prepare('INSERT OR REPLACE INTO setelan VALUES(?,?)').bind('dapodik_stat',JSON.stringify({...stats,tambahanL:s?.tambahanL||0,tambahanP:s?.tambahanP||0})));
+    await db.batch(sql);return {ok:true,jumlah:plan.length};
+  }
   if (a === 'admin_personel_list') return {ok:true,data:await semua("SELECT p.*,m.kelompok,m.foto,m.tugas,m.urutan,m.publik,m.sumber,n.nama AS nama_asli,n.depan AS gelar_depan,n.belakang AS gelar_belakang FROM master_pegawai p LEFT JOIN personel_meta m ON p.id=m.id LEFT JOIN personel_nama n ON p.id=n.id ORDER BY COALESCE(m.urutan,999),p.urut")};
   if (a === 'admin_personel_simpan') {
     const d=b.data||{},nama=String(d.Nama_Lengkap||'').trim();

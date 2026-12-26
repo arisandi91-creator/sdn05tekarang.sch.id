@@ -602,6 +602,8 @@
     <!-- TAB 4: GANTI KATA SANDI -->
     <div class="panel-tab" id="tab-personel" hidden>
       <h2>Personel Sekolah</h2><p>Kelola data bersama portal dan E-Surat.</p>
+      <details><summary>Impor Dapodik</summary><p>Pilih empat Excel asli sekaligus. Hanya data personel terpilih dan statistik siswa yang dikirim.</p><input type="file" id="dp-files" accept=".xlsx" multiple><button type="button" id="dp-preview">Pratinjau</button><pre id="dp-result" style="white-space:pre-wrap"></pre><label><input type="checkbox" id="dp-reset"> Ganti master lama yang belum dikelola Belutmetik</label><button type="button" id="dp-save" disabled>Simpan impor</button></details>
+      <details><summary>Statistik siswa aktual</summary><p id="dp-current"></p><label>Tambahan laki-laki<input type="number" min="0" id="dp-l" value="0"></label><label>Tambahan perempuan<input type="number" min="0" id="dp-p" value="0"></label><button type="button" id="dp-adjust">Simpan penyesuaian</button></details>
       <form id="p-form"><input type="hidden" id="p-id">
       <label>Gelar depan<input id="p-gelar_depan" placeholder="Contoh: Dr."></label><label>Nama lengkap (tanpa gelar)<input id="p-Nama_Lengkap" required></label><label>Gelar belakang<input id="p-gelar_belakang" placeholder="Contoh: S.Pd."></label><label>NIP / NUPTK<input id="p-NIP_NUPTK" ></label><label>Pangkat / golongan<input id="p-Pangkat_Golongan" ></label><label>Jabatan<input id="p-Jabatan" ></label><label>Tugas tambahan<input id="p-tugas" ></label><label>Urutan<input id="p-urutan" type="number" value="99"></label>
       <label>Kelompok<select id="p-kelompok"><option value="pimpinan">Kepala sekolah</option><option value="guru">Guru</option><option value="tendik">Tendik</option><option value="komite">Komite</option><option value="ekstra">Ekstrakurikuler</option></select></label>
@@ -1578,11 +1580,82 @@
       }catch(e){$('s-pesan').textContent=e.message;}
       finally{$('s-simpan').disabled=false;}
     };
+
+async function bacaDapodik(file) {
+  if(file.size>15000000)throw Error('File terlalu besar.');
+  const u=new Uint8Array(await file.arrayBuffer()),v=new DataView(u.buffer);
+  let e=u.length-22;while(e>=Math.max(0,u.length-65557)&&v.getUint32(e,true)!==0x06054b50)e--;
+  if(e<0||v.getUint32(e,true)!==0x06054b50)throw Error('Bukan file XLSX.');
+  const entries=new Map(),dec=new TextDecoder();let pos=v.getUint32(e+16,true);
+  for(let i=0;i<v.getUint16(e+10,true);i++){
+    if(v.getUint32(pos,true)!==0x02014b50)throw Error('Struktur XLSX tidak valid.');
+    const n=v.getUint16(pos+28,true),name=dec.decode(u.subarray(pos+46,pos+46+n));
+    entries.set(name,{method:v.getUint16(pos+10,true),size:v.getUint32(pos+20,true),raw:v.getUint32(pos+24,true),off:v.getUint32(pos+42,true)});
+    pos+=46+n+v.getUint16(pos+30,true)+v.getUint16(pos+32,true);
+  }
+  async function xml(name){
+    const a=entries.get(name);if(!a)throw Error('Bagian Excel tidak ditemukan: '+name);
+    if(a.raw>25000000)throw Error('Isi Excel terlalu besar.');
+    const start=a.off+30+v.getUint16(a.off+26,true)+v.getUint16(a.off+28,true),bytes=u.slice(start,start+a.size);
+    let s;if(a.method===0)s=dec.decode(bytes);else if(a.method===8)s=await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text();else throw Error('Kompresi Excel tidak didukung.');
+    const doc=new DOMParser().parseFromString(s,'application/xml');if(doc.querySelector('parsererror'))throw Error('XML Excel rusak.');return doc;
+  }
+  const all=(node,tag)=>Array.from(node.getElementsByTagNameNS('*',tag));
+  const strings=entries.has('xl/sharedStrings.xml')?all(await xml('xl/sharedStrings.xml'),'si').map(x=>all(x,'t').map(t=>t.textContent).join('')):[];
+  const wb=await xml('xl/workbook.xml'),rels=await xml('xl/_rels/workbook.xml.rels');
+  const sheets={};
+  for(const s of all(wb,'sheet')){
+    const name=s.getAttribute('name'),id=s.getAttribute('r:id'),rel=all(rels,'Relationship').find(r=>r.getAttribute('Id')===id);
+    if(!rel)continue;
+    const target=rel.getAttribute('Target'),path=target.startsWith('/')?target.slice(1):'xl/'+target;
+    if(!/^(Daftar guru|Daftar tendik|Daftar Peserta Didik|PTK|Rombongan Belajar|Prasarana|Sarana|Profil SDN 05 TEKARANG)$/i.test(name))continue;
+    sheets[name.toLowerCase()]=all(await xml(path),'row').map(row=>{
+      const data={};for(const c of all(row,'c')){
+        const col=c.getAttribute('r').replace(/[0-9]/g,''),t=c.getAttribute('t'),val=all(c,'v')[0]?.textContent||'';
+        data[col]=String(t==='s'?strings[Number(val)]??'':t==='inlineStr'?all(c,'t').map(x=>x.textContent).join(''):val).trim();
+      }return data;
+    });
+  }
+  return sheets;
+}
+function olahDapodik(sheets){
+  const numbered=(rows,header,col,label)=>{if(!rows||!rows.some(r=>r[col]===label)||!rows.some(r=>r.A==='SDN 05 TEKARANG'))throw Error('Format atau sekolah tidak sesuai: '+label);return rows.filter(r=>/^[1-9]\d*$/.test(r.A)&&r.B);};
+  const ident=v=>/^\d{10,18}$/.test(v||'')?v:'';
+  const norm=s=>String(s||'').trim().replace(/\s+/g,' ').toUpperCase();
+  const people=[],guru=sheets['daftar guru'],tendik=sheets['daftar tendik'],ptk=sheets.ptk,rombel=sheets['rombongan belajar'],pd=sheets['daftar peserta didik'];
+  if(!guru||!tendik||!ptk||!rombel||!pd)throw Error('Pilih keempat file Excel asli: guru, tendik, peserta didik, profil.');
+  const detail=numbered(ptk,5,'I','Jenis PTK'),kelas=numbered(rombel,6,'B','Nama Rombel');
+  for(const row of [...numbered(guru,5,'I','Jenis PTK'),...numbered(tendik,5,'I','Jenis PTK')]){
+    const nip=ident(row.G),nuptk=ident(row.C);
+    const matches=detail.filter(x=>(nip&&nip===ident(x.G))||(nuptk&&nuptk===ident(x.C))||norm(x.B)===norm(row.B));
+    if(matches.length!==1)throw Error('PTK tidak cocok atau ganda: '+row.B);
+    const x=matches[0],kelompok=/kepala sekolah/i.test(row.I)?'pimpinan':/guru/i.test(row.I)?'guru':'tendik';
+    const wali=kelas.filter(k=>norm(k.G)===norm(row.B)).map(k=>k.B);
+    people.push({nama:row.B,nip,nuptk,kelompok,jabatan:wali.length?'Guru Kelas '+wali.join(', '):x.X||row.I,pangkat:row.AA||'',status:row.H||'',tugas:row.U==='Kepala Sekolah'?'':row.U||''});
+  }
+  const siswa=numbered(pd,5,'D','JK'),l=siswa.filter(x=>x.D==='L').length,p=siswa.filter(x=>x.D==='P').length;
+  if(l+p!==siswa.length||!l||!p)throw Error('Jenis kelamin peserta didik tidak lengkap.');
+  if(people.length!==detail.length)throw Error('Jumlah personel antarfile tidak cocok.');
+  return {people,stats:{l,p,rombel:kelas.length,periode:(pd.find(x=>String(x.A||'').startsWith('Tanggal Unduh:'))?.A||'').replace('Tanggal Unduh:','').trim().slice(0,10)}};
+}
+
+    let dpPayload=null;
+    $('dp-files').onchange=()=>{dpPayload=null;$('dp-save').disabled=true;$('dp-result').textContent='';};
+    $('dp-preview').onclick=async()=>{try{
+      $('dp-save').disabled=true;dpPayload=null;const sheets={};const files=$('dp-files').files;if(files.length!==4)throw Error('Pilih tepat empat file.');
+      for(const f of files){const a=await bacaDapodik(f);for(const [k,v] of Object.entries(a)){if(sheets[k])throw Error('Sheet ganda: '+k);sheets[k]=v;}}
+      const data=olahDapodik(sheets),r=await adminApi('admin_dapodik_preview',{password:getPassword(),data});dpPayload=data;
+      $('dp-result').textContent=data.people.length+' personel · '+(data.stats.l+data.stats.p)+' siswa · '+data.stats.rombel+' rombel\n'+r.preview.map(x=>x.status+' — '+x.nama+' · '+x.jabatan).join('\n')+'\nMaster lama tanpa metadata: '+r.legacy;
+      $('dp-save').disabled=false;
+    }catch(e){$('dp-result').textContent=e.message;}};
+    $('dp-save').onclick=async()=>{if(!dpPayload||!confirm('Simpan impor? Data manual dan gelar dipertahankan.'))return;$('dp-save').disabled=true;try{const r=await adminApi('admin_dapodik_simpan',{password:getPassword(),data:dpPayload,reset:$('dp-reset').checked});$('dp-result').textContent='Impor tersimpan: '+r.jumlah+' personel. Tinjau penyesuaian siswa dan aktifkan data portal.';dpPayload=null;await muatPersonel();}catch(e){$('dp-result').textContent=e.message;$('dp-save').disabled=false;}};
+    async function muatStatDapodik(){const r=await adminApi('admin_dapodik_stat',{password:getPassword()});const s=r.stats;$('dp-current').textContent=s?'Dapodik: '+s.l+' L + '+s.p+' P · '+s.rombel+' rombel':'Belum ada impor statistik.';$('dp-l').value=s?.tambahanL||0;$('dp-p').value=s?.tambahanP||0;}
+    $('dp-adjust').onclick=async()=>{try{await adminApi('admin_dapodik_tambahan',{password:getPassword(),l:Number($('dp-l').value),p:Number($('dp-p').value)});await muatStatDapodik();$('p-pesan').textContent='Penyesuaian tersimpan.';}catch(e){$('p-pesan').textContent=e.message;}};
     const pFields=['gelar_depan','gelar_belakang','Nama_Lengkap','NIP_NUPTK','Pangkat_Golongan','Jabatan','tugas','urutan','kelompok','sumber'];
     $('p-baru').onclick=()=>{$('p-form').reset();$('p-id').value='';};
     async function muatPersonel(){
       try{
-        const r=await adminApi('admin_personel_list',{password:getPassword()});$('p-list').replaceChildren();
+        await muatStatDapodik();const r=await adminApi('admin_personel_list',{password:getPassword()});$('p-list').replaceChildren();
         for(const d of r.data){
           const row=document.createElement('div');row.style.cssText='display:flex;gap:12px;align-items:center;padding:10px;border-bottom:1px solid #ddd';
           const label=document.createElement('span');label.textContent=d.Nama_Lengkap+' · '+d.Jabatan+' · '+(d.Status_Aktif==='TIDAK'?'Nonaktif':'Aktif');

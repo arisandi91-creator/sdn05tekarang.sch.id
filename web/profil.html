@@ -226,7 +226,7 @@
     document.addEventListener('DOMContentLoaded', async () => {
       const d = window.DATA_SEKOLAH;
       if (!d) return;
-      try{const r=await fetch(d.apiLink+'?action=personel_list').then(r=>r.json());if(r.ok&&r.siap)d.personil=r.data;}catch{}
+      try{const r=await fetch(d.apiLink+'?action=personel_list').then(r=>r.json());if(r.ok&&r.siap)d.personil=r.data;if(r.ok&&r.stats){const s=r.stats;d.dapodik={...d.dapodik,periode:'Dapodik '+s.periode+' · penyesuaian aktual sekolah',jumlahSiswa:s.l+s.p+(s.tambahanL||0)+(s.tambahanP||0),siswaLaki:s.l+(s.tambahanL||0),siswaPerempuan:s.p+(s.tambahanP||0),jumlahRombel:s.rombel};}}catch{}
       const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
       const kepala=d.personil.find(x=>x.kelompok==='pimpinan');if(kepala)d.kepalaSekolah=kepala.nama;
 
@@ -353,7 +353,7 @@
         }
       }
 
-      const ekstra=d.personil.filter(p=>p.kelompok==='ekstra'||p.tugas);
+      const ekstra=d.personil.filter(p=>p.kelompok==='ekstra');
       if(ekstra.length){const el=document.createElement('div');el.style.cssText='padding:16px';const judul=document.createElement('h3');judul.textContent='Pengajar dan pembina ekstrakurikuler';el.append(judul);for(const x of ekstra){const baris=document.createElement('p');baris.textContent=x.nama+' · '+(x.tugas||x.jabatan);el.append(baris);}document.getElementById('daftar-ekstrakurikuler').after(el);}
       const wadahEkskul = document.getElementById('daftar-ekstrakurikuler');
       if (wadahEkskul && Array.isArray(d.ekstrakurikuler)) {
