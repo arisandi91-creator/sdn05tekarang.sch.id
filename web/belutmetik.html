@@ -1631,10 +1631,10 @@ function olahDapodik(sheets){
     if(matches.length!==1)throw Error('PTK tidak cocok atau ganda: '+row.B);
     const x=matches[0],kelompok=/kepala sekolah/i.test(row.I)?'pimpinan':/guru/i.test(row.I)?'guru':'tendik';
     const wali=kelas.filter(k=>norm(k.G)===norm(row.B)).map(k=>k.B);
-    people.push({nama:row.B,nip,nuptk,kelompok,jabatan:wali.length?'Guru Kelas '+wali.join(', '):x.X||row.I,pangkat:row.AA||'',status:row.H||'',tugas:row.U==='Kepala Sekolah'?'':row.U||''});
+    people.push({nama:row.B,nip,nuptk,kelompok,jabatan:wali.length?'Guru '+wali.join(', '):x.X||row.I,pangkat:row.AA||'',status:row.H||'',tugas:row.U==='Kepala Sekolah'?'':row.U||''});
   }
   const siswa=numbered(pd,5,'D','JK'),l=siswa.filter(x=>x.D==='L').length,p=siswa.filter(x=>x.D==='P').length;
-  if(l+p!==siswa.length||!l||!p)throw Error('Jenis kelamin peserta didik tidak lengkap.');
+  if(l+p!==siswa.length||!siswa.length)throw Error('Jenis kelamin peserta didik tidak lengkap.');
   if(people.length!==detail.length)throw Error('Jumlah personel antarfile tidak cocok.');
   return {people,stats:{l,p,rombel:kelas.length,periode:(pd.find(x=>String(x.A||'').startsWith('Tanggal Unduh:'))?.A||'').replace('Tanggal Unduh:','').trim().slice(0,10)}};
 }

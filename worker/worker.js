@@ -118,7 +118,7 @@ async function email(to, tiket, status, tanggapan) {
 
 async function rencanaDapodik(data){
   const people=data?.people,stats=data?.stats;
-  if(!Array.isArray(people)||people.length<1||people.length>250||!stats||!['l','p','rombel'].every(k=>Number.isInteger(stats[k])&&stats[k]>0&&stats[k]<=10000))throw Error('Data impor tidak valid.');
+  if(!Array.isArray(people)||people.length<1||people.length>250||!stats||!['l','p','rombel'].every(k=>Number.isInteger(stats[k])&&stats[k]>=(k==='rombel'?1:0)&&stats[k]<=10000))throw Error('Data impor tidak valid.');
   const old=await semua("SELECT p.*,m.kelompok,m.foto,m.tugas,m.urutan,m.publik,m.sumber,n.nama AS nama_asli,n.depan,n.belakang,d.nip,d.nuptk FROM master_pegawai p LEFT JOIN personel_meta m ON p.id=m.id LEFT JOIN personel_nama n ON p.id=n.id LEFT JOIN personel_dapodik d ON p.id=d.id");
   const norm=v=>String(v||'').trim().replace(/\s+/g,' ').toUpperCase();
   const idval=v=>/^\d{10,18}$/.test(v||'')?v:'';
