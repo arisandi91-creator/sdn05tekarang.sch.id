@@ -77,3 +77,5 @@ Keputusan terbaru menggantikan rancangan lama yang melibatkan DASI SPJ atau pers
 - [ ] Infrastruktur: rencanakan Pages bos/mutu/layanan, domain dan CORS/Turnstile allowlist sesuai scope; cek kuota/paket gratis dan izin dahulu. Jangan mengubah DNS atau deploy jika akses tidak ada; dokumentasikan langkah minimum pemilik. Jangan mengalokasikan layanan berbayar. UI offline/mock dan tes integrasi lokal terlebih dahulu.
 - [ ] Dokumen resmi: pemilik/ChatGPT menyiapkan revisi SK, Maklumat, SOP; Codex siapkan tampilan data, kuesioner, laporan dan template QR. Jangan menandatangani atau menerbitkan draf sebagai resmi.
 - [ ] Launching: uji seluruh halaman, izin, login/pindah, privasi, akurasi data dan IKM, noindex/sitemap, link, HP/desktop, cetak, backup/rollback, kuota, subdomain aktif dan dokumen resmi. Catat bukti; jangan mengklaim selesai tanpa uji. Kerjakan batch independen bila ada blocker.
+
+- PR 9 • Fondasi izin 0/1/2 dan sesi terpisah diuji lokal. Lanjutkan uji browser Pemantau, pemulihan dan verifikasi lintas domain setelah konfigurasi disetujui.
