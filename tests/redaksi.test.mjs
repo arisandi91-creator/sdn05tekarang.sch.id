@@ -135,3 +135,39 @@ test('unggahan redaksi yang ditolak dibersihkan tanpa menghapus media yang berha
   assert.ok(media.has(new URL(row.gambar).searchParams.get('media')));
   assert.equal(removed.length,1);
 });
+
+test('unggahan jalur admin lama menolak sesi dicabut dan mempertahankan media yang sudah tersimpan',async t=>{
+  const {call,verify,env,sql}=await sekolah(t);
+  env.ADMIN_KEY=crypto.randomUUID();
+  const media=new Map(), removed=[];
+  env.MEDIA={async put(key,bytes){media.set(key,bytes);},async delete(key){removed.push(key);media.delete(key);}};
+  const foto='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aSioAAAAASUVORK5CYII=';
+  const loginAdmin=async()=>{
+    verify('sdn05','admin_login');
+    const r=await call({action:'admin_login',password:env.ADMIN_KEY,turnstile:'uji'});
+    assert.ok(r.token,r.error);return r.token;
+  };
+  const batch=env.DB.batch.bind(env.DB);
+  const cases=[
+    {action:'admin_personel_simpan',data:{Nama_Lengkap:'Personel Uji',kelompok:'guru',aktif:true,publik:true,fotoBaru:foto},table:'personel_meta',audit:'simpan_personel'},
+    {action:'admin_slider_simpan',data:{judul:'Uji',aktif:true,foto},table:'slider',audit:'simpan_slider'},
+    {action:'admin_simpan_berita',data:{judul:'Uji',isi:'Isi uji',gambar:foto},table:'berita',audit:'simpan_berita'}
+  ];
+  for(const {table,audit,...b} of cases){
+    const before=sql.prepare('SELECT count(*) n FROM '+table).get().n;
+    const password=await loginAdmin();
+    const saved=await call({...b,password});assert.equal(saved.ok,true,saved.error);
+    const keys=[...media.keys()];
+    assert.equal(sql.prepare('SELECT count(*) n FROM '+table).get().n,before+1);
+    env.DB.batch=async stmts=>{
+      env.DB.batch=batch;
+      sql.exec('DELETE FROM admin_sessions');
+      return batch(stmts);
+    };
+    assert.equal((await call({...b,password})).ok,false);
+    assert.equal(sql.prepare('SELECT count(*) n FROM '+table).get().n,before+1);
+    assert.deepEqual([...media.keys()],keys);
+    assert.equal(sql.prepare('SELECT count(*) n FROM audit_log WHERE aksi=?').get(audit).n,1);
+  }
+  assert.equal(removed.length,3);
+});
