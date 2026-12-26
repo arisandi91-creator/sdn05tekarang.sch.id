@@ -482,6 +482,7 @@ async function aksi(b, asal) {
   }
   if (['admin_simpan_berita', 'admin_simpan_kalender', 'admin_simpan_pengumuman'].includes(a)) {
     const t = a.slice(13), d = b.data || {}, lama = d.id && await ambil(t, d.id);
+    if(d.id&&!lama)return gagal('Data tidak ditemukan. Muat ulang.');
     const r = { id: lama?.id || crypto.randomUUID(), created_at: lama?.created_at || waktu(), ...saring(t, d) };
     if (t === 'berita') {
       if (!r.judul.trim() || !r.isi.trim()) return gagal('Judul dan isi berita wajib diisi.');
