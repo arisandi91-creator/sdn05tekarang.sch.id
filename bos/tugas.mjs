@@ -1,5 +1,5 @@
 import { riwayat } from './riwayat.mjs';
-export const menu = { ringkas: 'Ringkasan BOS', impor: 'Impor PDF', penerimaan: 'Penerimaan aktual' };
+export const menu = { ringkas: 'Ringkasan BOS', impor: 'Impor PDF', penerimaan: 'Penerimaan Aktual' };
 export async function render({ area, status, tabel, edit, el, field, call }) {
   const y = field(area, 'Tahun anggaran', 'tahun', 'number', new Date().getFullYear());
   const s = field(area, 'Sumber dana', 'sumber', ['BOS Reguler', 'BOS Kinerja'], 'BOS Reguler');
@@ -13,7 +13,7 @@ export async function render({ area, status, tabel, edit, el, field, call }) {
     box.replaceChildren();
     const { versi, ringkasan: r } = await call('laporan_baca', { tahun, sumber });
     if (id !== seq) return;
-    status.textContent = versi ? 'Versi tersimpan ' + versi : 'Belum ada laporan.';
+    status.textContent = versi ? 'Versi tersimpan: ' + versi : 'Belum ada laporan.';
     el(box, 'h2', 'Penerimaan aktual · ' + uang(r?.penerimaan?.total));
     if (tabel === 'impor' && edit)
       return (await import('./impor.mjs')).impor({ box, el, field, sumber, tahun, versi, r, call, baca });
@@ -57,7 +57,7 @@ export async function render({ area, status, tabel, edit, el, field, call }) {
     el(
       form,
       'p',
-      'Catat dana yang benar-benar diterima. Saldo awal dan pemindahan antar rekening tidak dihitung.',
+      'Catat dana yang benar-benar diterima. Saldo awal dan pemindahan antarrekening tidak dihitung.',
     );
     const btn = el(form, 'button', 'Simpan privat');
     const msg = el(form, 'p', '', { role: 'alert' });
