@@ -146,3 +146,6 @@ Keputusan terbaru menggantikan rancangan lama yang melibatkan DASI SPJ atau pers
 - [x] Diagnosis artefak cetak menunjukkan hanya latar kertas berubah; pertahankan latar acuan statis (74343bd).
 - [x] Verifikasi regresi Node penguatan otorisasi redaksi dan build lima aplikasi (51975375704, job syntax).
 - [ ] Verifikasi raster setelah perbaikan dan tuntaskan audit R2 serta gerbang rilis lainnya.
+
+- [x] Kompensasi unggahan R2 redaksi ketika transaksi pasti ditolak; tambah tes R2 tiruan (3818b8e, 27eb88a).
+- [ ] Verifikasi CI regresi R2; audit jalur admin/personel dan rekonsiliasi hasil transaksi tidak pasti tanpa penghapusan massal.
