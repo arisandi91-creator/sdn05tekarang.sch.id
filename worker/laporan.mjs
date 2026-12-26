@@ -96,14 +96,40 @@ export async function laporan(db, actor, b) {
     return gagal('Periksa izin dan versi.');
   let ringkasan;
   try {
-    if (scope === 'bos' && b.data?.hanyaPenerimaan === true) {
+    if (scope === 'bos') {
       const prior = await db
         .prepare("SELECT isi FROM versi_data WHERE scope='bos' AND objek=? AND versi=?")
         .bind(objek, versi)
         .first();
       const lama = prior ? JSON.parse(prior.isi).ringkasan : { tahun, sumber: b.sumber };
-      if (b.terbit && lama.pagu == null) return gagal('Lengkapi RKAS sebelum publikasi.');
-      ringkasan = { ...lama, penerimaan: penerimaanAktual(b.data.penerimaan, tahun) };
+      if (!b.data?.hanyaPenerimaan) {
+        ringkasan = siapkan(b);
+        if (
+          !b.data.bulanan.length ||
+          lama.bulan?.some((x, i) => x.realisasi != null && ringkasan.bulan[i].realisasi == null)
+        )
+          return gagal('Bulan yang telah dilaporkan wajib disertakan.');
+        if (lama.penerimaan && JSON.stringify(lama.penerimaan) !== JSON.stringify(ringkasan.penerimaan))
+          return gagal('Koreksi penerimaan melalui formulir penerimaan.');
+        const raw = new TextEncoder().encode(
+          JSON.stringify(
+            b.data.rkas.baris.map(({ kode, jenis, rekening, total, tahap1, tahap2 }) => [
+              kode,
+              jenis,
+              rekening,
+              total,
+              tahap1,
+              tahap2,
+            ]),
+          ),
+        );
+        const sidik = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', raw))).join('.');
+        ringkasan.versiRkas = (lama.versiRkas || 0) + (lama.sidik === sidik ? 0 : 1);
+        ringkasan.sidik = sidik;
+      } else {
+        if (b.terbit && lama.pagu == null) return gagal('Lengkapi RKAS sebelum publikasi.');
+        ringkasan = { ...lama, penerimaan: penerimaanAktual(b.data.penerimaan, tahun) };
+      }
     } else ringkasan = siapkan(b);
   } catch {
     return gagal('Validasi laporan gagal. Periksa identitas, periode, angka dan kelengkapan.');
@@ -141,6 +167,13 @@ export async function publik(db) {
     .all();
   return {
     ok: true,
-    data: results.map(({ scope, versi, ms, isi }) => ({ scope, versi, ms, ...JSON.parse(isi).ringkasan })),
+    data: results.map(({ scope, versi, ms, isi }) => {
+      const r = JSON.parse(isi).ringkasan;
+      const keys =
+        scope === 'bos'
+          ? ['sumber', 'pagu', 'versiRkas', 'realisasi', 'bulan', 'lengkap', 'sisa', 'penerimaan']
+          : ['indikator', 'belumTersedia'];
+      return { scope, versi, ms, tahun: r.tahun, ...Object.fromEntries(keys.map((k) => [k, r[k]])) };
+    }),
   };
 }

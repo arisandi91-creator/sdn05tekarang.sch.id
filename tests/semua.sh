@@ -22,7 +22,8 @@ build() (
 check Sintaks node tests/syntax.mjs
 check Belutmetik node belutmetik/bangun.mjs
 check Pusat python3 -B tests/pusat.py
-check Panel node operasional/bangun.mjs "$jszip"
+check Panel node operasional/bangun.mjs "$jszip" "${2:-}"
+if [[ -n "${2:-}" ]]; then check PDF python3 -B tests/pdf.py; fi
 check Operasional python3 -B tests/operasional.py
 check Perpindahan python3 -B tests/perpindahan.py
 check SKM python3 -B tests/skm.py

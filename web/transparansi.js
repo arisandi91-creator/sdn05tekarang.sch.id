@@ -34,6 +34,7 @@
             'Diperbarui ' + new Date(d.ms).toLocaleString('id-ID', { timeZone: 'Asia/Jakarta' }) + ' WIB',
           );
           if (scope === 'bos') {
+            if (d.versiRkas) tambah(card, 'p', 'RKAS per Tahap · Versi ' + d.versiRkas);
             for (const [label, n] of [
               ['Pagu', d.pagu],
               ['Penerimaan aktual', d.penerimaan.total],

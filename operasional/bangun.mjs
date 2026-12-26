@@ -11,6 +11,14 @@ for (const [scope, nama] of Object.entries({
   for (const name of ['panel.js', 'jembatan.js', 'tema-bersama.css', 'panel-ui.css'])
     await copyFile('web/' + name, dir + name);
   for (const name of ['akses.js', 'panel-tugas.js']) await copyFile('operasional/' + name, dir + name);
+  if (scope === 'bos') {
+    for (const name of ['ekstrak.mjs', 'impor.mjs', 'validasi-rkas.mjs', 'validasi-rincian-belanja.mjs'])
+      await copyFile('bos/' + name, dir + name);
+    if (process.argv[3]) await copyFile(process.argv[3] + '/../LICENSE', dir + 'LICENSE-pdfjs.txt');
+    if (process.argv[3])
+      for (const name of ['pdf.min.mjs', 'pdf.worker.min.mjs'])
+        await copyFile(process.argv[3] + '/' + name, dir + name);
+  }
   if (scope === 'mutu') {
     await copyFile(process.argv[2], dir + 'jszip.min.js');
     for (const name of ['impor-rapor.mjs', 'xlsx.mjs']) await copyFile('mutu/' + name, dir + name);
