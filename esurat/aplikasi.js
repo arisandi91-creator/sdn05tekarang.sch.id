@@ -5,7 +5,8 @@
  return turnstile.render(target,{sitekey:config.sitekey,action:scope+'_login'});
 }
 async function aksesMasuk(scope,pin,widget,api){
- if(widget===undefined)throw Error('Verifikasi keamanan belum siap.');
+ if(!pin)throw Error('Masukkan kata sandi.');
+ if(widget===undefined||!window.turnstile||!turnstile.getResponse(widget))throw Error('Verifikasi keamanan belum selesai. Coba kembali setelah verifikasi berhasil.');
  try{const r=await (await fetch(api,{method:'POST',body:JSON.stringify({action:scope+'_login',pin,nip:document.getElementById('login-nip')?.value.trim()||'',kode_pindah:sessionStorage.getItem('pn_kode_pindah')||'',turnstile:turnstile.getResponse(widget)})})).json();if(!r.ok)throw Error(r.error);sessionStorage.removeItem('pn_kode_pindah');return r.token}finally{turnstile.reset(widget)}
 }
 
@@ -52,7 +53,7 @@ sessionStorage.removeItem('esurat_pin_sdn05tekarang');
       const inputEl = document.getElementById('input-pin-sekolah');
       const errEl = document.getElementById('pesan-error-pin');
       errEl.classList.add('hidden');
-      try { PIN_AKTIF=await aksesMasuk('esurat',inputEl.value.trim(),widgetEs,API);inputEl.value='';muatDataAwal(false); } catch(err){errEl.textContent=err.message;errEl.classList.remove('hidden');}
+      try { PIN_AKTIF=await aksesMasuk('esurat',inputEl.value,widgetEs,API);inputEl.value='';muatDataAwal(false); } catch(err){errEl.textContent=err.message;errEl.classList.remove('hidden');}
     }
 
     function kunciAplikasi() {

@@ -264,11 +264,16 @@
   sandiForm.onsubmit=async e=>{e.preventDefault();const form=e.target,btn=form.querySelector('button'),msg=form.querySelector('.pn-msg'),d=Object.fromEntries(new FormData(form));if(d.password_baru!==d.konfirmasi||d.password_baru===d.password_lama||d.password_baru.trim()!==d.password_baru){msg.textContent='Konfirmasi harus sama dan kata sandi baru harus berbeda.';return;}btn.disabled=true;try{if(window.siapGantiSandi)await window.siapGantiSandi();await apiProfil('akun_sandi',d);form.reset();sessionStorage.setItem('pn_sandi_sukses','1');sessionStorage.removeItem(sessionKey);location.reload();}catch(x){msg.textContent=x.message;}finally{btn.disabled=false;}};
   const overlay=dash?document.getElementById('login'):aset?aset:document.getElementById('layar-kunci-pin');
   if(!dash&&sessionStorage.getItem('pn_kode_pindah')){
-    const field=document.getElementById('login-nip'),kode=sessionStorage.getItem('pn_kode_pindah'),hint=buat('p','pn-lupa'),other=buat('a','pn-lupa','Gunakan akun lain');
-    other.href='#';other.style.cssText='display:block;color:#991b1b;text-align:center;cursor:pointer';
-    const reset=()=>{sessionStorage.removeItem('pn_kode_pindah');field.readOnly=false;field.value='';hint.remove();other.remove();};
-    other.onclick=ev=>{ev.preventDefault();reset();field.focus();};field.after(hint,other);
-    apiProfil('akun_pindah_info',{kode}).then(j=>{if(sessionStorage.getItem('pn_kode_pindah')!==kode)return;field.value=j.username;field.readOnly=true;hint.textContent=j.nama+' · Masukkan kata sandi untuk melanjutkan.';}).catch(()=>{if(sessionStorage.getItem('pn_kode_pindah')===kode){reset();}});
+    const field=document.getElementById('login-nip'),kode=sessionStorage.getItem('pn_kode_pindah'),pass=document.getElementById(bmd?'kpin':'input-pin-sekolah'),submit=document.getElementById(bmd?'buka':'btn-buka-pin'),layar=f.closest('.pn-masuk'),fieldLabel=f.querySelector('label[for="login-nip"]'),passLabel=f.querySelector('label[for="'+pass.id+'"]'),ket=f.querySelector('.pn-ket'),tag=f.querySelector('.pn-label');
+    const old={judul:judul.textContent,ket:ket.textContent,tag:tag.textContent,submit:submit.textContent,pass:passLabel.textContent};
+    const ident=buat('div','pn-konfirmasi-ident','<span class="pn-konfirmasi-avatar">'+svgUser+'</span><b>Memeriksa akun…</b><span class="pn-konfirmasi-user"></span>');
+    const other=buat('a','pn-konfirmasi-lain','Gunakan akun lain');other.href='#';
+    const error=buat('p','pn-konfirmasi-error','');error.setAttribute('role','status');
+    layar.classList.add('pn-konfirmasi');field.hidden=true;fieldLabel.hidden=true;field.readOnly=true;passLabel.before(ident);submit.after(other,error);tag.textContent='PINDAH APLIKASI';judul.textContent=bmd?'Kelola BMD':'Kelola Surat';ket.textContent='SDN 05 Tekarang';passLabel.textContent='Kata sandi';submit.textContent='Lanjutkan';submit.disabled=true;
+    const reset=()=>{sessionStorage.removeItem('pn_kode_pindah');layar.classList.remove('pn-konfirmasi');field.hidden=false;fieldLabel.hidden=false;field.readOnly=false;field.value='';pass.value='';ident.remove();other.remove();error.remove();tag.textContent=old.tag;judul.textContent=old.judul;ket.textContent=old.ket;submit.textContent=old.submit;passLabel.textContent=old.pass;submit.disabled=false;};
+    other.onclick=ev=>{ev.preventDefault();reset();field.focus();};
+    apiProfil('akun_pindah_info',{kode}).then(j=>{if(sessionStorage.getItem('pn_kode_pindah')!==kode)return;field.value=j.username;ident.querySelector('b').textContent=j.nama;ident.querySelector('.pn-konfirmasi-user').textContent=j.username;submit.disabled=false;pass.focus();}).catch(()=>{if(sessionStorage.getItem('pn_kode_pindah')===kode){ident.querySelector('b').textContent='Sesi pindah berakhir';error.textContent='Pilih Gunakan akun lain untuk masuk kembali.';}});
+    new MutationObserver(()=>{if(!sessionStorage.getItem('pn_kode_pindah')&&(layar.hidden||layar.classList.contains('hidden')))reset();}).observe(layar,{attributes:true,attributeFilter:['hidden','class']});
   }
   window.addEventListener('pageshow',ev=>{if(ev.persisted&&!sessionStorage.getItem(sessionKey))location.reload();});
   const cobaProfil=()=>{if(sessionStorage.getItem(sessionKey))muatProfil().catch(()=>{pindah.hidden=true;});else pindah.hidden=true;};

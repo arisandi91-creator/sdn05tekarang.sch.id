@@ -23,7 +23,7 @@ window.google = { script: { get run() {
   return run;
 } } };
 document.addEventListener('DOMContentLoaded', () => {
-  for (const src of ['manual.js?v=4', 'pengaturan.js?v=7', 'https://sdn05tekarang.sch.id/panel.js?v=15']) document.body.appendChild(Object.assign(document.createElement('script'), { src, async: false }));
+  for (const src of ['manual.js?v=4', 'pengaturan.js?v=7', 'https://sdn05tekarang.sch.id/panel.js?v=16']) document.body.appendChild(Object.assign(document.createElement('script'), { src, async: false }));
   document.head.insertAdjacentHTML('beforeend', '<link rel="stylesheet" href="https://sdn05tekarang.sch.id/tema-bersama.css">');
   const label = document.querySelector('label[for="input-pin-sekolah"]');
   if (label) label.textContent = 'Kunci Akses Sekolah';
