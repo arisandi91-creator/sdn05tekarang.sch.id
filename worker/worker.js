@@ -230,9 +230,9 @@ async function aksi(b, asal) {
     const old=(await semua('SELECT * FROM akun_pegawai WHERE id=?',p.id))[0],pw=b.sandi||'';
     if((!old||old.login!==login)&&!pw)return gagal('Tentukan kata sandi awal.');
     if(pw&&(typeof pw!=='string'||pw.length<8||pw.length>1024||pw.trim()!==pw))return gagal('Kata sandi minimal 8 karakter tanpa spasi awal/akhir.');
-    const hash=pw?await hashSandi(pw):old.hash,versi=pw||!old?crypto.randomUUID():old.versi;
+    const hash=pw?await hashSandi(pw):old.hash,versi=pw||!old||old.surat!==surat||old.bmd!==bmd?crypto.randomUUID():old.versi;
     await run('INSERT INTO akun_pegawai(id,login,hash,versi,surat,bmd) VALUES(?,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET login=excluded.login,hash=excluded.hash,versi=excluded.versi,surat=excluded.surat,bmd=excluded.bmd',p.id,login,hash,versi,surat,bmd);
-    if(pw)await run('DELETE FROM akun_sesi WHERE id=?',p.id);
+    if(!old||versi!==old.versi)await run('DELETE FROM akun_sesi WHERE id=?',p.id);
     return {ok:true};
   }
   if (a === 'admin_dapodik_stat')return {ok:true,stats:JSON.parse(await setelan('dapodik_stat')||'null')};
