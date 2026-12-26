@@ -42,6 +42,13 @@ test('SKM terpisah, idempoten dan publik hanya agregat semester memenuhi ambang'
   assert.equal(pub.data[0].indeks, 100);
   assert.equal((await call('transparansi')).data[0].scope, 'skm');
   assert.equal(JSON.stringify(pub).includes('privat'), false);
+  env.SKM_AKTIF = '0';
+  const ditutup = await call('skm_info');
+  assert.equal(ditutup.aktif, false);
+  assert.equal(ditutup.sitekey, undefined);
+  assert.deepEqual(ditutup.data, pub.data);
+  assert.equal((await call('transparansi')).data[0].scope, 'skm');
+  assert.equal((await call(b)).ok, false);
   env.SKM_MINIMUM = '20';
   assert.equal((await call('skm_info')).data.length, 0);
 });
