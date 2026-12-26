@@ -146,3 +146,6 @@ Semua pemeriksaan GitHub dan Pages untuk 6e176f3 lulus. 55 uji Node lulus dan du
 
 ## PR 9 • Surat dan BMD (2bbd235)
 57 uji Node dan enam simulasi simpan lulus. BMD mengirim daftar hanya bila revisi berubah, penulisan barang memakai satu INSERT berbasis JSON. SQLite lokal berhasil menyimpan 3.000 entri sintetis, membaca ulang, menolak konflik dan memeriksa cadangan. Surat masuk dan arsip memakai ID permintaan, pemeriksaan nomor dan audit atomik dengan simulasi kegagalan audit. Unggahan eksternal masih terpisah dari transaksi D1. Belum mengukur batas ukuran D1 nyata atau mengakses produksi.
+
+## PR 9 • Kontrol sesi dan cadangan (3f84cc6)
+58 tes Node dan uji Chromium Belutmetik serta perpindahan lulus. Pencabutan dua sesi aplikasi per akun dan ekspor privat diuji. Data sintetis dipulihkan ke SQLite berbeda melalui Worker lokal, diverifikasi lalu dikembalikan ke kondisi awal. Tidak ada pemulihan produksi. Log dapat difilter dan dipaginasi. Panggilan profil berulang dikurangi.

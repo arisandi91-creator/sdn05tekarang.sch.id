@@ -93,3 +93,5 @@ Keputusan terbaru menggantikan rancangan lama yang melibatkan DASI SPJ atau pers
 - PR 9 • Impor teks PDF BOS dan publikasi berversi lulus fixture sintetis. Prioritas verifikasi privat format ARKAS, angka dan judul kolom, halaman tanda tangan serta bulan nihil. CI 6e176f3 lulus seluruhnya.
 
 - PR 9 • Simulasi 3.000 entri BMD, simpan ulang dan pembatalan transaksi agenda lulus. Lanjutkan verifikasi batas D1 serta rekonsiliasi unggahan eksternal saat aman.
+
+- PR 9 • Pemulihan dan rollback BMD lulus di dua basis data simulasi. Masih perlu rencana dan simulasi pemulihan D1 lengkap serta media R2.
