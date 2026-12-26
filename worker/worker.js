@@ -786,7 +786,7 @@ return {
         if(a==='skm_kirim')return out(await kirim(e,b,sha));
         if(a==='skm_rekap'||a==='skm_terbit'||a==='skm_tindak')return out(await rekap(e,await akunPribadi(b.pin,b.scope),b));
         if(['operasi_baca','operasi_simpan','operasi_hapus'].includes(a))return out(await redaksi(db,await akunPribadi(b.pin,b.scope),b,{K,sha,waktu,foto:(data,t)=>fotoR2(data,u.origin,t)}));
-        if(['visi_misi_baca','visi_misi_simpan'].includes(a))return out(await visiMisi(db,await akunPribadi(b.pin,'mutu'),b));
+        if(['visi_misi_baca','visi_misi_simpan'].includes(a))return out(await visiMisi(db,await akunPribadi(b.pin,'mutu'),b,await sha('pegawai:mutu:'+b.pin)));
         if(['laporan_baca','laporan_simpan','laporan_riwayat','laporan_pulihkan'].includes(a))return out(await laporan(db,await akunPribadi(b.pin,b.scope),b));
         if(a==='super_tukar'){
           const scope=b.scope;
