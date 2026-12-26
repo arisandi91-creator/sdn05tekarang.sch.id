@@ -32,22 +32,30 @@ def load(browser, app, ref=None):
     return page
 
 
-def prints(browser, ref):
+def prints(browser, ref, count=1):
     page = load(browser, "bmd", ref)
-    page.evaluate("""() => {
+    page.evaluate("""count => {
         window.print = () => {};
-        data.barang = [{nama:'Meja uji', aset:'123', tgl:'2026-01-01',
-            kondisi:'Baik', ruang:{Kelas:2}}];
+        data.barang = Array.from({length:count}, (_, i) => ({
+            nama:'Meja uji ' + String(i+1).padStart(3,'0'), aset:'123', tgl:'2026-01-01',
+            kondisi:'Baik', ruang:{Kelas:count === 1 ? 2 : 1}
+        }));
         document.querySelector('#pr').replaceChildren(new Option('Kelas','Kelas'));
         kir();
         segarTtd = async () => ({kepala:'Nama uji',tempat:'Tekarang',nipK:'000'});
-    }""")
+    }""", count)
     result = []
     for button, marker in [('ckir','Nama uji'), ('cstiker','unit 2')]:
         page.evaluate("id => document.getElementById(id).onclick()",button)
         expect(page.locator('#kertas')).to_contain_text(marker)
         pdf = page.pdf(format="A4", print_background=True)
-        assert b'Meja uji' in check_output(['pdftotext','-','-'],input=pdf)
+        text = check_output(['pdftotext','-','-'],input=pdf).decode()
+        if count > 1:
+            assert len([part for part in text.split('\f') if part.strip()]) > 1
+        for i in range(1,count+1):
+            copies = 2 if button == 'cstiker' and count == 1 else 1
+            assert text.count(f'Meja uji {i:03}') == copies, (button,i)
+
         result.append(check_output(['pdftoppm','-r','96','-'],input=pdf))
     page.close()
     return result
@@ -69,5 +77,6 @@ with sync_playwright() as pw:
         assert box['x'] >= 0 and box['x'] + box['width'] <= width and box['height'] >= 44
     page.close()
     assert prints(browser,baseline) == prints(browser,None)
+    assert prints(browser,baseline,60) == prints(browser,None,60)
     print("KIR dan stiker identik dengan",baseline)
     browser.close()
