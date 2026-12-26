@@ -17,9 +17,13 @@ const KUNCI_SESI_PIN = 'esurat_session_sdn05tekarang';
 sessionStorage.removeItem('esurat_pin_sdn05tekarang');
     let PIN_AKTIF = '';
 
+    function tanggalSekolah() {
+      return new Intl.DateTimeFormat('sv-SE', {timeZone: 'Asia/Pontianak'}).format(new Date());
+    }
+
     let STATE = {
       pengaturan: {},
-      tahun: new Date().getFullYear(),
+      tahun: Number(tanggalSekolah().slice(0, 4)),
       kodeUnit: 'SDN.05',
       nomorUrutBerikutnya: '001',
       pegawai: [],
@@ -35,7 +39,8 @@ sessionStorage.removeItem('esurat_pin_sdn05tekarang');
     };
 
     document.addEventListener('DOMContentLoaded', () => {
-      const hariIni = new Date().toISOString().split('T')[0];
+      const hariIni = tanggalSekolah();
+      document.getElementById('arsip-tahun').value = hariIni.slice(0, 4);
       document.getElementById('input-tanggal-surat').value = hariIni;
       document.getElementById('masuk-tgl-terima').value = hariIni;
 
@@ -347,7 +352,7 @@ sessionStorage.removeItem('esurat_pin_sdn05tekarang');
       }
 
       const tglVal = document.getElementById('input-tanggal-surat').value;
-      const tahun = tglVal ? new Date(tglVal).getFullYear() : STATE.tahun;
+      const tahun = tglVal ? Number(tglVal.slice(0, 4)) : STATE.tahun;
       const noUrut = document.getElementById('input-no-urut-sisipan').value.trim() || STATE.nomorUrutBerikutnya;
 
       document.getElementById('pratinjau-nomor-surat').textContent =
@@ -501,8 +506,12 @@ sessionStorage.removeItem('esurat_pin_sdn05tekarang');
       });
     }
 
+    let sedangMenyimpan = false;
+
     async function prosesSimpanSuratMasuk(e) {
       e.preventDefault();
+      if (sedangMenyimpan) return;
+      sedangMenyimpan = true;
       tampilLoading(true, 'Menyimpan ke Agenda_Surat_Masuk...');
       try {
         const fileData = await bacaFileBase64(document.getElementById('masuk-file'));
@@ -518,11 +527,15 @@ sessionStorage.removeItem('esurat_pin_sdn05tekarang');
           ...(fileData || {})
         };
 
-        google.script.run
+        await google.script.run
           .withSuccessHandler(res => {
             tampilLoading(false);
+            if (!res?.sukses || !res.noAgenda) {
+              tampilAlert('Konfirmasi belum lengkap. Periksa agenda masuk sebelum mencoba lagi.', 'error');
+              return;
+            }
             document.getElementById('form-surat-masuk').reset();
-            document.getElementById('masuk-tgl-terima').value = new Date().toISOString().split('T')[0];
+            document.getElementById('masuk-tgl-terima').value = tanggalSekolah();
             tampilAlert(`Surat masuk dicatat dengan nomor agenda ${res.noAgenda}.`, 'sukses');
             muatDataAwal(true);
           })
@@ -534,11 +547,15 @@ sessionStorage.removeItem('esurat_pin_sdn05tekarang');
       } catch (err) {
         tampilLoading(false);
         tampilAlert('Gagal membaca file: ' + err.message, 'error');
+      } finally {
+        sedangMenyimpan = false;
       }
     }
 
     async function prosesSimpanArsip(e) {
       e.preventDefault();
+      if (sedangMenyimpan) return;
+      sedangMenyimpan = true;
       tampilLoading(true, 'Menyimpan ke Arsip_Digital...');
       try {
         const fileData = await bacaFileBase64(document.getElementById('arsip-file'));
@@ -553,11 +570,15 @@ sessionStorage.removeItem('esurat_pin_sdn05tekarang');
           ...(fileData || {})
         };
 
-        google.script.run
+        await google.script.run
           .withSuccessHandler(res => {
             tampilLoading(false);
+            if (!res?.sukses || !res.kodeArsip) {
+              tampilAlert('Konfirmasi belum lengkap. Periksa arsip sebelum mencoba lagi.', 'error');
+              return;
+            }
             document.getElementById('form-arsip').reset();
-            document.getElementById('arsip-tahun').value = new Date().getFullYear();
+            document.getElementById('arsip-tahun').value = Number(tanggalSekolah().slice(0, 4));
             tampilAlert(`Arsip berhasil disimpan (${res.kodeArsip}).`, 'sukses');
             muatDataAwal(true);
           })
@@ -569,6 +590,8 @@ sessionStorage.removeItem('esurat_pin_sdn05tekarang');
       } catch (err) {
         tampilLoading(false);
         tampilAlert('Gagal membaca file: ' + err.message, 'error');
+      } finally {
+        sedangMenyimpan = false;
       }
     }
 

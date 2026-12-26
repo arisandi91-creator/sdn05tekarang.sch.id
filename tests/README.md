@@ -48,3 +48,5 @@ PATH="$alat/node_modules/.bin:$PATH" bash tests/semua.sh "$alat/node_modules/jsz
 ```
 
 Skrip melanjutkan pemeriksaan lain bila satu langkah gagal dan keluar dengan kode 1 jika ada kegagalan. Hasil build CSS berada di direktori sementara. Integrasi Google Docs, login nyata, dan kuota Worker tidak diperiksa oleh skrip ini.
+
+`python3 -B tests/simpan.py` menguji tanggal sekolah pada awal tahun WIB serta enam simulasi penyimpanan surat masuk dan arsip. Setiap simulasi mengirim dua event berurutan dan memeriksa jumlah permintaan, isi formulir, notifikasi dan pemuatan ulang.
