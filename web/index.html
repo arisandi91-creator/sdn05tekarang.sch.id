@@ -105,7 +105,7 @@ body[data-halaman="beranda"] #beranda-visi{font-family:var(--font-tema);font-siz
 
       <div class="school-hero">
         <img id="hero-gambar" src="gedung.webp" alt="Gedung sekolah" width="800" height="600" fetchpriority="high" decoding="async">
-        <div id="slider-kontrol" hidden style="position:absolute;right:20px;bottom:20px;display:flex;gap:8px;z-index:2"><button type="button" id="slide-prev" aria-label="Foto sebelumnya">‹</button><button type="button" id="slide-next" aria-label="Foto berikutnya">›</button><button type="button" id="slide-pause" aria-label="Jeda slider">Ⅱ</button></div>
+        <div id="slider-kontrol" hidden style="position:absolute;right:20px;bottom:20px;display:flex;gap:8px;z-index:2"><button type="button" id="slide-prev" aria-label="Foto sebelumnya">‹</button><button type="button" id="slide-next" aria-label="Foto berikutnya">›</button><button type="button" id="slide-pause" aria-label="Jeda tayangan foto">Ⅱ</button></div>
         <div id="hero-placeholder" class="hidden"></div>
         <div class="school-welcome"><h1 id="hero-judul">Selamat datang!</h1><a href="profil.html">Mengenal sekolah →</a></div>
       </div>
@@ -176,7 +176,7 @@ body[data-halaman="beranda"] #beranda-visi{font-family:var(--font-tema);font-siz
             </div>
 
             <p class="text-xs text-slate-600 mt-3 text-center">
-              Jika linimasa tidak tampil di browser, buka langsung <a id="link-fb-bawah" href="https://www.facebook.com/sdn05tekarang" target="_blank" rel="noopener" class="text-tema font-semibold underline">Halaman Facebook SDN 05 Tekarang</a>.
+              Jika linimasa tidak tampil di peramban, buka langsung <a id="link-fb-bawah" href="https://www.facebook.com/sdn05tekarang" target="_blank" rel="noopener" class="text-tema font-semibold underline">Halaman Facebook SDN 05 Tekarang</a>.
             </p>
           </div>
 
@@ -715,7 +715,7 @@ document.addEventListener('DOMContentLoaded', async()=>{
     const jeda=document.getElementById('slide-pause');
     function perbaruiJeda(){
       jeda.textContent=paused?'▶':'Ⅱ';
-      jeda.setAttribute('aria-label',paused?'Lanjutkan slider':'Jeda slider');
+      jeda.setAttribute('aria-label',paused?'Lanjutkan tayangan foto':'Jeda tayangan foto');
     }
     jeda.onclick=()=>{paused=!paused;perbaruiJeda();};
     perbaruiJeda();
