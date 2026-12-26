@@ -394,6 +394,28 @@
 <style>
   .btn, .btn.kecil { box-sizing: border-box; min-height: 44px; margin: 8px 8px 0 0; padding: 10px 18px; font-size: .9rem; border-radius: 10px; align-self: center; }
   .btn[hidden] { display: none !important; }
+  #dash .panel-tab .btn, #dash .panel-tab .btn.kecil,
+  #dash .panel-tab .data-actions .btn-ubah, #dash .panel-tab .pn-bulan {
+    display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;
+    min-height:44px;padding:10px 16px;font-size:.875rem;font-weight:700;line-height:1.35;
+    border-radius:10px;vertical-align:middle;box-shadow:none;
+  }
+  #dash .panel-tab .btn[hidden]{display:none!important}
+  #dash .panel-tab .grup-aksi,#dash .panel-tab .data-actions{align-items:center;gap:8px}
+  #dash .panel-tab .grup-aksi .btn,#dash .panel-tab .data-actions .btn,#dash .panel-tab .kontrol-hijriah .btn{margin:0}
+  #dash .panel-tab :is(.tabel-admin,#s-list) :is(.btn-ubah,.btn-hapus,.btn-wa,.btn.kecil){
+    display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;
+    min-height:36px;padding:7px 11px;font-size:.8rem;line-height:1.25;font-weight:700;
+    border-radius:8px;margin:0 4px 0 0;vertical-align:middle;
+  }
+  #dash .panel-tab button:disabled{opacity:.55;cursor:not-allowed}
+  #tab-kalender .grid-agenda{grid-template-columns:repeat(4,minmax(0,1fr));align-items:start}
+  #tab-kalender .grid-agenda label{display:block;margin:0 0 6px;font-size:.875rem;line-height:1.4}
+  #tab-kalender .grid-agenda :is(input,select){box-sizing:border-box;width:100%;min-width:0;height:44px;margin:0;font-size:.95rem}
+  #tab-kalender .grid-agenda>div{min-width:0}
+  @media(max-width:1350px){#tab-kalender .grid-agenda{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  @media(max-width:600px){#tab-kalender .grid-agenda{grid-template-columns:1fr}}
+
 </style>
 <style media="print">
   body * { visibility: hidden; }
@@ -564,24 +586,24 @@
       <!-- Form Tambah / Edit Agenda -->
       <div class="box-form-berita">
         <h2 id="judul-form-kalender">Tambah Agenda Kalender Pendidikan</h2>
-        <p style="font-size:0.84rem;color:#64748b;margin:0 0 12px;">Agenda yang disimpan langsung tampil di Beranda dan halaman Kalender Pendidikan. Untuk periode panjang (ulangan/libur semester), isi Tanggal Mulai dan Tanggal Selesai.</p>
+        <p style="font-size:0.84rem;color:#64748b;margin:0 0 12px;">Agenda tampil di beranda dan kalender pendidikan. Untuk agenda satu hari, tanggal selesai otomatis mengikuti tanggal mulai.</p>
 
         <input type="hidden" id="k-id">
 
         <label for="k-judul">Nama Kegiatan / Agenda *</label>
         <input type="text" id="k-judul" placeholder="Contoh: Sumatif Akhir Semester (SAS) Ganjil atau Libur Semester">
 
-        <div class="grid-2">
+        <div class="grid-2 grid-agenda">
           <div>
             <label for="k-mulai">Tanggal Mulai *</label>
             <input type="date" id="k-mulai">
           </div>
           <div>
-            <label for="k-selesai">Tanggal Selesai (Samakan jika 1 hari)</label>
+            <label for="k-selesai">Tanggal Selesai</label>
             <input type="date" id="k-selesai">
           </div>
           <div>
-            <label for="k-kategori">Kategori &amp; Penanda Bentuk</label>
+            <label for="k-kategori">Kategori</label>
             <select id="k-kategori">
               <option value="Ulangan / Asesmen">Ulangan / Asesmen (Penanda Emas)</option>
               <option value="Libur Nasional">Libur Nasional (Penanda Merah)</option>
@@ -590,7 +612,7 @@
             </select>
           </div>
           <div>
-            <label for="k-keterangan">Keterangan Singkat (Opsional)</label>
+            <label for="k-keterangan">Keterangan (opsional)</label>
             <input type="text" id="k-keterangan" placeholder="Contoh: Seluruh siswa kelas I–VI">
           </div>
         </div>
@@ -693,7 +715,7 @@
         <label for="s-urutan">Urutan</label><input id="s-urutan" type="number" min="1" max="99" value="1">
         <label><input id="s-aktif" type="checkbox" checked> Tampilkan di beranda</label>
         <button class="btn" type="button" id="s-simpan">Simpan</button>
-        <button class="btn" type="button" id="s-baru">Tambah baru</button>
+        <button class="btn kecil" type="button" id="s-baru">Tambah baru</button>
         <p id="s-pesan" aria-live="polite"></p><div id="s-list"></div>
       </div>
     </div>
@@ -1081,8 +1103,9 @@
     $('k-mulai').addEventListener('change', () => {
       const mulai = $('k-mulai').value;
       if (!mulai) return;
+      const sebelumnya = $('k-selesai').min;
       $('k-selesai').min = mulai;
-      if (!$('k-selesai').value || $('k-selesai').value < mulai) {
+      if (!$('k-selesai').value || $('k-selesai').value === sebelumnya || $('k-selesai').value < mulai) {
         $('k-selesai').value = mulai;
       }
     });
@@ -1636,8 +1659,8 @@
           const row=document.createElement('div');row.style.cssText='display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 0;border-bottom:1px solid #ddd';
           const img=document.createElement('img');img.src=d.gambar;img.alt='';img.width=100;img.loading='lazy';
           const label=document.createElement('span');label.textContent=d.urutan+' · '+d.judul+' · '+(d.aktif?'Aktif':'Nonaktif');
-          const edit=document.createElement('button');edit.type='button';edit.textContent='Edit';edit.onclick=()=>{$('s-id').value=d.id;$('s-judul').value=d.judul;$('s-urutan').value=d.urutan;$('s-aktif').checked=!!d.aktif;$('s-foto').value='';};
-          const del=document.createElement('button');del.type='button';del.textContent='Hapus';del.onclick=async()=>{if(!confirm('Hapus slide?'))return;try{await adminApi('admin_slider_hapus',{password:getPassword(),id:d.id});await muatSlider();}catch(e){$('s-pesan').textContent=e.message;}};
+          const edit=document.createElement('button');edit.type='button';edit.className='btn-ubah';edit.textContent='Edit';edit.onclick=()=>{$('s-id').value=d.id;$('s-judul').value=d.judul;$('s-urutan').value=d.urutan;$('s-aktif').checked=!!d.aktif;$('s-foto').value='';};
+          const del=document.createElement('button');del.type='button';del.className='btn-hapus';del.textContent='Hapus';del.onclick=async()=>{if(!confirm('Hapus slide?'))return;try{await adminApi('admin_slider_hapus',{password:getPassword(),id:d.id});await muatSlider();}catch(e){$('s-pesan').textContent=e.message;}};
           row.append(img,label,edit,del);$('s-list').append(row);
         }
       }catch(e){$('s-pesan').textContent=e.message;}
