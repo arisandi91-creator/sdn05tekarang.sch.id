@@ -129,3 +129,6 @@ Keputusan terbaru menggantikan rancangan lama yang melibatkan DASI SPJ atau pers
 
 - [x] Identifikasi kegagalan instalasi Playwright pada Ubuntu 26.04 dan patok runner browser Ubuntu 24.04 (dfab61b).
 - [ ] Konfirmasi instalasi dan semua skenario browser pada runner baru; gerbang rilis tetap terbuka.
+
+- [x] Perbaiki tanggal berita default WIB dan validasi tanggal masukan (65e93cb); tambahkan regresi (39bcdde).
+- [ ] Verifikasi regresi baru dan audit revokasi saat mutasi Humas/Layanan serta transaksi R2.
