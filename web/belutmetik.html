@@ -1169,7 +1169,9 @@
       return formatTanggalPendek(mulai) + ' – ' + formatTanggalPendek(selesai) + ' (' + jmlHari + ' hari)';
     }
 
+    let versiKalender = '';
     function resetFormKalender() {
+      versiKalender = '';
       $('k-id').value = '';
       $('k-judul').value = '';
       $('k-mulai').value = '';
@@ -1207,6 +1209,7 @@
       try {
         await adminApi('admin_simpan_kalender', {
           password: getPassword(),
+          versi: versiKalender,
           data: {
             id: $('k-id').value.trim(),
             judul: judul,
@@ -1327,6 +1330,7 @@
           btnEdit.className = 'btn-ubah';
           btnEdit.onclick = () => {
             $('k-id').value = item.id || '';
+            versiKalender = item.versi || '';
             $('k-judul').value = item.judul || '';
             $('k-mulai').value = item.tanggal_mulai || '';
             $('k-selesai').value = item.tanggal_selesai || item.tanggal_mulai || '';
@@ -1347,7 +1351,7 @@
             try {
               await adminApi('admin_hapus_kalender', {
                 password: getPassword(),
-                id: item.id
+                id: item.id, versi: item.versi
               });
               muatKalender();
             } catch (err) {
@@ -1643,7 +1647,8 @@
       if(v.length>1400000)throw Error('Foto terlalu besar.');
       return v;
     }
-    $('s-baru').onclick=()=>{$('s-id').value='';$('s-judul').value='Selamat datang!';$('s-foto').value='';$('s-urutan').value='1';$('s-aktif').checked=true;};
+    let versiSlider='';
+    $('s-baru').onclick=()=>{versiSlider='';$('s-id').value='';$('s-judul').value='Selamat datang!';$('s-foto').value='';$('s-urutan').value='1';$('s-aktif').checked=true;};
     async function muatSlider(){
       try{
         const r=await adminApi('admin_slider_list',{password:getPassword()});
@@ -1652,8 +1657,8 @@
           const row=document.createElement('tr');row.insertCell().textContent=d.urutan;
           const img=document.createElement('img');img.src=d.gambar;img.alt='';img.width=100;img.loading='lazy';
           row.insertCell().append(img);row.insertCell().textContent=d.judul;row.insertCell().textContent=d.aktif?'Aktif':'Nonaktif';
-          const edit=document.createElement('button');edit.type='button';edit.className='btn-ubah';edit.textContent='Ubah';edit.onclick=()=>{$('s-id').value=d.id;$('s-judul').value=d.judul;$('s-urutan').value=d.urutan;$('s-aktif').checked=!!d.aktif;$('s-foto').value='';};
-          const del=document.createElement('button');del.type='button';del.className='btn-hapus';del.textContent='Hapus';del.onclick=async()=>{if(!confirm('Hapus slide?'))return;try{await adminApi('admin_slider_hapus',{password:getPassword(),id:d.id});await muatSlider();}catch(e){$('s-pesan').textContent=e.message;}};
+          const edit=document.createElement('button');edit.type='button';edit.className='btn-ubah';edit.textContent='Ubah';edit.onclick=()=>{versiSlider=d.versi||'';$('s-id').value=d.id;$('s-judul').value=d.judul;$('s-urutan').value=d.urutan;$('s-aktif').checked=!!d.aktif;$('s-foto').value='';};
+          const del=document.createElement('button');del.type='button';del.className='btn-hapus';del.textContent='Hapus';del.onclick=async()=>{if(!confirm('Hapus slide?'))return;try{await adminApi('admin_slider_hapus',{password:getPassword(),id:d.id,versi:d.versi});await muatSlider();}catch(e){$('s-pesan').textContent=e.message;}};
           row.insertCell().append(edit,del);$('s-list').append(row);
         }
       }catch(e){$('s-pesan').textContent=e.message;}
@@ -1662,7 +1667,7 @@
       $('s-simpan').disabled=true;
       try{
         const file=$('s-foto').files[0];
-        await adminApi('admin_slider_simpan',{password:getPassword(),data:{id:$('s-id').value,judul:$('s-judul').value,urutan:$('s-urutan').value,aktif:$('s-aktif').checked,foto:file?await optimasiSlider(file):''}});
+        await adminApi('admin_slider_simpan',{password:getPassword(),versi:versiSlider,data:{id:$('s-id').value,judul:$('s-judul').value,urutan:$('s-urutan').value,aktif:$('s-aktif').checked,foto:file?await optimasiSlider(file):''}});
         $('s-baru').click();await muatSlider();$('s-pesan').textContent='Slide tersimpan.';
       }catch(e){$('s-pesan').textContent=e.message;}
       finally{$('s-simpan').disabled=false;}
@@ -1895,14 +1900,15 @@ function olahDapodik(sheets){
   form.elements.tanggal.onchange=()=>{form.elements.batas.min=form.elements.tanggal.value;};
   async function kirim(data){const r=await fetch(window.DATA_SEKOLAH.apiLink,{method:'POST',body:JSON.stringify({...data,password:sessionStorage.getItem('sdn05_admin_session')})}),j=await r.json();if(!r.ok||!j.ok)throw Error(j.error||'Permintaan gagal.');return j;}
   function status(x){return x.status!=='Terbit'?x.status:x.tanggal>hari()?'Terjadwal':x.batas&&x.batas<hari()?'Kedaluwarsa':'Terbit';}
-  function edit(x){for(const k of ['id','judul','isi','status','tanggal','batas','sifat'])form.elements[k].value=x[k]||'';form.elements.batas.min=form.elements.tanggal.value;q('umum-judul-form').textContent='Ubah pengumuman';form.scrollIntoView({block:'start'});}
+  let versiPengumuman='';
+  function edit(x){versiPengumuman=x.versi||'';for(const k of ['id','judul','isi','status','tanggal','batas','sifat'])form.elements[k].value=x[k]||'';form.elements.batas.min=form.elements.tanggal.value;q('umum-judul-form').textContent='Ubah pengumuman';form.scrollIntoView({block:'start'});}
   function render(){const qtext=q('umum-cari').value.trim().toLowerCase(),st=q('umum-status').value,rows=daftar.filter(x=>(!st||status(x)===st)&&[x.judul,x.isi].join(' ').toLowerCase().includes(qtext));const tb=q('tb-umum').tBodies[0];tb.replaceChildren();
-    for(const [i,x] of rows.entries()){const tr=tb.insertRow();for(const v of [i+1,x.judul,tanggal(x.tanggal),tanggal(x.batas),x.sifat||'Biasa',status(x)])tr.insertCell().textContent=v;const sel=tr.insertCell();const aksi=[['Ubah','btn-ubah',()=>edit(x)]];if(x.status!=='Selesai')aksi.push(['Selesai','btn-ubah',async()=>{if(!confirm('Tandai pengumuman ini selesai?'))return;try{await kirim({action:'admin_simpan_pengumuman',data:{...x,status:'Selesai'}});await muat();pesan('Pengumuman selesai.');}catch(e){pesan(e.message);}}]);aksi.push(['Hapus','btn-hapus',async()=>{if(!confirm('Hapus pengumuman ini?'))return;try{await kirim({action:'admin_hapus_pengumuman',id:x.id});await muat();pesan('Pengumuman dihapus.');}catch(e){pesan(e.message);}}]);for(const [nama,kelas,fn] of aksi){const btn=document.createElement('button');btn.type='button';btn.className=kelas;btn.textContent=nama;btn.onclick=fn;sel.append(btn);}}
+    for(const [i,x] of rows.entries()){const tr=tb.insertRow();for(const v of [i+1,x.judul,tanggal(x.tanggal),tanggal(x.batas),x.sifat||'Biasa',status(x)])tr.insertCell().textContent=v;const sel=tr.insertCell();const aksi=[['Ubah','btn-ubah',()=>edit(x)]];if(x.status!=='Selesai')aksi.push(['Selesai','btn-ubah',async()=>{if(!confirm('Tandai pengumuman ini selesai?'))return;try{await kirim({action:'admin_simpan_pengumuman',versi:x.versi,data:{...x,status:'Selesai'}});await muat();pesan('Pengumuman selesai.');}catch(e){pesan(e.message);}}]);aksi.push(['Hapus','btn-hapus',async()=>{if(!confirm('Hapus pengumuman ini?'))return;try{await kirim({action:'admin_hapus_pengumuman',id:x.id,versi:x.versi});await muat();pesan('Pengumuman dihapus.');}catch(e){pesan(e.message);}}]);for(const [nama,kelas,fn] of aksi){const btn=document.createElement('button');btn.type='button';btn.className=kelas;btn.textContent=nama;btn.onclick=fn;sel.append(btn);}}
     if(!rows.length){const td=tb.insertRow().insertCell();td.colSpan=7;td.textContent='Belum ada pengumuman yang sesuai.';}
   }
   async function muat(){try{daftar=(await kirim({action:'admin_list',tabel:'pengumuman'})).data;render();}catch(e){pesan(e.message);}}
-  form.onreset=()=>queueMicrotask(()=>{form.elements.id.value='';form.elements.tanggal.value=hari();form.elements.batas.min=hari();q('umum-judul-form').textContent='Tambah pengumuman';});
-  form.onsubmit=async e=>{e.preventDefault();const btn=form.querySelector('[type=submit]');btn.disabled=true;try{await kirim({action:'admin_simpan_pengumuman',data:Object.fromEntries(new FormData(form))});form.reset();await muat();pesan('Pengumuman tersimpan.');}catch(err){pesan(err.message);}finally{btn.disabled=false;}};
+  form.onreset=()=>queueMicrotask(()=>{versiPengumuman='';form.elements.id.value='';form.elements.tanggal.value=hari();form.elements.batas.min=hari();q('umum-judul-form').textContent='Tambah pengumuman';});
+  form.onsubmit=async e=>{e.preventDefault();const btn=form.querySelector('[type=submit]');btn.disabled=true;try{await kirim({action:'admin_simpan_pengumuman',versi:versiPengumuman,data:Object.fromEntries(new FormData(form))});form.reset();await muat();pesan('Pengumuman tersimpan.');}catch(err){pesan(err.message);}finally{btn.disabled=false;}};
   q('umum-cari').oninput=render;q('umum-status').onchange=render;q('umum-muat').onclick=muat;
   document.querySelector('[data-tab="tab-umum"]').addEventListener('click',muat);
 })();
