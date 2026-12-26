@@ -67,7 +67,7 @@ function buka(tabel, offset = 0) {
         return;
       }
       if (tabel === 'dokumentasi') {
-        status.textContent = 'Media berita dan slider · ' + r.data.length + ' foto';
+        status.textContent = 'Media berita dan tayangan foto · ' + r.data.length + ' foto';
         for (const x of r.data) {
           const item = el(area, 'article');
           el(item, 'p', x.asal + ' · ' + x.judul);
@@ -93,7 +93,7 @@ function buka(tabel, offset = 0) {
             ? 'IKM ' + r.ikm.indeks + ' · Mutu ' + r.ikm.mutu + ' · ' + r.ikm.jumlah + ' respons valid'
             : 'Belum ada respons valid.',
         );
-        el(box, 'p', r.dilewati + ' respons tidak lengkap dilewati.');
+        el(box, 'p', r.dilewati + ' respons tidak lengkap tidak dihitung.');
         r.ikm?.rata.forEach((n, i) => el(box, 'div', 'Unsur ' + (i + 1) + ' — ' + n));
         return;
       }
