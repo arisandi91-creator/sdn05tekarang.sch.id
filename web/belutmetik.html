@@ -421,6 +421,13 @@
 @media screen{
 #dash .panel-tab .grid-2{gap:16px}
 #dash .panel-tab .grid-2>div,#dash .panel-tab .grid-2>label{min-width:0}
+#dash #app-form .grid-2{grid-template-columns:repeat(2,minmax(0,1fr))}
+#dash #app-form :is(#app-nama,#app-url){display:block;box-sizing:border-box;width:100%;min-width:0;min-height:44px;padding:10px 14px;border:1px solid #cbd5e1;border-radius:10px;background:#fff;color:#1e293b;font:400 16px/1.4 Inter,system-ui,sans-serif;margin:8px 0 0}
+#dash #app-form :is(#app-nama,#app-url)::placeholder{font:inherit;color:#94a3b8}
+#dash #app-form :is(#app-nama,#app-url):focus{outline:none;border-color:#991b1b;box-shadow:0 0 0 3px #991b1b14}
+#dash #app-form #app-url[readonly]{background:#f8fafc;color:#475569}
+#dash #daftar-link td:nth-child(2){overflow-wrap:anywhere}
+@media(max-width:640px){#dash #app-form .grid-2{grid-template-columns:minmax(0,1fr)}}
 #dash .panel-tab label{line-height:1.45}
 #dash .panel-tab label:not(.data-check):not(.cek-email)>:is(input:not([type=checkbox]):not([type=radio]),select,textarea){display:block;margin-top:8px}
 #dash .panel-tab label[for]+:is(input:not([type=checkbox]),select,textarea){margin-top:8px}
@@ -497,7 +504,7 @@
     <div class="panel-tab data-sekolah-admin" id="tab-link" hidden>
       <header class="data-heading"><h2>Aplikasi Sekolah</h2><p>Daftar aplikasi sekolah, tautan portal dan acuan hak akses pengelola.</p></header>
       <form id="app-form" class="box-form-berita"><h2 id="app-form-title">Tambah aplikasi</h2><input type="hidden" id="app-index" value="-1"><div class="grid-2"><label>Nama aplikasi<input id="app-nama" required maxlength="120"></label><label>Alamat aplikasi<input id="app-url" type="url" required placeholder="https://"></label></div><div class="data-actions"><label class="data-check"><input id="app-publik" type="checkbox" checked> Tampilkan di portal</label></div><div class="data-actions"><button type="submit" class="btn">Simpan aplikasi</button><button type="button" class="btn kecil" id="app-batal">Batal</button></div></form>
-      <p id="pesan-link" role="status"></p><div class="box-form-berita"><h2>Daftar aplikasi</h2><div class="sc"><table class="tabel-admin"><thead><tr><th>Nama aplikasi</th><th>Alamat</th><th>Portal</th><th>Hak akses</th><th>Aksi</th></tr></thead><tbody id="daftar-link"></tbody></table></div></div>
+      <p id="pesan-link" role="status"></p><div class="box-form-berita"><h2>Daftar aplikasi</h2><div class="sc"><table class="tabel-admin"><thead><tr><th>Nama aplikasi</th><th>Alamat</th><th>Portal</th><th>Aksi</th></tr></thead><tbody id="daftar-link"></tbody></table></div></div>
     </div>
 
     <div class="panel-tab" id="tab-umum" hidden>
@@ -1799,7 +1806,7 @@ function olahDapodik(sheets){
   const req=async(action,data={})=>{const r=await fetch(window.DATA_SEKOLAH.apiLink,{method:'POST',body:JSON.stringify({action,password:sessionStorage.getItem('sdn05_admin_session'),...data})}),j=await r.json();if(!r.ok||!j.ok)throw Error(j.error||'Permintaan gagal.');return j;};
   function reset(){q('app-form').reset();q('app-index').value='-1';q('app-form-title').textContent='Tambah aplikasi';q('app-url').readOnly=false;}
   function edit(i){const x=daftar[i];q('app-index').value=i;q('app-form-title').textContent='Edit aplikasi';q('app-nama').value=x.nama;q('app-url').value=x.url;q('app-url').readOnly=!!x.kode;q('app-publik').checked=!!x.publik;q('app-form').scrollIntoView({block:'nearest'});}
-  function render(){q('daftar-link').replaceChildren();daftar.forEach((x,i)=>{const tr=document.createElement('tr');for(const v of [x.nama,x.url,x.publik?'Tampil':'Tidak tampil',x.kode?'Terintegrasi':'Terpisah / publik'])tr.insertCell().textContent=v;const td=tr.insertCell();for(const [label,fn,disabled] of [['↑',()=>geser(i,-1),i===0],['↓',()=>geser(i,1),i===daftar.length-1],['Edit',()=>edit(i),false],['Hapus',()=>hapus(i),!!x.kode]]){const b=document.createElement('button');b.type='button';b.className=label==='Hapus'?'btn-hapus':'btn-ubah';b.textContent=label;b.disabled=disabled;b.setAttribute('aria-label',label==='↑'?'Naikkan '+x.nama:label==='↓'?'Turunkan '+x.nama:label+' '+x.nama);b.onclick=fn;td.append(b);}q('daftar-link').append(tr);});}
+  function render(){q('daftar-link').replaceChildren();daftar.forEach((x,i)=>{const tr=document.createElement('tr');for(const v of [x.nama,x.url,x.publik?'Tampil':'Tidak tampil'])tr.insertCell().textContent=v;const td=tr.insertCell();for(const [label,fn,disabled] of [['↑',()=>geser(i,-1),i===0],['↓',()=>geser(i,1),i===daftar.length-1],['Edit',()=>edit(i),false],['Hapus',()=>hapus(i),!!x.kode]]){const b=document.createElement('button');b.type='button';b.className=label==='Hapus'?'btn-hapus':'btn-ubah';b.textContent=label;b.disabled=disabled;b.setAttribute('aria-label',label==='↑'?'Naikkan '+x.nama:label==='↓'?'Turunkan '+x.nama:label+' '+x.nama);b.onclick=fn;td.append(b);}q('daftar-link').append(tr);});}
   async function muat(){try{daftar=(await req('admin_aplikasi_list')).data;render();reset();}catch(e){pesan(e.message);}}
   async function simpan(rows){const submit=q('app-form').querySelector('[type=submit]');submit.disabled=true;try{await req('admin_aplikasi_simpan',{data:rows.map(x=>({...x,publik:!!x.publik}))});await muat();pesan('Daftar aplikasi tersimpan.');}catch(e){pesan(e.message);}finally{submit.disabled=false;}}
   function geser(i,a){const rows=[...daftar],j=i+a;if(j<0||j>=rows.length)return;[rows[i],rows[j]]=[rows[j],rows[i]];simpan(rows);}
@@ -1851,6 +1858,6 @@ function olahDapodik(sheets){
   document.querySelector('[data-tab="tab-umum"]').addEventListener('click', muat);
 })();
 </script>
-<script src="panel.js?v=10"></script>
+<script src="panel.js?v=11"></script>
 </body>
 </html>

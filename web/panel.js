@@ -230,12 +230,24 @@
     .pn-profil input{display:block;width:100%;box-sizing:border-box;border:1px solid #cbd5e1;background:#fff;border-radius:10px;height:44px;padding:10px;margin:8px 0 0;font:inherit}
     .pn-profil .pn-save{margin-top:16px;min-height:44px;padding:10px 16px;background:#b91c1c;color:#fff;border:0;border-radius:10px;font-weight:700;cursor:pointer}
     .pn-profil .pn-msg{font-size:13px;color:#991b1b;margin:10px 0 0}
+    .pn-profil .pn-profil-footer{display:flex;justify-content:flex-end;align-items:center;gap:12px;border-top:1px solid #e2e8f0;padding-top:16px;margin-top:22px}
+    .pn-profil .pn-profil-footer .pn-keluar{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:10px 16px;border:1px solid #fecaca;border-radius:10px;background:#fef2f2;color:#991b1b;font:700 13px/1.4 Inter,system-ui,sans-serif;cursor:pointer;margin:0;width:auto}
+    .pn-profil .pn-profil-footer .pn-keluar.hidden{display:none}
+    .pn-profil .pn-profil-footer .pn-keluar svg{width:18px;height:18px;flex:none}
     .pn-masuk .pn-form #login-nip{height:48px;width:100%;box-sizing:border-box;border:1px solid #cbd5e1;border-radius:10px;padding:10px;font-size:14px;text-align:left;margin:4px 0 12px!important;background:#fff}
     @media(max-width:640px){.pn-profil{padding:18px}.pn-profil .pn-sandi-grid{grid-template-columns:1fr}}
   `));
   const svgUser='<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/></svg>';
   const profileButton=buat('button','pn-profil-btn',svgUser);profileButton.type='button';profileButton.setAttribute('aria-label','Profil dan keamanan akun');profileButton.title='Profil dan keamanan akun';
   const dialog=buat('dialog','pn-profil','<div class="pn-profil-head"><h2>Profil akun</h2><button type="button" class="pn-tombol pn-tutup-profil">Tutup</button></div><div class="pn-profil-info"><span class="pn-avatar">'+svgUser+'</span><div><b class="pn-nama">Memuat profil…</b><p class="pn-jabatan"></p><p class="pn-identitas"></p><p class="pn-peran"></p></div></div><h3>Ganti kata sandi</h3><p class="pn-profil-note">Minimal 8 karakter. Setelah diubah, masuk kembali dengan kata sandi baru.</p><form><div class="pn-sandi-grid"><label>Kata sandi saat ini<input name="password_lama" type="password" autocomplete="current-password" required></label><label>Kata sandi baru<input name="password_baru" type="password" autocomplete="new-password" minlength="8" maxlength="1024" required></label><label>Konfirmasi kata sandi<input name="konfirmasi" type="password" autocomplete="new-password" minlength="8" maxlength="1024" required></label></div><button type="submit" class="pn-save">Simpan kata sandi</button><p class="pn-msg" role="status"></p></form>');
+  const logout=document.getElementById(scope==='esurat'?'btn-kunci-aplikasi':'keluar');
+  if(logout){
+    const footer=buat('div','pn-profil-footer');
+    logout.type='button';
+    logout.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10 17l5-5-5-5m5 5H3m9-9h7a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-7"/></svg><span>Keluar</span>';
+    logout.addEventListener('click',()=>{if(dialog.open)dialog.close();},{capture:true});
+    footer.append(logout);dialog.append(footer);
+  }
   document.body.append(dialog);document.querySelector('.pn-atas')?.append(profileButton);
   const setFoto=(node,url)=>{node.innerHTML=svgUser;if(!url||!/^https:\/\//.test(url))return;const img=document.createElement('img');img.src=url;img.alt='';img.onerror=()=>{node.innerHTML=svgUser;};node.replaceChildren(img);};
   async function muatProfil(){const j=await apiProfil('akun_profil'),x=j.profil;dialog.querySelector('.pn-nama').textContent=x.nama;dialog.querySelector('.pn-jabatan').textContent=x.jabatan;dialog.querySelector('.pn-identitas').textContent=x.login||'';dialog.querySelector('.pn-peran').textContent=x.peran.join(' · ');setFoto(dialog.querySelector('.pn-avatar'),x.foto);setFoto(profileButton,x.foto);}
