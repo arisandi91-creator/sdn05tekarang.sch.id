@@ -27,8 +27,8 @@
   <link rel="stylesheet" href="tailwind-beranda.css">
   <link rel="stylesheet" href="tema.css?v=10">
 
-  <script src="data-sekolah.js?v=9" defer></script>
-  <script src="layout.js?v=11" defer></script>
+  <script src="data-sekolah.js?v=10" defer></script>
+  <script src="layout.js?v=12" defer></script>
   <script src="app.js?v=5" defer></script>
 
   <style>
@@ -648,7 +648,14 @@ body[data-halaman="beranda"] #beranda-visi{font-family:var(--font-tema);font-siz
         isi('hero-lokasi-foto', d.lokasiSingkat);
         isi('hero-akreditasi', `Akreditasi ${d.nilaiAkreditasi}`);
         isi('beranda-visi', `“${d.visi}”`);
-        window.ambilDataPublik('visi_misi').then(r => { if (r.data) isi('beranda-visi', `“${r.data.visi}”`); }).catch(() => {});
+        window.muatDataPortal().then(d => {
+          isi('hero-lokasi-foto', d.lokasiSingkat);
+          isi('hero-akreditasi', `Akreditasi ${d.nilaiAkreditasi}`);
+          isi('beranda-visi', `“${d.visi}”`);
+          isi('beranda-npsn', d.npsn);
+          isi('beranda-akreditasi', `Peringkat ${d.nilaiAkreditasi}`);
+          isi('beranda-tahun', d.tahunBerdiri);
+        });
         isi('beranda-npsn', d.npsn);
         isi('beranda-kepsek', d.kepalaSekolah);
         isi('beranda-akreditasi', `Peringkat ${d.nilaiAkreditasi}`);
