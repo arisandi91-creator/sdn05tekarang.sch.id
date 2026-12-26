@@ -1,6 +1,7 @@
 # Roadmap penyelesaian SDN 05 Tekarang
 
 ## Roadmap aktif — baseline 26 Desember 2026
+- [x] Reproduksi dan perbaiki referensi tes simpan Surat ke direktori surat. Build Pages tetap perlu verifikasi.
 Arsitektur dan prioritas ini menggantikan urutan paket lama bila bertentangan. Checklist historis di bawah tetap dipertahankan sebagai bukti; jangan mengulang pekerjaan yang sudah teruji. Semua item target berikut belum dianggap selesai hanya karena spesifikasi disimpan.
 - [x] Dokumentasikan baseline: Belutmetik eksklusif Super Admin; enam aplikasi operasional; Humas/Layanan dipisah; matriks izin; Super Admin pindah semua aplikasi dan kembali; lima fitur kendali; backend bersama.
 - [ ] Fondasi bersama: audit CI branch, modularisasi bertahap Worker, izin Tidak Ada/Pemantau/Pengelola dan migrasi boolean, identitas Super Admin lintas aplikasi tanpa akun tambahan, kode pindah/2FA/revokasi, audit log terpusat, versi/idempotensi. Uji negatif pegawai menuju Belutmetik dan Pemantau menulis.
