@@ -260,3 +260,7 @@ Baseline cebbf50: CI 51976292448 lulus syntax dan browser termasuk cetak. Commit
 
 ## Bukti CI konflik dan regresi draf browser
 CI 51978042681 lulus kedua job. CI 51978403667 pada 503276a selesai sukses, termasuk pengarsipan penghapusan, balapan transaksi dan kompensasi media R2 simulasi. Commit c17569c menambah skenario browser Humas yang mempertahankan judul, isi dan versi awal saat konflik; hasil CI baru belum diketahui. Regresi draf Belutmetik dan audit rilis masih terbuka. Tidak ada akses Worker produksi.
+
+
+## Verifikasi CI browser dan metadata Cloudflare
+CI 51979428934 pada 9e678a8 lulus job sintaks dan browser. Regresi draf konflik Humas dan Belutmetik terverifikasi melalui CI. Pemeriksaan baca-saja Cloudflare mengonfirmasi zona aktif Free Website, tiga proyek Pages lama, D1 sdn05-db, R2 sdn05-media, serta widget Turnstile yang belum mencakup lima aplikasi baru. Pemilik mengonfirmasi nama sumber Pages sdn05tekarang.sch.id adalah nama lama repositori sdn05tekarang; verifikasi keterkaitan deployment tetap diperlukan, tanpa mengubah sambungan sembarangan. API subscriptions menolak akses billing:read (403), sehingga kuota dan status tagihan aktual belum terverifikasi. Cadangan produksi belum terverifikasi. Tidak ada perubahan Cloudflare atau akses Worker produksi.
