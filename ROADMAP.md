@@ -22,8 +22,8 @@ Daftar ini hanya memuat pekerjaan yang masih terbuka. Bukti pekerjaan selesai di
 - [ ] Audit jumlah request dan penghematan kuota tanpa polling produksi. Tinjau tautan rusak dan performa lokal.
 
 ## 4. Infrastruktur, kuota dan cadangan
-- [ ] Verifikasi metadata DNS, deployment aktif, Worker dan binding, root/build Pages serta hubungan GitHub sumber lama/baru. Pemilik mengonfirmasi nama lama sdn05tekarang.sch.id merujuk repositori yang sama.
-- [ ] Siapkan konfigurasi lima Pages baru (Belutmetik, Humas, BOS, Mutu, Layanan), subdomain, CORS dan Turnstile. Tahan perubahan produksi sampai gerbang rilis terpenuhi.
+- [ ] Alihkan konfigurasi root/build tiga Pages lama pada rilis yang sesuai; pastikan versi Worker aktif dan kandidat rollback tetap kompatibel.
+- [ ] Verifikasi CORS pada paket Worker baru dan aktifkan deployment Pages saat rilis; lima proyek, DNS, Turnstile dan validasi domain sudah selesai.
 - [ ] Verifikasi kuota aktual dan status biaya; API subscriptions saat diperiksa menolak izin billing:read. Paket zona Free Website bukan bukti kuota Worker atau tagihan akun. Jangan menaikkan paket.
 - [ ] Cadangkan D1/R2/Google secara privat dan verifikasi pemulihan terpisah sesuai PANDUAN-CADANGAN.md. Tes sintetis BMD dan kompensasi R2 bukan bukti cadangan produksi.
 - [ ] Verifikasi konfigurasi rollback dan kompatibilitas rilis backend/frontend, termasuk jalur lama.
