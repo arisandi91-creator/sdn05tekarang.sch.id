@@ -149,3 +149,7 @@ Keputusan terbaru menggantikan rancangan lama yang melibatkan DASI SPJ atau pers
 
 - [x] Kompensasi unggahan R2 redaksi ketika transaksi pasti ditolak; tambah tes R2 tiruan (3818b8e, 27eb88a).
 - [ ] Verifikasi CI regresi R2; audit jalur admin/personel dan rekonsiliasi hasil transaksi tidak pasti tanpa penghapusan massal.
+
+- [x] Verifikasi seluruh regresi browser/cetak pada 51975620615.
+- [x] Tambahkan pemeriksaan sesi atomik, audit dan kompensasi R2 jalur unggahan admin lama (38b43b3, 4ddf0eb).
+- [ ] Verifikasi CI terbaru, audit konflik versi jalur lama dan susun rekonsiliasi R2 yang aman.
