@@ -60,3 +60,9 @@ main table :is(button,a){display:inline-flex;align-items:center;justify-content:
 main .grid>*{min-width:0}
 @media(max-width:640px){main form .grid.grid-cols-2{grid-template-columns:minmax(0,1fr)}main .input-baku{font-size:16px}}
 }
+
+@media screen{
+.pn-menu button svg{display:block;width:19px!important;height:19px!important;flex:0 0 19px}
+.pn-menu button{display:flex;align-items:center;gap:11px}
+.pn-menu .pn-kategori{font-size:.75rem;font-weight:700;padding:12px 12px 5px}
+}

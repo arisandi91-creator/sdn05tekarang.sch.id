@@ -16,6 +16,7 @@
   .pn-sisi{width:230px;flex:none;align-self:stretch;background:#fff;border-right:1px solid #e2e8f0;padding:14px 10px}
   .pn-menu{display:flex!important;flex-direction:column;gap:4px;margin:0!important;padding:0!important;border:0!important;position:sticky;top:84px}
   .pn-menu button{width:100%;text-align:left!important;margin:0!important;white-space:normal!important;border-radius:10px!important}
+  .pn-menu button svg{display:block;width:19px!important;height:19px!important;max-width:19px;max-height:19px;flex:0 0 19px}
   .pn-menu .aktif,.pn-menu .bg-tema{background:var(--tema,#991b1b)!important;color:#fff!important}
   .pn-isi{flex:1;min-width:0;padding:20px;text-align:left}
   @media(max-width:900px){.pn-sisi{display:none}.pn-badan.buka{flex-direction:column}.pn-badan.buka .pn-sisi{display:block;width:100%;box-sizing:border-box}.pn-atas small{display:none}}
@@ -77,7 +78,7 @@
     input:'M12 5v14M5 12h14',barang:'M4 7l8-4 8 4v10l-8 4-8-4zM4 7l8 4 8-4M12 11v10',
     ruang:'M3 10l9-7 9 7v11H3zM9 21v-7h6v7',dokumen:'M6 3h8l4 4v14H6zM14 3v5h4M9 12h6M9 16h6',
     atur:'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 3v2m0 14v2M3 12h2m14 0h2M5.6 5.6 7 7m10 10 1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4',
-    buat:'M6 3h8l4 4v14H6zM14 3v5h4M9 15l6-6',masuk:'M4 15v5h16v-5M12 3v12m-5-5 5 5 5-5',
+    manual:'M4 4h16v16H4zM8 8h8M8 12h8M8 16h4',buat:'M6 3h8l4 4v14H6zM14 3v5h4M9 15l6-6',masuk:'M4 15v5h16v-5M12 3v12m-5-5 5 5 5-5',
     keluar:'M4 15v5h16v-5M12 15V3m-5 5 5-5 5 5',arsip:'M3 4h18v5H3zM5 9v12h14V9M10 13h4',master:'M4 4h16v6H4zM4 14h16v6H4z'
   };
   function tataMenu(menu,grup,key){
@@ -85,7 +86,7 @@
       const tombol=ids.map(id=>Array.from(menu.querySelectorAll('button')).find(b=>key(b)===id)).filter(Boolean);
       if(!tombol.length)continue;
       menu.append(buat('div','pn-kategori',judul),...tombol);
-      for(const b of tombol){const id=key(b);if(!b.querySelector('svg'))b.insertAdjacentHTML('afterbegin','<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="'+(ikonMenu[id]||ikonMenu.atur)+'"/></svg>');}
+      for(const b of tombol){const id=key(b);if(!b.querySelector('svg'))b.insertAdjacentHTML('afterbegin','<svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="'+(ikonMenu[id]||ikonMenu.atur)+'"/></svg>');}
     }
   }
   const sisi = menu => {
@@ -157,6 +158,7 @@
     dash.prepend(buat('div', 'pn-pita', '<span>Sistem Pengelolaan Website Sekolah · SDN 05 Tekarang</span>'),
       kepala(ikon, 'Panel Pengelola SDN 05 Tekarang', 'Berita, Pengumuman, Kalender &amp; Layanan', [keluar]), badan);
   } else {
+    document.body.classList.add('pn-admin');
     const kunci = document.getElementById('layar-kunci-pin');
     const form = kunci.querySelector('form');
     form.classList.add('pn-form');
@@ -164,7 +166,7 @@
     kunci.prepend(merek('E-Surat', 'SDN 05 Tekarang · Tata naskah dinas, agenda surat, dan arsip digital'));
     const header = document.querySelector('header'), main = document.querySelector('main');
     const menu = document.getElementById('tab-btn-buat').parentElement, lama = menu.parentElement;
-    tataMenu(menu,[['Persuratan',['buat','masuk','keluar','arsip']],['Data & Sistem',['master','atur']]],b=>b.id.replace('tab-btn-',''));
+    tataMenu(menu,[['Persuratan',['buat','masuk','keluar','arsip','manual']],['Data & Sistem',['master','atur']]],b=>b.id.replace('tab-btn-',''));
     const { badan, ikon } = sisi(menu);
     lama.remove();
     const segar = header.querySelector('[onclick="muatDataAwal()"]');
