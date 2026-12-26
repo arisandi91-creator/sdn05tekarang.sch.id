@@ -43,4 +43,13 @@ jobs:
       - name: Regresi browser lokal dan cetak
         run: |
           export PATH="$RUNNER_TEMP/sdn-test/node_modules/.bin:$PATH"
+          export SDN_PRINT_ARTIFACTS="$RUNNER_TEMP/sdn-print"
           bash tests/semua.sh "$RUNNER_TEMP/sdn-test/node_modules/jszip/dist/jszip.min.js" "$RUNNER_TEMP/sdn-test/node_modules/pdfjs-dist/build"
+      - name: Simpan bukti cetak sintetis
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: bukti-cetak-bmd
+          path: ${{ runner.temp }}/sdn-print/*.pdf
+          retention-days: 3
+          if-no-files-found: ignore
