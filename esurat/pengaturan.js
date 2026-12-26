@@ -124,4 +124,13 @@
   }
   panel('master','Data Master',['es_kamus','es_pegawai']);
   panel('atur','Pengaturan',['es_atur']);
+  const keamanan=buat('form',{className:'bg-white rounded-2xl border border-slate-200 p-5 space-y-4'});
+  keamanan.append(buat('h2',{className:'text-base font-extrabold',textContent:'Ganti kata sandi'}));
+  const sandi={};
+  for(const [k,label] of [['password_lama','Kata sandi saat ini'],['password_baru','Kata sandi baru'],['konfirmasi','Konfirmasi kata sandi baru']]){
+    const l=buat('label',{className:'block text-xs font-bold text-slate-700',textContent:label}),i=buat('input',{type:'password',className:'input-baku',required:true,maxLength:1024,autocomplete:k==='password_lama'?'current-password':'new-password'});if(k!=='password_lama')i.minLength=8;sandi[k]=i;l.append(i);keamanan.append(l);
+  }
+  const simpan=buat('button',{type:'submit',className:'bg-tema text-white font-bold text-sm px-4 py-2 rounded-xl',textContent:'Ganti kata sandi'}),pesan=buat('p',{className:'text-sm text-slate-600'});pesan.setAttribute('role','status');keamanan.append(simpan,pesan);
+  keamanan.onsubmit=async e=>{e.preventDefault();const d=Object.fromEntries(Object.entries(sandi).map(([k,i])=>[k,i.value]));if(d.password_baru!==d.konfirmasi||d.password_baru.length<8||d.password_baru===d.password_lama||d.password_baru!==d.password_baru.trim()){pesan.textContent='Kata sandi baru minimal 8 karakter, berbeda dari yang lama, tanpa spasi di awal/akhir, dan konfirmasi harus sama.';return;}simpan.disabled=true;try{await kirim({action:'esurat_ganti_password',...d});keamanan.reset();sessionStorage.removeItem('esurat_session_sdn05tekarang');location.reload();}catch(x){pesan.textContent=x.message;}finally{simpan.disabled=false;}};
+  q('panel-atur').append(keamanan);
 })();
