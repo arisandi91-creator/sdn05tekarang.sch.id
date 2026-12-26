@@ -409,6 +409,7 @@
       <button type="button" class="tab-btn" data-tab="tab-kalender">Kalender Pendidikan</button>
       <button type="button" class="tab-btn" data-tab="tab-layanan">Rekap Data Layanan</button>
       <button type="button" class="tab-btn" data-tab="tab-link">Link Aplikasi</button>
+      <button type="button" class="tab-btn" data-tab="tab-personel">Personel</button>
       <button type="button" class="tab-btn" data-tab="tab-slider">Slider Beranda</button>
       <button type="button" class="tab-btn" data-tab="tab-sandi">Pengaturan</button>
       <button type="button" class="tab-btn keluar-tab" id="keluar">Keluar</button>
@@ -599,6 +600,17 @@
     </div>
 
     <!-- TAB 4: GANTI KATA SANDI -->
+    <div class="panel-tab" id="tab-personel" hidden>
+      <h2>Personel Sekolah</h2><p>Kelola data bersama portal dan E-Surat.</p>
+      <form id="p-form"><input type="hidden" id="p-id">
+      <label>Nama lengkap<input id="p-Nama_Lengkap" ></label><label>NIP / NUPTK<input id="p-NIP_NUPTK" ></label><label>Pangkat / golongan<input id="p-Pangkat_Golongan" ></label><label>Jabatan<input id="p-Jabatan" ></label><label>Tugas tambahan<input id="p-tugas" ></label><label>Urutan<input id="p-urutan" type="number" value="99"></label>
+      <label>Kelompok<select id="p-kelompok"><option value="pimpinan">Kepala sekolah</option><option value="guru">Guru</option><option value="tendik">Tendik</option><option value="komite">Komite</option><option value="ekstra">Ekstrakurikuler</option></select></label>
+      <label>Sumber<select id="p-sumber"><option>Manual</option><option>Dapodik</option></select></label>
+      <label>Foto<input type="file" id="p-foto" accept="image/*"></label>
+      <label><input type="checkbox" id="p-aktif" checked> Aktif</label><label><input type="checkbox" id="p-publik" checked> Tampilkan di portal</label>
+      <button type="submit">Simpan</button><button type="button" id="p-baru">Tambah baru</button></form>
+      <button type="button" id="p-terbit">Aktifkan data dinamis portal</button><p id="p-pesan" aria-live="polite"></p><div id="p-list"></div>
+    </div>
     <div class="panel-tab" id="tab-slider" hidden>
       <div class="box-form-berita">
         <h2>Slider Beranda</h2>
@@ -715,6 +727,7 @@
           p.hidden = p.id !== target;
         });
 
+        if (target === 'tab-personel') muatPersonel();
         if (target === 'tab-slider') muatSlider();
         if (target === 'tab-berita') muatBerita();
         if (target === 'tab-kalender') muatKalender();
@@ -1565,6 +1578,21 @@
       }catch(e){$('s-pesan').textContent=e.message;}
       finally{$('s-simpan').disabled=false;}
     };
+    const pFields=['Nama_Lengkap','NIP_NUPTK','Pangkat_Golongan','Jabatan','tugas','urutan','kelompok','sumber'];
+    $('p-baru').onclick=()=>{$('p-form').reset();$('p-id').value='';};
+    async function muatPersonel(){
+      try{
+        const r=await adminApi('admin_personel_list',{password:getPassword()});$('p-list').replaceChildren();
+        for(const d of r.data){
+          const row=document.createElement('div');row.style.cssText='display:flex;gap:12px;align-items:center;padding:10px;border-bottom:1px solid #ddd';
+          const label=document.createElement('span');label.textContent=d.Nama_Lengkap+' · '+d.Jabatan+' · '+(d.Status_Aktif==='TIDAK'?'Nonaktif':'Aktif');
+          const edit=document.createElement('button');edit.type='button';edit.textContent='Edit';edit.onclick=()=>{$('p-id').value=d.id;for(const k of pFields)$('p-'+k).value=d[k]??({kelompok:'guru',sumber:'Manual',urutan:99}[k]||'');$('p-aktif').checked=d.Status_Aktif!=='TIDAK';$('p-publik').checked=!!d.publik;$('p-foto').value='';$('p-form').scrollIntoView({block:'nearest'});};
+          row.append(label,edit);$('p-list').append(row);
+        }
+      }catch(e){$('p-pesan').textContent=e.message;}
+    }
+    $('p-form').onsubmit=async e=>{e.preventDefault();const btn=e.target.querySelector('[type=submit]');btn.disabled=true;try{const data=Object.fromEntries(pFields.map(k=>[k,$('p-'+k).value]));Object.assign(data,{id:$('p-id').value,aktif:$('p-aktif').checked,publik:$('p-publik').checked,fotoBaru:$('p-foto').files[0]?await optimasiSlider($('p-foto').files[0]):''});await adminApi('admin_personel_simpan',{password:getPassword(),data});$('p-baru').click();await muatPersonel();$('p-pesan').textContent='Tersimpan.';}catch(e){$('p-pesan').textContent=e.message;}finally{btn.disabled=false;}};
+    $('p-terbit').onclick=async()=>{if(!confirm('Gunakan data personel dinamis di portal?'))return;try{await adminApi('admin_personel_aktifkan',{password:getPassword()});$('p-pesan').textContent='Data dinamis aktif.';}catch(e){$('p-pesan').textContent=e.message;}};
     let widgetLogin;
     async function siapkanTurnstile() {
       const config = await (await fetch(WEB_APP_URL + '?action=turnstile_config')).json();

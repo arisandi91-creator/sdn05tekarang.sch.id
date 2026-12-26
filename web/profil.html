@@ -223,9 +223,12 @@
   <div id="slot-footer"></div>
 
   <script>
-    document.addEventListener('DOMContentLoaded', () => {
+    document.addEventListener('DOMContentLoaded', async () => {
       const d = window.DATA_SEKOLAH;
       if (!d) return;
+      try{const r=await fetch(d.apiLink+'?action=personel_list').then(r=>r.json());if(r.ok&&r.siap)d.personil=r.data;}catch{}
+      const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+      const kepala=d.personil.find(x=>x.kelompok==='pimpinan');if(kepala)d.kepalaSekolah=kepala.nama;
 
       const isi = (id, teks) => {
         const el = document.getElementById(id);
@@ -272,23 +275,23 @@
           <div class="p-4 rounded-xl bg-gradient-to-b from-amber-50/50 to-slate-50 border border-amber-200/70 text-center">
             <div class="text-xl sm:text-2xl font-extrabold text-slate-900">${item.jumlah}</div>
             <div class="text-[11px] font-bold text-emas uppercase tracking-wide">${item.satuan}</div>
-            <div class="text-xs font-semibold text-slate-700 mt-1">${item.nama}</div>
+            <div class="text-xs font-semibold text-slate-700 mt-1">${esc(item.nama)}</div>
           </div>
         `).join('');
       }
 
       if (Array.isArray(d.personil)) {
-        const daftarPtk = d.personil.filter(p => p.kelompok !== 'komite');
+        const daftarPtk = d.personil.filter(p => ['pimpinan','guru','tendik'].includes(p.kelompok));
         const jmlGuru = d.personil.filter(p => p.kelompok === 'guru').length;
         const jmlTendik = d.personil.filter(p => p.kelompok === 'tendik').length;
         isi('dapodik-personil', `${daftarPtk.length} Personil`);
-        isi('dapodik-ket-personil', `1 Kepsek, ${jmlGuru} Guru, ${jmlTendik} Tendik`);
+        isi('dapodik-ket-personil', `${d.personil.filter(p=>p.kelompok==='pimpinan').length} Kepsek, ${jmlGuru} Guru, ${jmlTendik} Tendik`);
         isi('label-jumlah-guru', `${jmlGuru} Pendidik`);
 
         const buatKartuPersonil = (item, idx, isUtama) => {
           const inisial = item.nama.replace(/[^A-Za-z\s]/g, '').trim().split(/\s+/).slice(0, 2).map(k => k[0]).join('').toUpperCase() || String(idx + 1);
           const fotoHtml = item.foto
-            ? `<img src="${item.foto}" alt="${item.nama}" class="w-full h-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+            ? `<img src="${esc(item.foto)}" alt="${esc(item.nama)}" class="w-full h-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
                <div class="hidden w-full h-full items-center justify-center bg-gradient-to-br from-rose-100 via-amber-50 to-red-200 text-tema font-extrabold text-sm">${inisial}</div>`
             : `<div class="w-full h-full flex items-center justify-center bg-gradient-to-br from-rose-100 via-amber-50 to-red-200 text-tema font-extrabold text-sm">${inisial}</div>`;
 
@@ -306,8 +309,8 @@
                   ${fotoHtml}
                 </div>
                 <div class="min-w-0 space-y-1">
-                  <span class="inline-block px-2.5 py-0.5 rounded-full ${badge} text-[11px] font-bold">${item.jabatan}</span>
-                  <div class="font-extrabold text-slate-900 text-sm sm:text-base leading-snug">${item.nama}</div>
+                  <span class="inline-block px-2.5 py-0.5 rounded-full ${badge} text-[11px] font-bold">${esc(item.jabatan)}</span>
+                  <div class="font-extrabold text-slate-900 text-sm sm:text-base leading-snug">${esc(item.nama)}</div>
                 </div>
               </div>
             `;
@@ -319,8 +322,8 @@
                 ${fotoHtml}
               </div>
               <div class="min-w-0">
-                <span class="inline-block px-2 py-0.5 rounded-md bg-tema-lembut text-tema text-[11px] font-bold mb-0.5">${item.jabatan}</span>
-                <div class="font-bold text-slate-900 text-sm leading-snug">${item.nama}</div>
+                <span class="inline-block px-2 py-0.5 rounded-md bg-tema-lembut text-tema text-[11px] font-bold mb-0.5">${esc(item.jabatan)}</span>
+                <div class="font-bold text-slate-900 text-sm leading-snug">${esc(item.nama)}</div>
               </div>
             </div>
           `;
@@ -350,6 +353,8 @@
         }
       }
 
+      const ekstra=d.personil.filter(p=>p.kelompok==='ekstra'||p.tugas);
+      if(ekstra.length){const el=document.createElement('div');el.style.cssText='padding:16px';const judul=document.createElement('h3');judul.textContent='Pengajar dan pembina ekstrakurikuler';el.append(judul);for(const x of ekstra){const baris=document.createElement('p');baris.textContent=x.nama+' · '+(x.tugas||x.jabatan);el.append(baris);}document.getElementById('daftar-ekstrakurikuler').after(el);}
       const wadahEkskul = document.getElementById('daftar-ekstrakurikuler');
       if (wadahEkskul && Array.isArray(d.ekstrakurikuler)) {
         isi('dapodik-ekskul', `${d.ekstrakurikuler.length} Kegiatan`);

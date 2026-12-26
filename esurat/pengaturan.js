@@ -63,7 +63,7 @@
     const cari=buat('input',{className:'input-baku max-w-xs text-xs',placeholder:'Cari data...'});
     cari.setAttribute('aria-label','Cari '+judul);
     header.append(cari);
-    if(master)header.append(btn('Tambah',()=>edit(null)));
+    if(master&&tabel!=='es_pegawai')header.append(btn('Tambah',()=>edit(null)));
     box.append(header);
     const form=buat('form',{className:'border border-slate-200 rounded-xl p-4 space-y-3',hidden:true});
     const judulForm=buat('h3',{className:'font-bold text-sm'});
@@ -114,8 +114,8 @@
         const row=buat('tr',{className:'hover:bg-slate-50'});
         for(const [k] of fields)row.append(buat('td',{className:'py-3 px-3',textContent:String(r[k]??'')}));
         const cell=buat('td',{className:'py-3 px-3 whitespace-nowrap'});
-        cell.append(btn('Edit',()=>edit(r)));
-        if(master)cell.append(btn('Hapus',()=>{if(confirm('Hapus '+(r.Nama_Jenis_Surat||r.Nama_Lengkap)+'?'))jalankan({action:'es_master_hapus',id:r.id});}));
+        if(tabel==='es_pegawai'){const a=buat('a',{href:'https://sdn05tekarang.sch.id/belutmetik.html',textContent:'Kelola di Belutmetik'});cell.append(a);}else cell.append(btn('Edit',()=>edit(r)));
+        if(master&&tabel!=='es_pegawai')cell.append(btn('Hapus',()=>{if(confirm('Hapus '+(r.Nama_Jenis_Surat||r.Nama_Lengkap)+'?'))jalankan({action:'es_master_hapus',id:r.id});}));
         row.append(cell);tbody.append(row);
       }
     }

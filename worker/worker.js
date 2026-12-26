@@ -30,6 +30,7 @@ async function siapkan() {
   const semuaTabel = [...Object.keys(K), ...Object.keys(KOLOM_ES)];
   await db.batch([
     ...semuaTabel.map(t => `CREATE TABLE IF NOT EXISTS "${tabelD1(t)}" (urut INTEGER PRIMARY KEY, id TEXT UNIQUE, ${kolomD1(t).slice(1).map(x => `"${x}" TEXT`)})`),
+    'CREATE TABLE IF NOT EXISTS personel_meta (id TEXT PRIMARY KEY, kelompok TEXT, foto TEXT, tugas TEXT, urutan INTEGER, publik INTEGER, sumber TEXT)',
     'CREATE TABLE IF NOT EXISTS slider (id TEXT PRIMARY KEY, judul TEXT, gambar TEXT, urutan INTEGER, aktif INTEGER)',
     'CREATE TABLE IF NOT EXISTS gambar (id TEXT PRIMARY KEY, isi TEXT)',
     'CREATE TABLE IF NOT EXISTS setelan (k TEXT PRIMARY KEY, v TEXT)',
@@ -151,8 +152,25 @@ async function aksi(b, asal) {
   if (a === 'pengumuman_list') return { ok: true, data: (await baris('pengumuman')).filter(r => r.status !== 'Draf') };
   if (a === 'kalender_list') return { ok: true, data: urutTanggal(await baris('kalender')), koreksi_hijriah: koreksi };
 
+  if (a === 'personel_list') {
+    const rows=await semua("SELECT p.Nama_Lengkap AS nama,p.Jabatan AS jabatan,m.kelompok,m.foto,m.tugas FROM master_pegawai p JOIN personel_meta m ON p.id=m.id WHERE m.publik=1 AND UPPER(COALESCE(p.Status_Aktif,'YA'))='YA' ORDER BY m.urutan,p.urut");
+    return {ok:true,data:rows,siap:!!(await setelan('personel_siap'))};
+  }
   if (a === 'slider_list') return {ok:true,data:await semua('SELECT id,judul,gambar,urutan FROM slider WHERE aktif=1 ORDER BY urutan,id LIMIT 5')};
   if (!await sesiValid(b.password)) return gagal('Sesi login tidak berlaku. Silakan masuk kembali.');
+  if (a === 'admin_personel_list') return {ok:true,data:await semua("SELECT p.*,m.kelompok,m.foto,m.tugas,m.urutan,m.publik,m.sumber FROM master_pegawai p LEFT JOIN personel_meta m ON p.id=m.id ORDER BY COALESCE(m.urutan,999),p.urut")};
+  if (a === 'admin_personel_simpan') {
+    const d=b.data||{},nama=String(d.Nama_Lengkap||'').trim();
+    if(!nama||!['pimpinan','guru','tendik','komite','ekstra'].includes(d.kelompok))return gagal('Nama dan kelompok wajib diisi.');
+    const lama=d.id?await ambil('es_pegawai',d.id):null;
+    if(d.id&&!lama)return gagal('Personel tidak ditemukan.');
+    const id=lama?.id||crypto.randomUUID(),meta=(await semua('SELECT * FROM personel_meta WHERE id=?',id))[0];
+    const foto=d.fotoBaru?await fotoR2(d.fotoBaru,asal,'personel'):meta?.foto||'';
+    const r={...lama,id,ID_PTK:lama?.ID_PTK||id,Nama_Lengkap:nama,NIP_NUPTK:String(d.NIP_NUPTK||''),Pangkat_Golongan:String(d.Pangkat_Golongan||''),Jabatan:String(d.Jabatan||''),Status_Aktif:d.aktif?'YA':'TIDAK'};
+    await db.batch([sisipBaris('es_pegawai',r,'timpa'),db.prepare('INSERT OR REPLACE INTO personel_meta VALUES(?,?,?,?,?,?,?)').bind(id,d.kelompok,foto,String(d.tugas||''),Number(d.urutan)||99,d.publik?1:0,String(d.sumber||'Manual'))]);
+    return {ok:true};
+  }
+  if (a === 'admin_personel_aktifkan') {await simpanSetelan('personel_siap','1');return {ok:true};}
   if (a === 'admin_slider_list') return {ok:true,data:await semua('SELECT * FROM slider ORDER BY urutan,id')};
   if (a === 'admin_slider_hapus') {
     await run('DELETE FROM slider WHERE id=?',String(b.id));
@@ -266,11 +284,12 @@ async function esurat(p, a, asal) {
   if (a === 'es_muat') {
     const keluar = (await baris('es_keluar')).filter(r => r.Link_PDF)
       .sort((x, y) => angkaTgl(y.Tanggal_Surat) - angkaTgl(x.Tanggal_Surat) || y.No_Urut.localeCompare(x.No_Urut, 'id', { numeric: true }));
+    const eksternal=new Set((await semua("SELECT id FROM personel_meta WHERE kelompok IN ('komite','ekstra')")).map(x=>x.id));
     const aktif = async (t, k) => (await baris(t)).reverse().filter(r => (r[k] || 'YA').toUpperCase() === 'YA');
     return {
       sukses: true, wajibPin: true, pengaturan: cfg, tahun: tahunIni, kodeUnit: cfg.KODE_UNIT_SURAT,
       nomorUrutBerikutnya: tiga(urutBaru(keluar, tahunIni)),
-      pegawai: await aktif('es_pegawai', 'Status_Aktif'), kamus: await aktif('es_kamus', 'Aktif'),
+      pegawai: (await aktif('es_pegawai', 'Status_Aktif')).filter(x=>!eksternal.has(x.id)), kamus: await aktif('es_kamus', 'Aktif'),
       agendaKeluar: keluar, agendaMasuk: await baris('es_masuk'), arsipDigital: await baris('es_arsip')
     };
   }
@@ -282,10 +301,10 @@ async function esurat(p, a, asal) {
     const urut = String(p.noUrutManual || '').trim() || tiga(urutBaru(await baris('es_keluar'), tahun));
     const kode = p.kodeKlasifikasi || '400.3.5';
     const nomor = `${kode}/${urut}/${cfg.KODE_UNIT_SURAT}/${tahun}`;
-    const kepsek = (await baris('es_pegawai')).find(x => /kepala sekolah/i.test(x.Jabatan)) || {};
+    const kepsek = (await baris('es_pegawai')).find(x => /kepala sekolah/i.test(x.Jabatan) && x.Status_Aktif !== 'TIDAK') || {};
     const tag = {
       NOMOR_SURAT: nomor, TANGGAL_SURAT: tglIndo, TEMPAT_SURAT: cfg.TEMPAT_SURAT || 'Tekarang',
-      NAMA_KEPSEK: cfg.NAMA_KEPSEK || kepsek.Nama_Lengkap || '-', NIP_KEPSEK: cfg.NIP_KEPSEK || kepsek.NIP_NUPTK || '-',
+      NAMA_KEPSEK: kepsek.Nama_Lengkap || cfg.NAMA_KEPSEK || '-', NIP_KEPSEK: kepsek.NIP_NUPTK || cfg.NIP_KEPSEK || '-',
       PANGKAT_KEPSEK: kepsek.Pangkat_Golongan || '-'
     };
     const peta = 'DASAR_SURAT:dasarSurat NAMA_PTK:namaPtk NIP_PTK:nipPtk PANGKAT_GOL:pangkatGol JABATAN_PTK:jabatanPtk KEPERLUAN_TUGAS:keperluanTugas HARI_TANGGAL_KEGIATAN:hariTanggalKegiatan WAKTU_KEGIATAN:waktuKegiatan TEMPAT_KEGIATAN:tempatKegiatan NAMA_SUBJEK:namaSubjek NAMA_SISWA:namaSubjek TTL_SUBJEK:ttlSubjek NIS_NISN:nisNisn KELAS:kelas NAMA_ORTU:namaOrtu ALAMAT_SUBJEK:alamatSubjek TAHUN_PELAJARAN:tahunPelajaran KEPERLUAN_SURAT:keperluanSurat SEKOLAH_TUJUAN:sekolahTujuan ALASAN_PINDAH:alasanPindah SIFAT_SURAT:sifatSurat LAMPIRAN:lampiran PERIHAL_UNDANGAN:perihalUndangan PERIHAL_SURAT:perihalSurat TUJUAN_SURAT:tujuanSurat TEMPAT_TUJUAN:tempatTujuan NAMA_KEGIATAN:namaKegiatan AGENDA_ACARA:agendaAcara PARAGRAF_PEMBUKA:paragrafPembuka PARAGRAF_ISI:paragrafIsi PARAGRAF_PENUTUP:paragrafPenutup';
@@ -319,6 +338,7 @@ async function esurat(p, a, asal) {
       for (const t of Object.keys(MASTER)) d[t] = (await baris(t)).reverse();
       return { ok: true, ...d };
     }
+    if(p.tabel==='es_pegawai')throw Error('Kelola personel melalui Belutmetik.');
     const kolom = MASTER[p.tabel];
     if (!kolom) throw Error('Tabel tidak dikenali.');
     const lama = p.id ? await ambil(p.tabel, p.id) : null;
@@ -447,7 +467,7 @@ export default {
     try {
       const media = new URL(req.url).searchParams.get('media');
       if (req.method==='GET' && media!==null) {
-        if (!/^(slider|berita)\/[a-f0-9-]{36}\.(webp|jpeg|png)$/.test(media)) return new Response('Tidak ada',{status:404});
+        if (!/^(slider|berita|personel)\/[a-f0-9-]{36}\.(webp|jpeg|png)$/.test(media)) return new Response('Tidak ada',{status:404});
         const obj=await e.MEDIA.get(media);
         if (!obj) return new Response('Tidak ada',{status:404});
         return new Response(obj.body,{headers:{'Content-Type':obj.httpMetadata.contentType,'Cache-Control':'public, max-age=86400','X-Content-Type-Options':'nosniff'}});
@@ -516,7 +536,7 @@ export default {
         const [kepala, isi] = g.isi.split(',');
         return new Response(Uint8Array.from(atob(isi), c => c.charCodeAt(0)), { headers: { 'Content-Type': kepala.slice(5, -7), 'X-Content-Type-Options': 'nosniff' } });
       }
-      if (['lacak', 'berita_list', 'kalender_list', 'pengumuman_list', 'slider_list'].includes(q.action)) return out(await aksi(q, u.origin));
+      if (['lacak', 'berita_list', 'kalender_list', 'pengumuman_list', 'slider_list', 'personel_list'].includes(q.action)) return out(await aksi(q, u.origin));
       return out(await semua('SELECT nama, url FROM link ORDER BY id'));
     } catch (err) {
       return out(gagal('Terjadi kesalahan pada server.'), 500);
