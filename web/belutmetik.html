@@ -603,7 +603,7 @@
     <div class="panel-tab" id="tab-personel" hidden>
       <h2>Personel Sekolah</h2><p>Kelola data bersama portal dan E-Surat.</p>
       <form id="p-form"><input type="hidden" id="p-id">
-      <label>Nama lengkap<input id="p-Nama_Lengkap" ></label><label>NIP / NUPTK<input id="p-NIP_NUPTK" ></label><label>Pangkat / golongan<input id="p-Pangkat_Golongan" ></label><label>Jabatan<input id="p-Jabatan" ></label><label>Tugas tambahan<input id="p-tugas" ></label><label>Urutan<input id="p-urutan" type="number" value="99"></label>
+      <label>Gelar depan<input id="p-gelar_depan" placeholder="Contoh: Dr."></label><label>Nama lengkap (tanpa gelar)<input id="p-Nama_Lengkap" required></label><label>Gelar belakang<input id="p-gelar_belakang" placeholder="Contoh: S.Pd."></label><label>NIP / NUPTK<input id="p-NIP_NUPTK" ></label><label>Pangkat / golongan<input id="p-Pangkat_Golongan" ></label><label>Jabatan<input id="p-Jabatan" ></label><label>Tugas tambahan<input id="p-tugas" ></label><label>Urutan<input id="p-urutan" type="number" value="99"></label>
       <label>Kelompok<select id="p-kelompok"><option value="pimpinan">Kepala sekolah</option><option value="guru">Guru</option><option value="tendik">Tendik</option><option value="komite">Komite</option><option value="ekstra">Ekstrakurikuler</option></select></label>
       <label>Sumber<select id="p-sumber"><option>Manual</option><option>Dapodik</option></select></label>
       <label>Foto<input type="file" id="p-foto" accept="image/*"></label>
@@ -1578,7 +1578,7 @@
       }catch(e){$('s-pesan').textContent=e.message;}
       finally{$('s-simpan').disabled=false;}
     };
-    const pFields=['Nama_Lengkap','NIP_NUPTK','Pangkat_Golongan','Jabatan','tugas','urutan','kelompok','sumber'];
+    const pFields=['gelar_depan','gelar_belakang','Nama_Lengkap','NIP_NUPTK','Pangkat_Golongan','Jabatan','tugas','urutan','kelompok','sumber'];
     $('p-baru').onclick=()=>{$('p-form').reset();$('p-id').value='';};
     async function muatPersonel(){
       try{
@@ -1586,7 +1586,7 @@
         for(const d of r.data){
           const row=document.createElement('div');row.style.cssText='display:flex;gap:12px;align-items:center;padding:10px;border-bottom:1px solid #ddd';
           const label=document.createElement('span');label.textContent=d.Nama_Lengkap+' · '+d.Jabatan+' · '+(d.Status_Aktif==='TIDAK'?'Nonaktif':'Aktif');
-          const edit=document.createElement('button');edit.type='button';edit.textContent='Edit';edit.onclick=()=>{$('p-id').value=d.id;for(const k of pFields)$('p-'+k).value=d[k]??({kelompok:'guru',sumber:'Manual',urutan:99}[k]||'');$('p-aktif').checked=d.Status_Aktif!=='TIDAK';$('p-publik').checked=!!d.publik;$('p-foto').value='';$('p-form').scrollIntoView({block:'nearest'});};
+          const edit=document.createElement('button');edit.type='button';edit.textContent='Edit';edit.onclick=()=>{$('p-id').value=d.id;for(const k of pFields)$('p-'+k).value=(k==='Nama_Lengkap'?(d.nama_asli??d.Nama_Lengkap):d[k])??({kelompok:'guru',sumber:'Manual',urutan:99}[k]||'');$('p-aktif').checked=d.Status_Aktif!=='TIDAK';$('p-publik').checked=!!d.publik;$('p-foto').value='';$('p-form').scrollIntoView({block:'nearest'});};
           row.append(label,edit);$('p-list').append(row);
         }
       }catch(e){$('p-pesan').textContent=e.message;}

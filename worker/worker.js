@@ -30,6 +30,7 @@ async function siapkan() {
   const semuaTabel = [...Object.keys(K), ...Object.keys(KOLOM_ES)];
   await db.batch([
     ...semuaTabel.map(t => `CREATE TABLE IF NOT EXISTS "${tabelD1(t)}" (urut INTEGER PRIMARY KEY, id TEXT UNIQUE, ${kolomD1(t).slice(1).map(x => `"${x}" TEXT`)})`),
+    'CREATE TABLE IF NOT EXISTS personel_nama (id TEXT PRIMARY KEY, nama TEXT NOT NULL, depan TEXT NOT NULL, belakang TEXT NOT NULL)',
     'CREATE TABLE IF NOT EXISTS personel_meta (id TEXT PRIMARY KEY, kelompok TEXT, foto TEXT, tugas TEXT, urutan INTEGER, publik INTEGER, sumber TEXT)',
     'CREATE TABLE IF NOT EXISTS slider (id TEXT PRIMARY KEY, judul TEXT, gambar TEXT, urutan INTEGER, aktif INTEGER)',
     'CREATE TABLE IF NOT EXISTS gambar (id TEXT PRIMARY KEY, isi TEXT)',
@@ -158,7 +159,7 @@ async function aksi(b, asal) {
   }
   if (a === 'slider_list') return {ok:true,data:await semua('SELECT id,judul,gambar,urutan FROM slider WHERE aktif=1 ORDER BY urutan,id LIMIT 5')};
   if (!await sesiValid(b.password)) return gagal('Sesi login tidak berlaku. Silakan masuk kembali.');
-  if (a === 'admin_personel_list') return {ok:true,data:await semua("SELECT p.*,m.kelompok,m.foto,m.tugas,m.urutan,m.publik,m.sumber FROM master_pegawai p LEFT JOIN personel_meta m ON p.id=m.id ORDER BY COALESCE(m.urutan,999),p.urut")};
+  if (a === 'admin_personel_list') return {ok:true,data:await semua("SELECT p.*,m.kelompok,m.foto,m.tugas,m.urutan,m.publik,m.sumber,n.nama AS nama_asli,n.depan AS gelar_depan,n.belakang AS gelar_belakang FROM master_pegawai p LEFT JOIN personel_meta m ON p.id=m.id LEFT JOIN personel_nama n ON p.id=n.id ORDER BY COALESCE(m.urutan,999),p.urut")};
   if (a === 'admin_personel_simpan') {
     const d=b.data||{},nama=String(d.Nama_Lengkap||'').trim();
     if(!nama||!['pimpinan','guru','tendik','komite','ekstra'].includes(d.kelompok))return gagal('Nama dan kelompok wajib diisi.');
@@ -166,8 +167,10 @@ async function aksi(b, asal) {
     if(d.id&&!lama)return gagal('Personel tidak ditemukan.');
     const id=lama?.id||crypto.randomUUID(),meta=(await semua('SELECT * FROM personel_meta WHERE id=?',id))[0];
     const foto=d.fotoBaru?await fotoR2(d.fotoBaru,asal,'personel'):meta?.foto||'';
-    const r={...lama,id,ID_PTK:lama?.ID_PTK||id,Nama_Lengkap:nama,NIP_NUPTK:String(d.NIP_NUPTK||''),Pangkat_Golongan:String(d.Pangkat_Golongan||''),Jabatan:String(d.Jabatan||''),Status_Aktif:d.aktif?'YA':'TIDAK'};
-    await db.batch([sisipBaris('es_pegawai',r,'timpa'),db.prepare('INSERT OR REPLACE INTO personel_meta VALUES(?,?,?,?,?,?,?)').bind(id,d.kelompok,foto,String(d.tugas||''),Number(d.urutan)||99,d.publik?1:0,String(d.sumber||'Manual'))]);
+    const depan=String(d.gelar_depan||'').trim().slice(0,80),belakang=String(d.gelar_belakang||'').trim().slice(0,80);
+    const lengkap=[depan,nama].filter(Boolean).join(' ')+(belakang?', '+belakang:'');
+    const r={...lama,id,ID_PTK:lama?.ID_PTK||id,Nama_Lengkap:lengkap,NIP_NUPTK:String(d.NIP_NUPTK||''),Pangkat_Golongan:String(d.Pangkat_Golongan||''),Jabatan:String(d.Jabatan||''),Status_Aktif:d.aktif?'YA':'TIDAK'};
+    await db.batch([sisipBaris('es_pegawai',r,'timpa'),db.prepare('INSERT OR REPLACE INTO personel_nama VALUES(?,?,?,?)').bind(id,nama,depan,belakang),db.prepare('INSERT OR REPLACE INTO personel_meta VALUES(?,?,?,?,?,?,?)').bind(id,d.kelompok,foto,String(d.tugas||''),Number(d.urutan)||99,d.publik?1:0,String(d.sumber||'Manual'))]);
     return {ok:true};
   }
   if (a === 'admin_personel_aktifkan') {await simpanSetelan('personel_siap','1');return {ok:true};}
