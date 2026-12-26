@@ -18,3 +18,5 @@ jobs:
       - run: |
           node tests/syntax.mjs
           node --test tests/*.test.mjs
+      - name: Build lima aplikasi
+        run: bash operasional/build-rilis.sh
