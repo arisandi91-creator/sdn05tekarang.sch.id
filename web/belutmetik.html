@@ -486,7 +486,7 @@
       <button type="button" class="tab-btn aktif" data-tab="tab-berita"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v16H4zM8 8h8M8 12h8m-8 4h5"/></svg><span>Berita Sekolah</span></button>
       <button type="button" class="tab-btn" data-tab="tab-umum"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9h5l12-5v16L8 15H3zM8 15l2 6"/></svg><span>Pengumuman</span></button>
       <button type="button" class="tab-btn" data-tab="tab-slider"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 6M16 9h.01"/></svg><span>Slider Beranda</span></button>
-      <button type="button" class="tab-btn" data-tab="tab-link"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a4 4 0 0 0 6 0l4-4a4 4 0 0 0-6-6l-2 2m2 6a4 4 0 0 0-6 0l-4 4a4 4 0 0 0 6 6l2-2"/></svg><span>Link Aplikasi</span></button>
+      <button type="button" class="tab-btn" data-tab="tab-link"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a4 4 0 0 0 6 0l4-4a4 4 0 0 0-6-6l-2 2m2 6a4 4 0 0 0-6 0l-4 4a4 4 0 0 0 6 6l2-2"/></svg><span>Aplikasi Sekolah</span></button>
       <div class="pn-kategori">Layanan & Sistem</div>
       <button type="button" class="tab-btn" data-tab="tab-layanan"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V4m0 16h16M8 16v-5m5 5V7m5 9v-8"/></svg><span>Rekap Data Layanan</span></button>
       <button type="button" class="tab-btn" data-tab="tab-akun"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M19 8v6m-3-3h6"/></svg><span>Akun &amp; Hak Akses</span></button>
@@ -494,13 +494,10 @@
       <button type="button" class="tab-btn keluar-tab" id="keluar">Keluar</button>
     </div>
 
-    <div class="panel-tab" id="tab-link" hidden>
-      <h2>Link aplikasi sekolah</h2>
-      <p>Tampil di bagian bawah website. Alamat harus diawali https://</p>
-      <div id="daftar-link"></div>
-      <button type="button" class="btn kecil" id="tambah-link">Tambah link</button>
-      <button type="button" class="btn" id="simpan-link" disabled>Simpan link</button>
-      <p id="pesan-link" role="status"></p>
+    <div class="panel-tab data-sekolah-admin" id="tab-link" hidden>
+      <header class="data-heading"><h2>Aplikasi Sekolah</h2><p>Daftar aplikasi sekolah, tautan portal dan acuan hak akses pengelola.</p></header>
+      <form id="app-form" class="box-form-berita"><h2 id="app-form-title">Tambah aplikasi</h2><input type="hidden" id="app-index" value="-1"><div class="grid-2"><label>Nama aplikasi<input id="app-nama" required maxlength="120"></label><label>Alamat aplikasi<input id="app-url" type="url" required placeholder="https://"></label></div><div class="data-actions"><label class="data-check"><input id="app-publik" type="checkbox" checked> Tampilkan di portal</label></div><div class="data-actions"><button type="submit" class="btn">Simpan aplikasi</button><button type="button" class="btn kecil" id="app-batal">Batal</button></div></form>
+      <p id="pesan-link" role="status"></p><div class="box-form-berita"><h2>Daftar aplikasi</h2><div class="sc"><table class="tabel-admin"><thead><tr><th>Nama aplikasi</th><th>Alamat</th><th>Portal</th><th>Hak akses</th><th>Aksi</th></tr></thead><tbody id="daftar-link"></tbody></table></div></div>
     </div>
 
     <div class="panel-tab" id="tab-umum" hidden>
@@ -715,7 +712,7 @@
         <div class="grid-2">
           <label>NIP / NUPTK<input id="p-NIP_NUPTK"></label><label>Pangkat / golongan<input id="p-Pangkat_Golongan"></label>
           <label>Kelompok<select id="p-kelompok"><option value="pimpinan">Kepala sekolah</option><option value="guru">Guru</option><option value="tendik">Tendik</option><option value="komite">Komite</option><option value="ekstra">Ekstrakurikuler</option></select></label>
-          <label>Jabatan<input id="p-Jabatan"></label><label>Tugas tambahan<input id="p-tugas"></label><label>Urutan<input id="p-urutan" type="number" min="1" value="99"></label>
+          <label>Jabatan<input id="p-Jabatan"></label><label>Tugas tambahan<input id="p-tugas"></label><label>Urutan tampil (opsional)<input id="p-urutan" type="number" min="1" max="98" placeholder="Otomatis menurut nama"></label>
           <label>Sumber<select id="p-sumber"><option>Manual</option><option>Dapodik</option></select></label>
           <label>Foto<input type="file" id="p-foto" accept="image/*"></label>
         </div>
@@ -741,10 +738,10 @@
       </div>
     </div>
     <div class="panel-tab data-sekolah-admin" id="tab-akun" hidden>
-      <header class="data-heading"><h2>Akun &amp; Hak Akses</h2><p>Berikan akses Kelola Surat dan Kelola BMD kepada pegawai aktif. Satu akun dapat memiliki kedua peran.</p></header>
+      <header class="data-heading"><h2>Akun &amp; Hak Akses</h2><p>Berikan hak akses aplikasi terintegrasi kepada pegawai aktif. Daftar pilihan berasal dari menu Aplikasi Sekolah.</p></header>
       <p class="data-hint">Akun menggunakan NIP atau NUPTK. Kata sandi awal diberikan secara pribadi kepada pegawai. Kosongkan kata sandi saat hanya mengubah peran.</p>
-      <div class="sc"><table class="tabel-admin"><thead><tr><th>Personel</th><th>NIP / NUPTK</th><th>Kelola Surat</th><th>Kelola BMD</th><th>Aksi</th></tr></thead><tbody id="akun-list"></tbody></table></div>
-      <form id="akun-form" class="box-form-berita" hidden><h2 id="akun-nama">Atur akun</h2><input type="hidden" id="akun-id"><div class="data-actions"><label class="data-check"><input type="checkbox" id="akun-surat"> Kelola Surat</label><label class="data-check"><input type="checkbox" id="akun-bmd"> Kelola BMD</label></div><label>Kata sandi awal / reset<input type="password" id="akun-pw" minlength="8" maxlength="1024" autocomplete="new-password" placeholder="Kosongkan jika tidak mengubah kata sandi"></label><div class="data-actions"><button type="submit" class="btn kecil">Simpan hak akses</button><button type="button" class="btn-ubah" id="akun-batal">Batal</button></div></form>
+      <div class="sc"><table class="tabel-admin"><thead><tr><th>Personel</th><th>NIP / NUPTK</th><th>Akses aplikasi</th><th>Aksi</th></tr></thead><tbody id="akun-list"></tbody></table></div>
+      <form id="akun-form" class="box-form-berita" hidden><h2 id="akun-nama">Atur akun</h2><input type="hidden" id="akun-id"><div class="data-actions" id="akun-pilihan"></div><label>Kata sandi awal / reset<input type="password" id="akun-pw" minlength="8" maxlength="1024" autocomplete="new-password" placeholder="Kosongkan jika tidak mengubah kata sandi"></label><div class="data-actions"><button type="submit" class="btn kecil">Simpan hak akses</button><button type="button" class="btn-ubah" id="akun-batal">Batal</button></div></form>
       <p id="akun-pesan" role="status"></p>
     </div>
     <div class="panel-tab" id="tab-sandi" hidden>
@@ -1710,16 +1707,17 @@ function olahDapodik(sheets){
     $('dp-save').onclick=async()=>{if(!dpPayload||!confirm('Simpan impor? Data manual dan gelar dipertahankan.'))return;$('dp-save').disabled=true;try{const r=await adminApi('admin_dapodik_simpan',{password:getPassword(),data:dpPayload,reset:$('dp-reset').checked});$('dp-result').textContent='Impor tersimpan: '+r.jumlah+' personel. Tinjau penyesuaian siswa dan aktifkan data portal.';dpPayload=null;await muatStatDapodik();}catch(e){$('dp-result').textContent=e.message;$('dp-save').disabled=false;}};
     async function muatStatDapodik(){const r=await adminApi('admin_dapodik_stat',{password:getPassword()});const s=r.stats;$('dp-current').textContent=s?'Dapodik: '+s.l+' L + '+s.p+' P · '+s.rombel+' rombel':'Belum ada impor statistik.';$('dp-l').value=s?.tambahanL||0;$('dp-p').value=s?.tambahanP||0;}
     $('dp-adjust').onclick=async()=>{try{await adminApi('admin_dapodik_tambahan',{password:getPassword(),l:Number($('dp-l').value),p:Number($('dp-p').value)});await muatStatDapodik();$('dp-pesan').textContent='Penyesuaian tersimpan.';}catch(e){$('dp-pesan').textContent=e.message;}};
-    async function muatAkun(){try{const r=await adminApi('admin_akun_list',{password:getPassword()});$('akun-list').replaceChildren();for(const d of r.data){const tr=document.createElement('tr');for(const v of [d.nama,d.login||'Belum tersedia',d.akun?.surat?'Aktif':'—',d.akun?.bmd?'Aktif':'—'])tr.append(el('td',v));const td=el('td'),btn=el('button','Atur akses');btn.type='button';btn.className='btn-ubah';btn.onclick=()=>{$('akun-form').reset();$('akun-id').value=d.id;$('akun-nama').textContent=d.nama;$('akun-surat').checked=!!d.akun?.surat;$('akun-bmd').checked=!!d.akun?.bmd;$('akun-form').hidden=false;$('akun-form').scrollIntoView({block:'nearest'});};td.append(btn);tr.append(td);$('akun-list').append(tr);}if(!r.data.length){const tr=el('tr'),td=el('td','Belum ada pegawai aktif. Impor Dapodik terlebih dahulu.');td.colSpan=5;tr.append(td);$('akun-list').append(tr);}}catch(e){$('akun-pesan').textContent=e.message;}}
+    let aplikasiAkses=[];
+    async function muatAkun(){try{const r=await adminApi('admin_akun_list',{password:getPassword()});aplikasiAkses=r.aplikasi||[];$('akun-list').replaceChildren();for(const d of r.data){const tr=el('tr');for(const v of [d.nama,d.login||'Belum tersedia',aplikasiAkses.filter(x=>d.akun?.[x.kode]).map(x=>x.nama).join(', ')||'—'])tr.append(el('td',v));const td=el('td'),btn=el('button','Atur akses');btn.type='button';btn.className='btn-ubah';btn.onclick=()=>{$('akun-form').reset();$('akun-id').value=d.id;$('akun-nama').textContent=d.nama;$('akun-pilihan').replaceChildren(...aplikasiAkses.map(x=>{const l=el('label'),i=el('input');l.className='data-check';i.type='checkbox';i.dataset.kode=x.kode;i.checked=!!d.akun?.[x.kode];l.append(i,document.createTextNode(' '+x.nama));return l;}));$('akun-form').hidden=false;$('akun-form').scrollIntoView({block:'nearest'});};td.append(btn);tr.append(td);$('akun-list').append(tr);}if(!r.data.length){const tr=el('tr'),td=el('td','Belum ada pegawai aktif. Impor Dapodik terlebih dahulu.');td.colSpan=4;tr.append(td);$('akun-list').append(tr);}}catch(e){$('akun-pesan').textContent=e.message;}}
     $('akun-batal').onclick=()=>{$('akun-form').reset();$('akun-form').hidden=true;};
-    $('akun-form').onsubmit=async e=>{e.preventDefault();const btn=e.target.querySelector('[type=submit]'),surat=$('akun-surat').checked,bmd=$('akun-bmd').checked;if(!surat&&!bmd&&!confirm('Cabut seluruh akses akun ini?'))return;btn.disabled=true;try{await adminApi('admin_akun_simpan',{password:getPassword(),id:$('akun-id').value,surat,bmd,sandi:$('akun-pw').value});$('akun-batal').click();await muatAkun();$('akun-pesan').textContent='Hak akses tersimpan.';}catch(x){$('akun-pesan').textContent=x.message;}finally{btn.disabled=false;}};
+    $('akun-form').onsubmit=async e=>{e.preventDefault();const btn=e.target.querySelector('[type=submit]'),roles=Object.fromEntries([...$('akun-pilihan').querySelectorAll('input')].map(i=>[i.dataset.kode,i.checked]));if(!Object.values(roles).some(Boolean)&&!confirm('Cabut seluruh akses akun ini?'))return;btn.disabled=true;try{await adminApi('admin_akun_simpan',{password:getPassword(),id:$('akun-id').value,...roles,sandi:$('akun-pw').value});$('akun-batal').click();await muatAkun();$('akun-pesan').textContent='Hak akses tersimpan.';}catch(x){$('akun-pesan').textContent=x.message;}finally{btn.disabled=false;}};
     const pFields=['gelar_depan','gelar_belakang','Nama_Lengkap','NIP_NUPTK','Pangkat_Golongan','Jabatan','tugas','urutan','kelompok','sumber'];
     let pRows=[];
     const kelompokNama={pimpinan:'Kepala sekolah',guru:'Guru',tendik:'Tendik',komite:'Komite',ekstra:'Ekstrakurikuler'};
     function tutupPersonel(){$('p-form').reset();$('p-id').value='';$('p-form').hidden=true;}
     function bukaPersonel(d){
       $('p-form').reset();$('p-id').value=d?.id||'';$('p-form-title').textContent=d?'Edit personel':'Tambah personel';
-      if(d){for(const k of pFields)$('p-'+k).value=(k==='Nama_Lengkap'?(d.nama_asli??d.Nama_Lengkap):d[k])??({kelompok:'guru',sumber:'Manual',urutan:99}[k]||'');$('p-aktif').checked=d.Status_Aktif!=='TIDAK';$('p-publik').checked=!!d.publik;}else{$('p-kelompok').value='guru';}
+      if(d){for(const k of pFields)$('p-'+k).value=(k==='urutan'?(Number(d.urutan)===99?'':d.urutan):k==='Nama_Lengkap'?(d.nama_asli??d.Nama_Lengkap):d[k])??({kelompok:'guru',sumber:'Manual'}[k]||'');$('p-aktif').checked=d.Status_Aktif!=='TIDAK';$('p-publik').checked=!!d.publik;}else{$('p-kelompok').value='guru';}
       $('p-form').hidden=false;$('p-form').scrollIntoView({block:'nearest'});$('p-Nama_Lengkap').focus({preventScroll:true});
     }
     $('p-baru').onclick=()=>bukaPersonel(null);$('p-batal').onclick=tutupPersonel;
@@ -1796,75 +1794,18 @@ function olahDapodik(sheets){
 <script src="data-sekolah.js?v=4"></script>
 <script>
 (() => {
-  const q = id => document.getElementById(id);
-  const api = () => (window.DATA_SEKOLAH || {}).apiLink;
-  const pesan = t => q('pesan-link').textContent = t;
-  function baris(x = {}) {
-    const div = document.createElement('div');
-    div.style.cssText = 'display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px';
-    [['nama', 'Nama aplikasi'], ['url', 'https://...']].forEach(([k, teks]) => {
-      const i = document.createElement('input');
-      i.type = 'text';
-      i.dataset.k = k;
-      i.placeholder = teks;
-      i.value = x[k] || '';
-      i.style.cssText = 'flex:1;min-width:180px;width:auto';
-      div.append(i);
-    });
-    [['↑', 'Naikkan', -1], ['↓', 'Turunkan', 1]].forEach(([tanda, nama, arah]) => {
-      const t = document.createElement('button');
-      t.type = 'button';
-      t.className = 'btn kecil';
-      t.textContent = tanda;
-      t.title = nama;
-      t.setAttribute('aria-label', nama);
-      t.style.margin = '0';
-      t.onclick = () => {
-        const lain = arah < 0 ? div.previousElementSibling : div.nextElementSibling;
-        if (!lain) return;
-        arah < 0 ? lain.before(div) : lain.after(div);
-        pesan('Urutan diubah. Tekan Simpan link.');
-      };
-      div.append(t);
-    });
-    const h = document.createElement('button');
-    h.type = 'button';
-    h.className = 'btn kecil';
-    h.textContent = 'Hapus';
-    h.style.margin = '0';
-    h.onclick = () => div.remove();
-    div.append(h);
-    q('daftar-link').append(div);
-  }
-  async function muat() {
-    q('simpan-link').disabled = true;
-    if (!api()) return pesan('Isi dulu apiLink di data-sekolah.js.');
-    try {
-      const r = await fetch(api(), { cache: 'no-store' });
-      if (!r.ok) throw new Error();
-      const daftar = await r.json();
-      q('daftar-link').replaceChildren();
-      daftar.forEach(baris);
-      q('simpan-link').disabled = false;
-      pesan('');
-    } catch (e) { pesan('Daftar link gagal dimuat. Buka tab ini lagi.'); }
-  }
-  document.querySelector('[data-tab="tab-link"]').addEventListener('click', muat);
-  q('tambah-link').onclick = () => baris();
-  q('simpan-link').onclick = async () => {
-    const data = [...q('daftar-link').children].map(div =>
-      Object.fromEntries([...div.querySelectorAll('input')].map(i => [i.dataset.k, i.value.trim()])));
-    pesan('Menyimpan...');
-    try {
-      const r = await fetch(api(), {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + encodeURIComponent(sessionStorage.getItem('sdn05_admin_session') || '') },
-        body: JSON.stringify(data)
-      });
-      const j = await r.json();
-      pesan(r.ok ? 'Link tersimpan.' : j.error);
-    } catch (e) { pesan('Gagal terhubung.'); }
-  };
+  const q=id=>document.getElementById(id),pesan=t=>q('pesan-link').textContent=t;
+  let daftar=[];
+  const req=async(action,data={})=>{const r=await fetch(window.DATA_SEKOLAH.apiLink,{method:'POST',body:JSON.stringify({action,password:sessionStorage.getItem('sdn05_admin_session'),...data})}),j=await r.json();if(!r.ok||!j.ok)throw Error(j.error||'Permintaan gagal.');return j;};
+  function reset(){q('app-form').reset();q('app-index').value='-1';q('app-form-title').textContent='Tambah aplikasi';q('app-url').readOnly=false;}
+  function edit(i){const x=daftar[i];q('app-index').value=i;q('app-form-title').textContent='Edit aplikasi';q('app-nama').value=x.nama;q('app-url').value=x.url;q('app-url').readOnly=!!x.kode;q('app-publik').checked=!!x.publik;q('app-form').scrollIntoView({block:'nearest'});}
+  function render(){q('daftar-link').replaceChildren();daftar.forEach((x,i)=>{const tr=document.createElement('tr');for(const v of [x.nama,x.url,x.publik?'Tampil':'Tidak tampil',x.kode?'Terintegrasi':'Terpisah / publik'])tr.insertCell().textContent=v;const td=tr.insertCell();for(const [label,fn,disabled] of [['↑',()=>geser(i,-1),i===0],['↓',()=>geser(i,1),i===daftar.length-1],['Edit',()=>edit(i),false],['Hapus',()=>hapus(i),!!x.kode]]){const b=document.createElement('button');b.type='button';b.className=label==='Hapus'?'btn-hapus':'btn-ubah';b.textContent=label;b.disabled=disabled;b.setAttribute('aria-label',label==='↑'?'Naikkan '+x.nama:label==='↓'?'Turunkan '+x.nama:label+' '+x.nama);b.onclick=fn;td.append(b);}q('daftar-link').append(tr);});}
+  async function muat(){try{daftar=(await req('admin_aplikasi_list')).data;render();reset();}catch(e){pesan(e.message);}}
+  async function simpan(rows){const submit=q('app-form').querySelector('[type=submit]');submit.disabled=true;try{await req('admin_aplikasi_simpan',{data:rows.map(x=>({...x,publik:!!x.publik}))});await muat();pesan('Daftar aplikasi tersimpan.');}catch(e){pesan(e.message);}finally{submit.disabled=false;}}
+  function geser(i,a){const rows=[...daftar],j=i+a;if(j<0||j>=rows.length)return;[rows[i],rows[j]]=[rows[j],rows[i]];simpan(rows);}
+  function hapus(i){if(!daftar[i].kode&&confirm('Hapus '+daftar[i].nama+'?'))simpan(daftar.filter((_,j)=>i!==j));}
+  q('app-form').onsubmit=e=>{e.preventDefault();const i=Number(q('app-index').value),rows=[...daftar],x={nama:q('app-nama').value.trim(),url:q('app-url').value.trim(),publik:q('app-publik').checked};if(i<0)rows.push(x);else rows[i]=x;simpan(rows);};q('app-batal').onclick=reset;
+  document.querySelector('[data-tab="tab-link"]').addEventListener('click',muat);
 })();
 </script>
 <script>
@@ -1910,6 +1851,6 @@ function olahDapodik(sheets){
   document.querySelector('[data-tab="tab-umum"]').addEventListener('click', muat);
 })();
 </script>
-<script src="panel.js?v=9"></script>
+<script src="panel.js?v=10"></script>
 </body>
 </html>

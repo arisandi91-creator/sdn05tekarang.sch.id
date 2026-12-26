@@ -242,11 +242,18 @@
   profileButton.onclick=()=>{dialog.showModal();muatProfil().catch(e=>{dialog.querySelector('.pn-nama').textContent=e.message;});};
   dialog.querySelector('.pn-tutup-profil').onclick=()=>dialog.close();
   dialog.addEventListener('close',()=>{dialog.querySelector('form').reset();dialog.querySelector('.pn-msg').textContent='';});
-  dialog.querySelector('form').onsubmit=async e=>{e.preventDefault();const form=e.target,btn=form.querySelector('button'),msg=form.querySelector('.pn-msg'),d=Object.fromEntries(new FormData(form));if(d.password_baru!==d.konfirmasi||d.password_baru===d.password_lama||d.password_baru.trim()!==d.password_baru){msg.textContent='Konfirmasi harus sama dan kata sandi baru harus berbeda.';return;}btn.disabled=true;try{if(window.siapGantiSandi)await window.siapGantiSandi();await apiProfil('akun_sandi',d);form.reset();sessionStorage.removeItem(sessionKey);location.reload();}catch(x){msg.textContent=x.message;}finally{btn.disabled=false;}};
+  dialog.querySelector('form').onsubmit=async e=>{e.preventDefault();const form=e.target,btn=form.querySelector('button'),msg=form.querySelector('.pn-msg'),d=Object.fromEntries(new FormData(form));if(d.password_baru!==d.konfirmasi||d.password_baru===d.password_lama||d.password_baru.trim()!==d.password_baru){msg.textContent='Konfirmasi harus sama dan kata sandi baru harus berbeda.';return;}btn.disabled=true;try{if(window.siapGantiSandi)await window.siapGantiSandi();await apiProfil('akun_sandi',d);form.reset();sessionStorage.setItem('pn_sandi_sukses','1');sessionStorage.removeItem(sessionKey);location.reload();}catch(x){msg.textContent=x.message;}finally{btn.disabled=false;}};
   const overlay=dash?document.getElementById('login'):aset?aset:document.getElementById('layar-kunci-pin');
   const cobaProfil=()=>{if(sessionStorage.getItem(sessionKey))muatProfil().catch(()=>{});};
   if(overlay)new MutationObserver(()=>{if(overlay.hidden||overlay.classList.contains('hidden'))cobaProfil();}).observe(overlay,{attributes:true,attributeFilter:['hidden','class']});
   cobaProfil();window.addEventListener('focus',cobaProfil);
+  if(sessionStorage.getItem('pn_sandi_sukses')){
+    sessionStorage.removeItem('pn_sandi_sukses');
+    const notice=buat('p','pn-sandi-sukses','Kata sandi berhasil diperbarui. Silakan masuk kembali dengan kata sandi baru.');
+    notice.setAttribute('role','status');
+    notice.style.cssText='background:#ecfdf5;color:#166534;border:1px solid #bbf7d0;border-radius:10px;padding:12px!important;margin:12px 0!important;font-size:13px;line-height:1.5;';
+    f.querySelector('.pn-ket')?.after(notice);
+  }
 
   // tombol < > pada pilihan bulan di panel kalender
   const bulan = document.getElementById('saring-bulan');

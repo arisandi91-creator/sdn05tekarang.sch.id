@@ -41,11 +41,12 @@ async function siapkan() {
     'CREATE TABLE IF NOT EXISTS akun_sesi (token TEXT PRIMARY KEY, id TEXT NOT NULL, scope TEXT NOT NULL, versi TEXT NOT NULL, expires INTEGER NOT NULL)',
     'CREATE INDEX IF NOT EXISTS akun_sesi_id ON akun_sesi(id)',
     'CREATE TABLE IF NOT EXISTS admin_attempts (ip TEXT PRIMARY KEY, count INTEGER NOT NULL, expires INTEGER NOT NULL)',
-    'CREATE TABLE IF NOT EXISTS link (id INTEGER PRIMARY KEY, nama TEXT, url TEXT)',
+    'CREATE TABLE IF NOT EXISTS link (id INTEGER PRIMARY KEY, nama TEXT, url TEXT, publik INTEGER NOT NULL DEFAULT 1)',
     `CREATE VIEW IF NOT EXISTS rekap_skm AS SELECT tahun, triwulan, COUNT(*) AS responden, ROUND((${[1,2,3,4,5,6,7,8,9].map(i => `AVG(u${i})`).join('+')})/9*25, 2) AS ikm FROM survei GROUP BY tahun, triwulan`
   ].map(q => db.prepare(q)));
   // kolom baru untuk tabel yang sudah terlanjur dibuat
   await run('ALTER TABLE pengumuman ADD COLUMN sifat TEXT').catch(() => {});
+  await run('ALTER TABLE link ADD COLUMN publik INTEGER NOT NULL DEFAULT 1').catch(() => {});
   if (!(await semua("SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'data'")).length) return;
   const lama = await semua('SELECT tabel, id, isi FROM data ORDER BY urut');
   await db.batch([
@@ -83,6 +84,10 @@ async function cekKunciScope(pw,scope,versi){
  const key=scope==='esurat'?env.ESURAT_KEY:env.BMD_KEY;
  return !!key&&pw===key;
 }
+const aplikasiTerpercaya=Object.freeze({surat:'https://surat.sdn05tekarang.sch.id/',bmd:'https://bmd.sdn05tekarang.sch.id/'});
+function kodeAplikasi(url){try{const u=new URL(url);return Object.keys(aplikasiTerpercaya).find(k=>u.href===aplikasiTerpercaya[k])||'';}catch{return '';}}
+async function daftarAplikasi(){return (await semua('SELECT id,nama,url,publik FROM link ORDER BY id')).map(x=>({...x,kode:kodeAplikasi(x.url)}));}
+async function aplikasiAkun(){return (await daftarAplikasi()).filter(x=>x.kode);}
 const dataAkunSQL="SELECT p.id,p.Nama_Lengkap AS nama,p.Jabatan AS jabatan,p.NIP_NUPTK AS identitas,m.foto,m.kelompok,d.nip,d.nuptk FROM master_pegawai p JOIN personel_meta m ON m.id=p.id LEFT JOIN personel_dapodik d ON d.id=p.id WHERE m.kelompok IN ('pimpinan','guru','tendik') AND UPPER(COALESCE(p.Status_Aktif,'YA'))='YA'";
 const identitasAkun=p=>[p.nip,p.nuptk,p.identitas].map(x=>String(x||'').trim()).find(x=>/^\d{18}$|^\d{16}$/.test(x))||'';
 async function pegawaiAkun(id){return (await semua(dataAkunSQL+' AND p.id=?',id))[0];}
@@ -211,19 +216,27 @@ async function aksi(b, asal) {
   if (a === 'kalender_list') return { ok: true, data: urutTanggal(await baris('kalender')), koreksi_hijriah: koreksi };
 
   if (a === 'personel_list') {
-    const rows=await semua("SELECT p.Nama_Lengkap AS nama,p.Jabatan AS jabatan,m.kelompok,m.foto,m.tugas FROM master_pegawai p JOIN personel_meta m ON p.id=m.id WHERE m.publik=1 AND UPPER(COALESCE(p.Status_Aktif,'YA'))='YA' ORDER BY m.urutan,p.urut");
+    const rows=await semua("SELECT p.Nama_Lengkap AS nama,p.Jabatan AS jabatan,m.kelompok,m.foto,m.tugas FROM master_pegawai p JOIN personel_meta m ON p.id=m.id WHERE m.publik=1 AND UPPER(COALESCE(p.Status_Aktif,'YA'))='YA' ORDER BY CASE WHEN m.urutan IS NULL OR m.urutan=99 THEN 999999 ELSE m.urutan END,p.Nama_Lengkap COLLATE NOCASE,p.id");
     return {ok:true,data:rows,siap:!!(await setelan('personel_siap')),stats:JSON.parse(await setelan('dapodik_stat')||'null')};
   }
   if (a === 'slider_list') return {ok:true,data:await semua('SELECT id,judul,gambar,urutan FROM slider WHERE aktif=1 ORDER BY urutan,id LIMIT 5')};
   if (!await sesiValid(b.password)) return gagal('Sesi login tidak berlaku. Silakan masuk kembali.');
+  if(a==='admin_aplikasi_list')return {ok:true,data:await daftarAplikasi()};
+  if(a==='admin_aplikasi_simpan'){
+    const daftar=b.data;if(!Array.isArray(daftar)||!daftar.length||daftar.length>30)return gagal('Daftar aplikasi tidak valid.');
+    const rows=[];for(const x of daftar){const nama=String(x.nama||'').trim();let u;try{u=new URL(String(x.url||''));}catch{return gagal('Alamat aplikasi tidak valid.');}if(!nama||nama.length>120||u.protocol!=='https:'||u.username||u.password||u.href.length>1000)return gagal('Nama dan alamat HTTPS wajib diisi.');rows.push({nama,url:u.href,publik:x.publik===true?1:0,kode:kodeAplikasi(u.href)});}
+    if(new Set(rows.map(x=>x.url)).size!==rows.length)return gagal('Alamat aplikasi tidak boleh ganda.');
+    if(!Object.keys(aplikasiTerpercaya).every(k=>rows.some(x=>x.kode===k)))return gagal('Kelola Surat dan Kelola BMD harus tetap terdaftar karena digunakan untuk hak akses.');
+    await db.batch([db.prepare('DELETE FROM link'),...rows.map(x=>db.prepare('INSERT INTO link(nama,url,publik) VALUES(?,?,?)').bind(x.nama,x.url,x.publik))]);return {ok:true};
+  }
   if(a==='admin_akun_list'){
     const pegawai=await semua(dataAkunSQL+' ORDER BY p.Nama_Lengkap');
     const akun=await semua('SELECT id,login,surat,bmd FROM akun_pegawai'),byId=new Map(akun.map(x=>[x.id,x]));
-    return {ok:true,data:pegawai.map(p=>({id:p.id,nama:p.nama,jabatan:p.jabatan,login:identitasAkun(p),akun:byId.get(p.id)||null}))};
+    return {ok:true,aplikasi:await aplikasiAkun(),data:pegawai.map(p=>({id:p.id,nama:p.nama,jabatan:p.jabatan,login:identitasAkun(p),akun:byId.get(p.id)||null}))};
   }
   if(a==='admin_akun_simpan'){
     const p=await pegawaiAkun(String(b.id||''));if(!p)return gagal('Personel aktif tidak ditemukan.');
-    const login=identitasAkun(p),surat=b.surat===true?1:0,bmd=b.bmd===true?1:0;
+    const login=identitasAkun(p),akses=await aplikasiAkun(),surat=b.surat===true&&akses.some(x=>x.kode==='surat')?1:0,bmd=b.bmd===true&&akses.some(x=>x.kode==='bmd')?1:0;
     if(!surat&&!bmd){await db.batch([db.prepare('DELETE FROM akun_sesi WHERE id=?').bind(p.id),db.prepare('DELETE FROM akun_pegawai WHERE id=?').bind(p.id)]);return {ok:true};}
     if(!login)return gagal('NIP atau NUPTK valid diperlukan.');
     if((await semua(dataAkunSQL)).filter(x=>identitasAkun(x)===login).length!==1)return gagal('NIP/NUPTK ganda. Koreksi master personel.');
@@ -258,7 +271,7 @@ async function aksi(b, asal) {
     sql.push(db.prepare('INSERT OR REPLACE INTO setelan VALUES(?,?)').bind('dapodik_stat',JSON.stringify({...stats,tambahanL:s?.tambahanL||0,tambahanP:s?.tambahanP||0})));
     await db.batch(sql);return {ok:true,jumlah:plan.length};
   }
-  if (a === 'admin_personel_list') return {ok:true,data:await semua("SELECT p.*,m.kelompok,m.foto,m.tugas,m.urutan,m.publik,m.sumber,n.nama AS nama_asli,n.depan AS gelar_depan,n.belakang AS gelar_belakang FROM master_pegawai p LEFT JOIN personel_meta m ON p.id=m.id LEFT JOIN personel_nama n ON p.id=n.id ORDER BY COALESCE(m.urutan,999),p.urut")};
+  if (a === 'admin_personel_list') return {ok:true,data:await semua("SELECT p.*,m.kelompok,m.foto,m.tugas,m.urutan,m.publik,m.sumber,n.nama AS nama_asli,n.depan AS gelar_depan,n.belakang AS gelar_belakang FROM master_pegawai p LEFT JOIN personel_meta m ON p.id=m.id LEFT JOIN personel_nama n ON p.id=n.id ORDER BY CASE WHEN m.urutan IS NULL OR m.urutan=99 THEN 999999 ELSE m.urutan END,p.Nama_Lengkap COLLATE NOCASE,p.id")};
   if (a === 'admin_personel_simpan') {
     const d=b.data||{},nama=String(d.Nama_Lengkap||'').trim();
     if(!nama||!['pimpinan','guru','tendik','komite','ekstra'].includes(d.kelompok))return gagal('Nama dan kelompok wajib diisi.');
@@ -269,7 +282,7 @@ async function aksi(b, asal) {
     const depan=String(d.gelar_depan||'').trim().slice(0,80),belakang=String(d.gelar_belakang||'').trim().slice(0,80);
     const lengkap=[depan,nama].filter(Boolean).join(' ')+(belakang?', '+belakang:'');
     const r={...lama,id,ID_PTK:lama?.ID_PTK||id,Nama_Lengkap:lengkap,NIP_NUPTK:String(d.NIP_NUPTK||''),Pangkat_Golongan:String(d.Pangkat_Golongan||''),Jabatan:String(d.Jabatan||''),Status_Aktif:d.aktif?'YA':'TIDAK'};
-    await db.batch([sisipBaris('es_pegawai',r,'timpa'),db.prepare('INSERT OR REPLACE INTO personel_nama VALUES(?,?,?,?)').bind(id,nama,depan,belakang),db.prepare('INSERT OR REPLACE INTO personel_meta VALUES(?,?,?,?,?,?,?)').bind(id,d.kelompok,foto,String(d.tugas||''),Number(d.urutan)||99,d.publik?1:0,String(d.sumber||'Manual'))]);
+    await db.batch([sisipBaris('es_pegawai',r,'timpa'),db.prepare('INSERT OR REPLACE INTO personel_nama VALUES(?,?,?,?)').bind(id,nama,depan,belakang),db.prepare('INSERT OR REPLACE INTO personel_meta VALUES(?,?,?,?,?,?,?)').bind(id,d.kelompok,foto,String(d.tugas||''),(Number.isInteger(Number(d.urutan))&&Number(d.urutan)>0&&Number(d.urutan)<99?Number(d.urutan):99),d.publik?1:0,String(d.sumber||'Manual'))]);
     return {ok:true};
   }
   if (a === 'admin_personel_aktifkan') {await simpanSetelan('personel_siap','1');return {ok:true};}
@@ -696,7 +709,7 @@ export default {
         const l = await req.json();
         if (!Array.isArray(l) || l.length > 30 || !l.every(x => x?.nama && String(x.url).startsWith('https://')))
           return out({ error: 'Nama wajib diisi dan alamat harus diawali https://' }, 400);
-        await db.batch([db.prepare('DELETE FROM link'), ...l.map(x => db.prepare('INSERT INTO link (nama, url) VALUES (?, ?)').bind(String(x.nama), String(x.url)))]);
+        return out(gagal('Gunakan menu Aplikasi Sekolah terbaru untuk menyimpan daftar.'),409);
         return out({ ok: true });
       }
       if (q.gambar) {
@@ -706,7 +719,7 @@ export default {
         return new Response(Uint8Array.from(atob(isi), c => c.charCodeAt(0)), { headers: { 'Content-Type': kepala.slice(5, -7), 'X-Content-Type-Options': 'nosniff' } });
       }
       if (['lacak', 'berita_list', 'kalender_list', 'pengumuman_list', 'slider_list', 'personel_list'].includes(q.action)) return out(await aksi(q, u.origin));
-      return out(await semua('SELECT nama, url FROM link ORDER BY id'));
+      return out(await semua('SELECT nama, url FROM link WHERE publik=1 ORDER BY id'));
     } catch (err) {
       return out(gagal('Terjadi kesalahan pada server.'), 500);
     }
