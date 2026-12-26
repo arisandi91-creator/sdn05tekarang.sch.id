@@ -134,3 +134,6 @@ node belutmetik/bangun.mjs menghasilkan dist/belutmetik. 48 tes Node dan navigas
 
 ## PR 9 • Panel operasional (41f1eaf)
 Suite lokal lulus, 51 uji Node, 56 skrip, Chromium empat panel termasuk fixture XLSX enam sheet sintetis, CSS, portal, Surat, cetak dan tiga ekspor KIB. Bundle Worker esbuild lokal berhasil. Bangun dengan node operasional/bangun.mjs ditambah path JSZip 3.10.1, keluaran dist per aplikasi. Tambahan dependensi uji Python openpyxl. Humas tambah/edit konten dan slider, Layanan catatan tiga buku tamu dan tanggapan, rekap survei lama. Penyimpanan penerimaan aktual BOS privat terpisah, Mutu pratinjau dan publikasi terbatas. Operasi R2 nyata dan email belum diuji. Panel migrasi lama masih dipertahankan. Belum deploy.
+
+## PR 9 • SKM (a9e4898)
+53 uji Node lulus, Chromium lokal SKM nonaktif/aktif dan empat panel lulus, Turnstile simulasi. Survei baru terpisah dari survei lama. ID permintaan, jeda 10 menit per kode perangkat dan layanan. Semester dan tahun berbasis WIB, pembobotan sama, publikasi agregat semester selesai minimal 10 respons melalui Pengelola. SKM_MINIMUM hanya dapat menaikkan ambang. SKM_AKTIF tetap tidak diatur. Konfirmasi keberlakuan SK, pedoman resmi dan Turnstile diperlukan sebelum aktivasi. Belum deploy.

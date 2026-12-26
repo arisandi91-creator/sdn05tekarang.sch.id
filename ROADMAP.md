@@ -85,3 +85,5 @@ Keputusan terbaru menggantikan rancangan lama yang melibatkan DASI SPJ atau pers
 - PR 9 • Delapan menu pusat kendali diuji lokal. Perlu pemulihan teruji, ekspor, notifikasi lanjutan dan pemeriksaan infrastruktur setelah akses tersedia.
 
 - PR 9 • Panel empat aplikasi baru lulus simulasi lokal termasuk pratinjau XLSX. Lanjutkan kelengkapan impor PDF, penghapusan konten aman, layanan publik, ekspor dan pemeriksaan kesetaraan fitur sebelum penghentian jalur lama.
+
+- PR 9 • SKM baru diuji offline. Tersisa verifikasi dokumen resmi, pengecualian beralasan, tindak lanjut, ekspor dan QR setelah URL aktif.
