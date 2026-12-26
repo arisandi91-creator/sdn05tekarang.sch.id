@@ -5,14 +5,14 @@ const uuid = (v) => typeof v === 'string' && /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0
 const aktif = (e) => e.SKM_AKTIF === '1' && !!e.TURNSTILE_SITEKEY && !!e.TURNSTILE_SECRET;
 const ambang = (e) => Math.max(10, Number.isSafeInteger(Number(e.SKM_MINIMUM)) ? Number(e.SKM_MINIMUM) : 10);
 export async function info(e) {
-  if (!aktif(e)) return { ok: true, aktif: false, data: [] };
+  const dibuka = aktif(e);
   const { results } = await e.DB.prepare(
     "SELECT objek,versi,ms,isi FROM versi_data WHERE scope='skm' ORDER BY objek DESC LIMIT 12",
   ).all();
   return {
     ok: true,
-    aktif: true,
-    sitekey: e.TURNSTILE_SITEKEY,
+    aktif: dibuka,
+    ...(dibuka ? { sitekey: e.TURNSTILE_SITEKEY } : {}),
     data: results
       .map((x) => {
         const { jumlah, indeks, mutu, rata } = JSON.parse(x.isi);
