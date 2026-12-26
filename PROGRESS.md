@@ -240,3 +240,7 @@ Mutasi tambah/ubah/hapus Humas dan Layanan kini menggunakan syarat sesi, scope, 
 
 ## Diagnosis final cetak BMD — 74343bd
 Artefak 17922890581 diunduh dan diperiksa: seluruh pasangan PDF 1/60 barang KIR/stiker memiliki jumlah halaman, teks dan struktur/posisi teks serta seluruh objek gambar vektor selain latar identik. Latar acuan #f1f5f9, aktual putih. CSS cetak BMD dikembalikan ke warna acuan tetap, tanpa bergantung tema layar. Baseline dan assertion raster tidak diubah. CI 51975375704 job syntax sukses termasuk regresi otorisasi atomik redaksi; browser pada saat pemeriksaan masih berjalan. Verifikasi raster setelah 74343bd masih diperlukan; audit R2 belum selesai. Tidak ada akses produksi atau merge.
+
+
+## Kompensasi unggahan R2 redaksi — 3818b8e, 27eb88a
+Router redaksi melacak hanya objek baru pada permintaan tersebut dan menghapusnya jika hasil mutasi pasti ditolak. Pada exception/hasil commit tidak pasti, objek dipertahankan untuk mencegah tautan rusak; kegagalan pembersihan memberi peringatan umum. Regresi memakai R2 tiruan, mencakup sukses, pencabutan izin sebelum batch, dan exception setelah commit. Hasil tes baru belum diverifikasi. Jalur lama admin/personel dan rekonsiliasi objek yatim saat hasil tidak pasti masih terbuka. Run cetak 51975620615: syntax: success; browser: in_progress. Tidak ada panggilan produksi.
