@@ -82,3 +82,8 @@ Pemilik mengonfirmasi bahwa login dan pindah antar aplikasi berhasil pada alur y
 - Simulasi 1 Januari 2027 pukul 00.15 WIB sebelumnya menampilkan 31 Desember 2026. Tanggal awal dan sesudah simpan kini memakai Asia/Pontianak. Tahun arsip mengikuti tanggal sekolah.
 - Enam simulasi Chromium untuk surat masuk dan arsip lulus. Pengiriman berulang hanya memicu satu permintaan selama proses. Respons gagal dan konfirmasi tanpa nomor mempertahankan isian. Konfirmasi lengkap mengosongkan isian dan menyegarkan daftar.
 - Pengujian memakai API tiruan. Belum deploy pada tahap ini. Berikutnya uji antrean BMD.
+
+## Antrean BMD — 8b45274
+- Dua kasus gagal sebelum perbaikan. Permintaan susulan saat proses simpan berlangsung tertunda sampai siklus berikutnya dan respons dengan revisi sama dianggap tersimpan. Kini antrean menunggu kenaikan satu revisi sesuai kontrak Worker sebelum mengirim susulan.
+- Lima tes penyimpanan BMD lulus, termasuk konflik, kegagalan koneksi dan revisi kosong. Seluruh tests/semua.sh lulus dengan 22 tes Node, build CSS, simulasi Chromium, PDF dan Excel. Data Browserslist lama menghasilkan peringatan.
+- Belum deploy pada tahap ini. Uji dengan D1 produksi tidak dilakukan. Berikutnya lengkapi panduan operator.
