@@ -26,3 +26,13 @@ Status: prosedur operasional; bukan bukti cadangan produksi sudah dibuat atau pe
 
 ## Bukti yang tersedia
 Tes tests/pemulihan.test.mjs memeriksa ekspor BMD privat, pemulihan barang dan konfigurasi tanda tangan ke DB simulasi terpisah, rollback isi barang dan revokasi sesi. Tidak mencakup snapshot penuh D1, R2, Google atau pemulihan produksi. Pengujian tambahan dan verifikasi kuota tetap diperlukan.
+
+## Rekonsiliasi media R2 (tanpa penghapusan otomatis)
+Jalankan hanya setelah kuota, hak akses dan cadangan diverifikasi. Gunakan ekspor D1 dan inventaris R2 privat dari periode yang sama, bukan pemindaian berulang melalui Worker.
+- Catat nama objek, ukuran, waktu unggah, metadata dan checksum jika tersedia; jangan menganggap ETag selalu SHA-256. Kelompokkan objek berdasarkan awalan berita/, slider/ dan personel/; pertahankan awalan yang belum dikenali.
+- Bentuk himpunan referensi dari seluruh data aktif maupun draf di berita.gambar, slider.gambar dan personel_meta.foto. Sertakan arsip Humas dalam versi_data, versi dan cadangan yang masih dalam retensi, konfigurasi, referensi portal lama dan dokumen lain yang relevan. Dekode parameter media pada URL dengan parser URL, validasi nama objek dan asal; jangan menggunakan pencarian substring sebagai bukti bahwa objek tidak dirujuk. Referensi di luar kontrak harus ditinjau manual.
+- Kelompokkan hasil menjadi dirujuk dan tersedia, dirujuk tetapi hilang, kandidat tidak dirujuk, atau belum dapat dipastikan. Objek hilang menjadi prioritas pemulihan; jangan hapus referensinya otomatis. Kandidat tidak dirujuk bukan izin penghapusan.
+- Jika transaksi unggahan sebelumnya berakhir tidak pasti, pertahankan objek dan periksa data serta audit dari snapshot terbaru. Jangan mengulang mutasi atau menghapus objek karena respons timeout saja.
+- Sebelum usulan penghapusan, buat cadangan objek, tetapkan masa tunggu dan retensi bersama pemilik, pastikan tidak ada unggahan/restore bersamaan, lalu periksa ulang referensi dan identitas objek. Minta persetujuan eksplisit atas daftar final; hentikan bila ada perubahan atau data tidak lengkap. Jangan menjalankan penghapusan massal atau lifecycle rule untuk awalan aktif.
+- Simpan manifest privat berisi waktu, sumber, hitungan per kategori, ketidakpastian, keputusan, dan bukti pemulihan. Jangan commit manifest berisi nama objek nyata, URL privat atau informasi personel.
+Status: prosedur rekonsiliasi, belum dijalankan pada produksi. Tes kompensasi R2 menggunakan objek tiruan dan tidak membuktikan cadangan maupun inventaris produksi lengkap.
