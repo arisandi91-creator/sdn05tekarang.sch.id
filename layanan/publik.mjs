@@ -10,10 +10,6 @@ const q = (id) => document.getElementById(id),
 async function buka() {
   const r = await (await fetch(api + '?action=skm_info', { signal: AbortSignal.timeout(15000) })).json();
   if (!r.ok) throw Error();
-  if (!r.aktif) {
-    msg.textContent = 'Survei belum dibuka.';
-    return;
-  }
   const hasil = q('hasil');
   add(hasil, 'h2', 'Indeks Kepuasan Masyarakat');
   if (!r.data.length) add(hasil, 'p', 'Belum tersedia.');
@@ -23,8 +19,10 @@ async function buka() {
       'article',
       x.periode + ' · IKM ' + x.indeks + ' · Mutu ' + x.mutu + ' · ' + x.jumlah + ' respons',
     );
-  add(q('standar'), 'h2', 'Standar pelayanan');
-  for (const [nama, waktu] of standar) add(q('standar'), 'p', nama + ' · Gratis · ' + waktu);
+  if (!r.aktif) {
+    msg.textContent = 'Survei belum dibuka.';
+    return;
+  }
   add(
     q('isi'),
     'p',
@@ -103,4 +101,8 @@ async function buka() {
     }
   };
 }
-buka().catch(() => (msg.textContent = 'Survei belum dapat dimuat. Silakan coba kembali.'));
+// Standar tidak bergantung pada koneksi atau status penerimaan survei.
+add(q('standar'), 'h2', 'Informasi standar pelayanan');
+add(q('standar'), 'p', 'Acuan: SK Nomor 400.3.11/09/SDN.05/2026 tanggal 5 Januari 2026. Konfirmasi ketentuan yang berlaku kepada sekolah.');
+for (const [nama, waktu] of standar) add(q('standar'), 'p', nama + ' · Gratis · ' + waktu);
+buka().catch(() => (msg.textContent = 'Survei dan hasil IKM belum dapat dimuat. Silakan coba kembali.'));
