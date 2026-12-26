@@ -229,3 +229,35 @@ test('Belutmetik dan Humas tidak menimpa perubahan berita dengan versi lama',asy
   assert.equal((await call({action:'admin_update',password,tabel:'berita',id:row.id,update:{judul:'Lewati versi'}})).ok,false);
   assert.equal(sql.prepare("SELECT judul FROM berita WHERE id='lintas-simpan'").get().judul,'Belutmetik');
 });
+
+
+test('konflik dua aplikasi pada pengumuman, kalender, dan slider',async t=>{
+  const {call,login,verify,env,sql}=await sekolah(t);
+  env.ADMIN_KEY=crypto.randomUUID();verify('sdn05','admin_login');
+  const {token:password}=await call({action:'admin_login',password:env.ADMIN_KEY,turnstile:'uji'});
+  assert.ok(password);
+  const pin=await login('humas');
+  for(const tabel of ['pengumuman','kalender','slider']){
+    const slider=tabel==='slider',id='lintas-'+tabel;
+    if(slider)sql.prepare('INSERT INTO slider(id,judul,gambar,urutan,aktif) VALUES(?,?,?,?,?)').run(id,'Awal','https://example.invalid/foto.png',1,1);
+    else sql.prepare('INSERT INTO '+tabel+'(id,judul) VALUES(?,?)').run(id,'Awal');
+    const baca={action:slider?'admin_slider_list':'admin_list',password,tabel};
+    const simpan=slider?'admin_slider_simpan':'admin_simpan_'+tabel;
+    const hapus=slider?'admin_slider_hapus':'admin_hapus_'+tabel;
+    const {data}=await call(baca),awal=data.find(x=>x.id===id);
+    const b={scope:'humas',pin,tabel,action:'operasi_baca'};
+    const {rows}=await call(b),row=rows.find(x=>x.id===id);
+    assert.ok(awal.versi,tabel);assert.equal(awal.versi,row.versi,tabel);
+    const isi={id,judul:'Belutmetik',isi:'Isi',status:'Terbit',sifat:'Biasa',tanggal:'2026-12-26',tanggal_mulai:'2026-12-26',tanggal_selesai:'2026-12-26',urutan:2,aktif:true};
+    const d={action:simpan,password,versi:awal.versi,data:isi};
+    const saved=await call(d);assert.equal(saved.ok,true,JSON.stringify(saved));
+    assert.equal((await call({...b,action:'operasi_simpan',versi:row.versi,data:{...isi,judul:'Humas lama'}})).ok,false,tabel);
+    assert.equal((await call(d)).kode,'KONFLIK_VERSI',tabel);
+    assert.equal((await call({action:hapus,password,id,versi:awal.versi})).kode,'KONFLIK_VERSI',tabel);
+    assert.equal(sql.prepare('SELECT judul FROM '+tabel+' WHERE id=?').get(id).judul,'Belutmetik');
+    if(!slider)assert.equal((await call({action:'admin_update',password,tabel,id,update:{judul:'Lewati versi'}})).ok,false);
+    const baru=(await call(baca)).data.find(x=>x.id===id);
+    assert.equal((await call({action:hapus,password,id,versi:baru.versi})).ok,true,tabel);
+    assert.equal(sql.prepare('SELECT count(*) n FROM '+tabel+' WHERE id=?').get(id).n,0,tabel);
+  }
+});
