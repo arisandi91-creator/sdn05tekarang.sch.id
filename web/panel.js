@@ -163,7 +163,7 @@
     const form = kunci.querySelector('form');
     form.classList.add('pn-form');
     kunci.classList.add('pn-masuk');
-    kunci.prepend(merek('E-Surat', 'SDN 05 Tekarang · Tata naskah dinas, agenda surat, dan arsip digital'));
+    kunci.prepend(merek('Kelola Surat', 'SDN 05 Tekarang · Tata naskah dinas, agenda surat, dan arsip digital'));
     const header = document.querySelector('header'), main = document.querySelector('main');
     const menu = document.getElementById('tab-btn-buat').parentElement, lama = menu.parentElement;
     tataMenu(menu,[['Persuratan',['buat','masuk','keluar','arsip','manual']],['Data & Sistem',['master','atur']]],b=>b.id.replace('tab-btn-',''));
@@ -175,7 +175,7 @@
     kunciBtn.className = 'pn-tombol pn-keluar' + (kunciBtn.classList.contains('hidden') ? ' hidden' : '');
     kunciBtn.textContent = 'Keluar';
     const pita = header.previousElementSibling;
-    header.replaceWith(kepala(ikon, 'E-Surat SDN 05 Tekarang', 'Tata Naskah Dinas, Agenda Surat &amp; Arsip Digital', [segar, kunciBtn]));
+    header.replaceWith(kepala(ikon, 'Kelola Surat SDN 05 Tekarang', 'Tata Naskah Dinas, Agenda Surat &amp; Arsip Digital', [segar, kunciBtn]));
     pita.replaceWith(buat('div', 'pn-pita', '<span>Sistem Administrasi Persuratan &amp; Arsip Digital · SDN 05 Tekarang</span><span>Permendagri 83/2022 (400.3.5)</span>'));
     main.before(badan);
     main.classList.add('pn-isi');
@@ -193,7 +193,7 @@
   if (dash || bmd) f.append(nota = buat('div', ''));
   nota.classList.add('pn-nota');
   nota.textContent = bmd ? 'Halaman ini khusus untuk pengelola barang.' : dash ? 'Halaman ini khusus untuk pengelola website.' : 'Surat ber-QR tetap bisa dicek publik tanpa kunci.';
-  f.querySelector('.pn-ket').textContent = bmd ? 'Masukkan kunci akses untuk mengelola barang.' : dash ? 'Masukkan kunci akses untuk mengelola website.' : 'Masukkan kunci akses untuk membuka e-surat.';
+  f.querySelector('.pn-ket').textContent = bmd ? 'Masukkan kunci akses untuk mengelola barang.' : dash ? 'Masukkan kunci akses untuk mengelola website.' : 'Masukkan kunci akses untuk membuka Kelola Surat.';
   document.head.appendChild(buat('style', '', `
   body:has(.pn-masuk:not([hidden]):not(.hidden)){overflow:hidden}
   .pn-masuk .pn-form{width:min(360px,88%)!important;max-width:none!important;padding:24px 0!important;margin:0!important;background:none!important}
