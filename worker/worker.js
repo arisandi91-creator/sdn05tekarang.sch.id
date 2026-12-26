@@ -290,18 +290,28 @@ async function aksi(b, asal) {
     if(!['surat','bmd'].every(k=>rows.some(x=>x.kode===k)))return gagal('Kelola Surat dan Kelola BMD harus tetap terdaftar karena digunakan untuk hak akses.');
     await db.batch([db.prepare('DELETE FROM link'),...rows.map(x=>db.prepare('INSERT INTO link(nama,url,publik) VALUES(?,?,?)').bind(x.nama,x.url,x.publik))]);return {ok:true};
   }
+  const versiAkunAdmin=x=>x?sha(JSON.stringify([x.versi,x.username??null])):null;
+  const konflikAkun=()=>({ok:false,kode:'KONFLIK_VERSI',error:'Akun telah berubah. Muat ulang daftar akun sebelum menyimpan kembali.'});
   if(a==='admin_akun_list'){
     const pegawai=await semua(dataAkunSQL+' ORDER BY p.Nama_Lengkap');
-    const akun=await semua('SELECT id,login,username,surat,bmd,bos,mutu,layanan FROM akun_pegawai'),byId=new Map(akun.map(x=>[x.id,x]));
-    return {ok:true,aplikasi:await aplikasiAkun(),data:pegawai.map(p=>({id:p.id,nama:p.nama,jabatan:p.jabatan,login:identitasAkun(p),akun:byId.get(p.id)||null}))};
+    const akun=await semua('SELECT id,login,username,surat,bmd,bos,mutu,layanan,versi FROM akun_pegawai'),byId=new Map(akun.map(x=>[x.id,x]));
+    return {ok:true,aplikasi:await aplikasiAkun(),data:await Promise.all(pegawai.map(async p=>{const x=byId.get(p.id),{versi,...akun}=x||{};return {id:p.id,nama:p.nama,jabatan:p.jabatan,login:identitasAkun(p),versiData:await versiAkunAdmin(x),akun:x?akun:null};}))};
   }
   if(a==='admin_akun_simpan'){
     const p=await pegawaiAkun(String(b.id||''));if(!p)return gagal('Personel aktif tidak ditemukan.');
     const login=identitasAkun(p),akses=await aplikasiAkun();
     const old=(await semua('SELECT * FROM akun_pegawai WHERE id=?',p.id))[0];
+    if(b.versiData!==await versiAkunAdmin(old))return konflikAkun();
     const roles=Object.values(scopePegawai),izin=Object.fromEntries(roles.map(k=>[k,(Object.hasOwn(b,k)?b[k]===true:old?.[k]===1)&&akses.some(x=>x.kode===k)?1:0]));
     const {surat,bmd,bos,mutu,layanan}=izin;
-    if(!roles.some(k=>izin[k])){await db.batch([db.prepare('DELETE FROM akun_sesi WHERE id=?').bind(p.id),db.prepare('DELETE FROM akun_pindah WHERE id=?').bind(p.id),db.prepare('DELETE FROM akun_pegawai WHERE id=?').bind(p.id)]);return {ok:true};}
+    if(!roles.some(k=>izin[k])){
+      if(!old)return {ok:true};
+      const hasil=await db.batch([
+        db.prepare('DELETE FROM akun_pegawai WHERE id=? AND versi=? AND username IS ?').bind(p.id,old.versi,old.username??null),
+        ...['akun_sesi','akun_pindah'].map(t=>db.prepare('DELETE FROM '+t+' WHERE id=? AND NOT EXISTS(SELECT 1 FROM akun_pegawai WHERE id=?)').bind(p.id,p.id))
+      ]);
+      return hasil[0].meta?.changes?{ok:true}:konflikAkun();
+    }
     const pw=b.sandi||'',username=b.username===undefined?(old?.username||''):normalUsername(b.username);
     if(username&&!validUsername(username))return gagal('Username 3–30 karakter, diawali huruf; gunakan huruf, angka, titik, garis bawah atau strip.');
     if(!login&&!username)return gagal('Isi username untuk pegawai tanpa NIP/NUPTK.');
@@ -311,8 +321,13 @@ async function aksi(b, asal) {
     if((!old||old.login!==loginDb)&&!pw)return gagal('Tentukan kata sandi awal.');
     if(pw&&(typeof pw!=='string'||pw.length<6||pw.length>1024||pw.trim()!==pw))return gagal('Kata sandi minimal 6 karakter tanpa spasi awal/akhir.');
     const hash=pw?await hashSandi(pw):old.hash,versi=pw||!old||old.login!==loginDb||old.username!==(username||null)||roles.some(k=>old[k]!==izin[k])?crypto.randomUUID():old.versi;
-    try{await run('INSERT INTO akun_pegawai(id,login,hash,versi,surat,bmd,username,bos,mutu,layanan) VALUES(?,?,?,?,?,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET login=excluded.login,hash=excluded.hash,versi=excluded.versi,surat=excluded.surat,bmd=excluded.bmd,username=excluded.username,bos=excluded.bos,mutu=excluded.mutu,layanan=excluded.layanan',p.id,loginDb,hash,versi,surat,bmd,username||null,bos,mutu,layanan);}catch(e){if(String(e.message).includes('UNIQUE'))return gagal('Identitas atau username sudah digunakan.');throw e;}
-    if(!old||versi!==old.versi)await run('DELETE FROM akun_sesi WHERE id=?',p.id);
+    let changed;
+    try{
+      changed=old?await run('UPDATE akun_pegawai SET login=?,hash=?,versi=?,surat=?,bmd=?,username=?,bos=?,mutu=?,layanan=? WHERE id=? AND versi=? AND username IS ?',loginDb,hash,versi,surat,bmd,username||null,bos,mutu,layanan,p.id,old.versi,old.username??null)
+        :await run('INSERT INTO akun_pegawai(id,login,hash,versi,surat,bmd,username,bos,mutu,layanan) VALUES(?,?,?,?,?,?,?,?,?,?) ON CONFLICT(id) DO NOTHING',p.id,loginDb,hash,versi,surat,bmd,username||null,bos,mutu,layanan);
+    }catch(e){if(String(e.message).includes('UNIQUE'))return gagal('Identitas atau username sudah digunakan.');throw e;}
+    if(!changed.meta?.changes)return konflikAkun();
+    if(!old||versi!==old.versi)await db.batch(['akun_sesi','akun_pindah'].map(t=>db.prepare('DELETE FROM '+t+' WHERE id=? AND NOT EXISTS(SELECT 1 FROM akun_pegawai a WHERE a.id='+t+'.id AND a.versi='+t+'.versi)').bind(p.id)));
     return {ok:true};
   }
   if (a === 'admin_dapodik_stat')return {ok:true,stats:JSON.parse(await setelan('dapodik_stat')||'null')};
