@@ -105,6 +105,7 @@ body[data-halaman="beranda"] #beranda-visi{font-family:Inter,system-ui,sans-seri
 
       <div class="school-hero">
         <img id="hero-gambar" src="gedung.webp" alt="Gedung sekolah" width="800" height="600" fetchpriority="high" decoding="async">
+        <div id="slider-kontrol" hidden style="position:absolute;right:20px;bottom:20px;display:flex;gap:8px;z-index:2"><button type="button" id="slide-prev" aria-label="Foto sebelumnya">‹</button><button type="button" id="slide-next" aria-label="Foto berikutnya">›</button><button type="button" id="slide-pause" aria-label="Jeda slider">Ⅱ</button></div>
         <div id="hero-placeholder" class="hidden"></div>
         <div class="school-welcome"><h1 id="hero-judul">Selamat datang!</h1><a href="profil.html">Mengenal sekolah →</a></div>
       </div>
@@ -691,5 +692,31 @@ body[data-halaman="beranda"] #beranda-visi{font-family:Inter,system-ui,sans-seri
       }, 250);
     });
   </script>
+<style>#slider-kontrol[hidden]{display:none!important}#slider-kontrol button{background:#0009;color:white;border:1px solid #fff8;border-radius:8px;padding:8px 14px;font-size:20px;cursor:pointer}</style>
+<script>
+(async()=>{
+  try{
+    const r=await fetch(WEB_APP_URL+'?action=slider_list').then(r=>r.json());
+    if(!r.ok||!r.data.length)return;
+    const slides=r.data,img=document.getElementById('hero-gambar'),judul=document.getElementById('hero-judul');
+    let index=0,paused=matchMedia('(prefers-reduced-motion: reduce)').matches,seq=0;
+    async function tampil(n){
+      index=(n+slides.length)%slides.length;const s=slides[index],id=++seq,pre=new Image();pre.src=s.gambar;
+      try{await pre.decode();}catch{return;}
+      if(id!==seq)return;
+      img.src=s.gambar;img.alt=s.judul;judul.textContent=s.judul;
+      if(!paused&&img.animate)img.animate([{opacity:.4},{opacity:1}],{duration:350});
+    }
+    await tampil(0);
+    if(slides.length<2)return;
+    document.getElementById('slider-kontrol').hidden=false;
+    document.getElementById('slide-prev').onclick=()=>tampil(index-1);
+    document.getElementById('slide-next').onclick=()=>tampil(index+1);
+    document.getElementById('slide-pause').onclick=e=>{paused=!paused;e.currentTarget.textContent=paused?'▶':'Ⅱ';e.currentTarget.setAttribute('aria-label',paused?'Lanjutkan slider':'Jeda slider');};
+    setInterval(()=>{if(!paused&&!document.hidden)tampil(index+1);},6000);
+    let x;img.parentElement.addEventListener('touchstart',e=>{x=e.touches[0].clientX;},{passive:true});img.parentElement.addEventListener('touchend',e=>{const d=e.changedTouches[0].clientX-x;if(Math.abs(d)>60)tampil(index+(d<0?1:-1));},{passive:true});
+  }catch{}
+})();
+</script>
 </body>
 </html>

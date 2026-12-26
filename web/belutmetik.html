@@ -409,6 +409,7 @@
       <button type="button" class="tab-btn" data-tab="tab-kalender">Kalender Pendidikan</button>
       <button type="button" class="tab-btn" data-tab="tab-layanan">Rekap Data Layanan</button>
       <button type="button" class="tab-btn" data-tab="tab-link">Link Aplikasi</button>
+      <button type="button" class="tab-btn" data-tab="tab-slider">Slider Beranda</button>
       <button type="button" class="tab-btn" data-tab="tab-sandi">Pengaturan</button>
       <button type="button" class="tab-btn keluar-tab" id="keluar">Keluar</button>
     </div>
@@ -598,6 +599,20 @@
     </div>
 
     <!-- TAB 4: GANTI KATA SANDI -->
+    <div class="panel-tab" id="tab-slider" hidden>
+      <div class="box-form-berita">
+        <h2>Slider Beranda</h2>
+        <p>Foto landscape, maksimal lima slide ditampilkan berdasarkan urutan.</p>
+        <input id="s-id" type="hidden">
+        <label for="s-judul">Judul</label><input id="s-judul" value="Selamat datang!" maxlength="120">
+        <label for="s-foto">Foto</label><input id="s-foto" type="file" accept="image/*">
+        <label for="s-urutan">Urutan</label><input id="s-urutan" type="number" min="1" max="99" value="1">
+        <label><input id="s-aktif" type="checkbox" checked> Tampilkan di beranda</label>
+        <button class="btn" type="button" id="s-simpan">Simpan</button>
+        <button class="btn" type="button" id="s-baru">Tambah baru</button>
+        <p id="s-pesan" aria-live="polite"></p><div id="s-list"></div>
+      </div>
+    </div>
     <div class="panel-tab" id="tab-sandi" hidden>
       <div class="box-form-berita" style="max-width:480px;margin:0 auto 16px;">
         <h2>Akses e-Rapor</h2>
@@ -700,6 +715,7 @@
           p.hidden = p.id !== target;
         });
 
+        if (target === 'tab-slider') muatSlider();
         if (target === 'tab-berita') muatBerita();
         if (target === 'tab-kalender') muatKalender();
         if (target === 'tab-layanan') muat();
@@ -728,7 +744,7 @@
           const ctx = canvas.getContext('2d');
           ctx.drawImage(img, 0, 0, lebar, tinggi);
 
-          dataFotoBaru = canvas.toDataURL('image/jpeg', 0.82);
+          dataFotoBaru = canvas.toDataURL('image/webp', 0.82);
           $('b-gambar').value = '(Foto siap diunggah dari perangkat)';
           $('img-pratinjau-foto').src = dataFotoBaru;
           $('wadah-pratinjau-foto').hidden = false;
@@ -1514,6 +1530,40 @@
         $('erapor-pesan').textContent = 'Status tersimpan.';
       } catch(e) { $('erapor-pesan').textContent = e.message || 'Gagal menyimpan.'; }
       finally { $('erapor-simpan').disabled = $('erapor-mode').disabled = false; }
+    };
+    async function optimasiSlider(file) {
+      const img=await createImageBitmap(file);
+      const skala=Math.min(1,1920/img.width,1440/img.height);
+      const c=document.createElement('canvas');c.width=Math.round(img.width*skala);c.height=Math.round(img.height*skala);
+      c.getContext('2d').drawImage(img,0,0,c.width,c.height);img.close();
+      let v=c.toDataURL('image/webp',0.82);
+      if(v.length>1400000)v=c.toDataURL('image/webp',0.65);
+      if(v.length>1400000)throw Error('Foto terlalu besar.');
+      return v;
+    }
+    $('s-baru').onclick=()=>{$('s-id').value='';$('s-judul').value='Selamat datang!';$('s-foto').value='';$('s-urutan').value='1';$('s-aktif').checked=true;};
+    async function muatSlider(){
+      try{
+        const r=await adminApi('admin_slider_list',{password:getPassword()});
+        $('s-list').replaceChildren();
+        for(const d of r.data){
+          const row=document.createElement('div');row.style.cssText='display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 0;border-bottom:1px solid #ddd';
+          const img=document.createElement('img');img.src=d.gambar;img.alt='';img.width=100;img.loading='lazy';
+          const label=document.createElement('span');label.textContent=d.urutan+' · '+d.judul+' · '+(d.aktif?'Aktif':'Nonaktif');
+          const edit=document.createElement('button');edit.type='button';edit.textContent='Edit';edit.onclick=()=>{$('s-id').value=d.id;$('s-judul').value=d.judul;$('s-urutan').value=d.urutan;$('s-aktif').checked=!!d.aktif;$('s-foto').value='';};
+          const del=document.createElement('button');del.type='button';del.textContent='Hapus';del.onclick=async()=>{if(!confirm('Hapus slide?'))return;try{await adminApi('admin_slider_hapus',{password:getPassword(),id:d.id});await muatSlider();}catch(e){$('s-pesan').textContent=e.message;}};
+          row.append(img,label,edit,del);$('s-list').append(row);
+        }
+      }catch(e){$('s-pesan').textContent=e.message;}
+    }
+    $('s-simpan').onclick=async()=>{
+      $('s-simpan').disabled=true;
+      try{
+        const file=$('s-foto').files[0];
+        await adminApi('admin_slider_simpan',{password:getPassword(),data:{id:$('s-id').value,judul:$('s-judul').value,urutan:$('s-urutan').value,aktif:$('s-aktif').checked,foto:file?await optimasiSlider(file):''}});
+        $('s-baru').click();await muatSlider();$('s-pesan').textContent='Slide tersimpan.';
+      }catch(e){$('s-pesan').textContent=e.message;}
+      finally{$('s-simpan').disabled=false;}
     };
     let widgetLogin;
     async function siapkanTurnstile() {

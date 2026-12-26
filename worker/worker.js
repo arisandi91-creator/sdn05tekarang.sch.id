@@ -30,6 +30,7 @@ async function siapkan() {
   const semuaTabel = [...Object.keys(K), ...Object.keys(KOLOM_ES)];
   await db.batch([
     ...semuaTabel.map(t => `CREATE TABLE IF NOT EXISTS "${tabelD1(t)}" (urut INTEGER PRIMARY KEY, id TEXT UNIQUE, ${kolomD1(t).slice(1).map(x => `"${x}" TEXT`)})`),
+    'CREATE TABLE IF NOT EXISTS slider (id TEXT PRIMARY KEY, judul TEXT, gambar TEXT, urutan INTEGER, aktif INTEGER)',
     'CREATE TABLE IF NOT EXISTS gambar (id TEXT PRIMARY KEY, isi TEXT)',
     'CREATE TABLE IF NOT EXISTS setelan (k TEXT PRIMARY KEY, v TEXT)',
     'CREATE TABLE IF NOT EXISTS admin_sessions (token TEXT PRIMARY KEY, expires INTEGER NOT NULL)',
@@ -92,6 +93,16 @@ async function gambar(v, asal) {
   await run('INSERT INTO gambar VALUES (?, ?)', id, v);
   return asal + '/?gambar=' + id;
 }
+async function fotoR2(v, asal, folder) {
+  const m = /^data:image\/(webp|jpeg|png);base64,([A-Za-z0-9+/=]+)$/.exec(v);
+  if (!m || v.length > 1400000) throw Error('Foto tidak valid atau terlalu besar.');
+  const bytes = Uint8Array.from(atob(m[2]), c=>c.charCodeAt(0));
+  const valid = m[1]==='webp' ? String.fromCharCode(...bytes.slice(0,4))==='RIFF' && String.fromCharCode(...bytes.slice(8,12))==='WEBP' : m[1]==='jpeg' ? bytes[0]===255 && bytes[1]===216 : bytes[0]===137 && bytes[1]===80 && bytes[2]===78 && bytes[3]===71;
+  if (!valid) throw Error('Format foto tidak valid.');
+  const key=folder+'/'+crypto.randomUUID()+'.'+m[1];
+  await env.MEDIA.put(key,bytes,{httpMetadata:{contentType:'image/'+m[1]}});
+  return asal+'/?media='+encodeURIComponent(key);
+}
 async function email(to, tiket, status, tanggapan) {
   if (!env.EMAIL_URL || !String(to).includes('@')) return false;
   const isi = `Pengaduan ${tiket}\nStatus: ${status}\n${tanggapan}\n\nPantau di https://sdn05tekarang.sch.id/lacak.html`;
@@ -140,7 +151,22 @@ async function aksi(b, asal) {
   if (a === 'pengumuman_list') return { ok: true, data: (await baris('pengumuman')).filter(r => r.status !== 'Draf') };
   if (a === 'kalender_list') return { ok: true, data: urutTanggal(await baris('kalender')), koreksi_hijriah: koreksi };
 
+  if (a === 'slider_list') return {ok:true,data:await semua('SELECT id,judul,gambar,urutan FROM slider WHERE aktif=1 ORDER BY urutan,id LIMIT 5')};
   if (!await sesiValid(b.password)) return gagal('Sesi login tidak berlaku. Silakan masuk kembali.');
+  if (a === 'admin_slider_list') return {ok:true,data:await semua('SELECT * FROM slider ORDER BY urutan,id')};
+  if (a === 'admin_slider_hapus') {
+    await run('DELETE FROM slider WHERE id=?',String(b.id));
+    return {ok:true};
+  }
+  if (a === 'admin_slider_simpan') {
+    const d=b.data||{}, lama=d.id ? (await semua('SELECT * FROM slider WHERE id=?',String(d.id)))[0] : null;
+    if (d.id && !lama) return gagal('Slide tidak ditemukan.');
+    const judul=String(d.judul||'Selamat datang!').slice(0,120), urutan=Math.max(1,Math.min(99,Math.round(Number(d.urutan)||1)));
+    if (!lama && !d.foto) return gagal('Pilih foto.');
+    const gambar=d.foto ? await fotoR2(d.foto,asal,'slider') : lama.gambar;
+    await run('INSERT INTO slider(id,judul,gambar,urutan,aktif) VALUES(?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET judul=excluded.judul,gambar=excluded.gambar,urutan=excluded.urutan,aktif=excluded.aktif',lama?.id||crypto.randomUUID(),judul,gambar,urutan,d.aktif?1:0);
+    return {ok:true};
+  }
   if (a === 'admin_erapor_get') return {ok:true,mode:await setelan('erapor_mode') || 'buka'};
   if (a === 'admin_erapor_set') {
     if (!['buka','tutup','maintenance'].includes(b.mode)) return gagal('Status tidak valid.');
@@ -178,7 +204,7 @@ async function aksi(b, asal) {
       if (!r.judul.trim() || !r.isi.trim()) return gagal('Judul dan isi berita wajib diisi.');
       const teks = r.isi.replace(/\s+/g, ' ').trim();
       r.ringkasan = teks.length > 165 ? teks.slice(0, 162) + '...' : teks;
-      r.gambar = await gambar(r.gambar, asal);
+      r.gambar = r.gambar.startsWith('data:image/') ? await fotoR2(r.gambar, asal, 'berita') : await gambar(r.gambar, asal);
       r.status ||= 'Terbit';
       r.sifat ||= 'Biasa';
       r.tanggal ||= new Date().toLocaleDateString('id-ID', { dateStyle: 'long', timeZone: 'Asia/Pontianak' });
@@ -419,6 +445,13 @@ export default {
     if (origin && !allowed.has(origin) && ['POST', 'PUT', 'OPTIONS'].includes(req.method)) return new Response(null, { status: 403 });
     if (req.method === 'OPTIONS') return new Response(null, { headers: H });
     try {
+      const media = new URL(req.url).searchParams.get('media');
+      if (req.method==='GET' && media!==null) {
+        if (!/^(slider|berita)\/[a-f0-9-]{36}\.(webp|jpeg|png)$/.test(media)) return new Response('Tidak ada',{status:404});
+        const obj=await e.MEDIA.get(media);
+        if (!obj) return new Response('Tidak ada',{status:404});
+        return new Response(obj.body,{headers:{'Content-Type':obj.httpMetadata.contentType,'Cache-Control':'public, max-age=86400','X-Content-Type-Options':'nosniff'}});
+      }
       await siapkan();
       const u = new URL(req.url), q = Object.fromEntries(u.searchParams);
       if (q.action === 'turnstile_config') return out({ ok: true, sitekey: e.TURNSTILE_SITEKEY || '' });
@@ -483,7 +516,7 @@ export default {
         const [kepala, isi] = g.isi.split(',');
         return new Response(Uint8Array.from(atob(isi), c => c.charCodeAt(0)), { headers: { 'Content-Type': kepala.slice(5, -7), 'X-Content-Type-Options': 'nosniff' } });
       }
-      if (['lacak', 'berita_list', 'kalender_list', 'pengumuman_list'].includes(q.action)) return out(await aksi(q, u.origin));
+      if (['lacak', 'berita_list', 'kalender_list', 'pengumuman_list', 'slider_list'].includes(q.action)) return out(await aksi(q, u.origin));
       return out(await semua('SELECT nama, url FROM link ORDER BY id'));
     } catch (err) {
       return out(gagal('Terjadi kesalahan pada server.'), 500);
