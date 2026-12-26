@@ -152,19 +152,31 @@ async function simpanKeServer(){
  if(!siapData||!data.kotor||konflik||!sessionStorage.bmd_session)return;
  status('Menyimpan ke database...');
  try{
-  const u=ubah,j=await api({aksi:'simpan',rev:data.rev||0,barang:data.barang,ttd:data.ttd});
-  if(!Number.isInteger(j.rev))throw Error('Respons penyimpanan tidak valid.');
+  const u=ubah,rev=data.rev||0;
+  const j=await api({aksi:'simpan',rev,barang:data.barang,ttd:data.ttd});
+  if(!Number.isInteger(j.rev)||j.rev!==rev+1)throw Error('Respons penyimpanan tidak valid.');
   data.rev=j.rev;if(u===ubah)data.kotor=0;
   status(data.kotor?'Perubahan baru menunggu disimpan.':'Tersimpan di database.');
+  return true;
  }catch(e){
   konflik=/database sudah berubah/i.test(e.message);
   status(konflik?'Konflik data antarperangkat. Unduh cadangan perubahan lokal sebelum memuat ulang.':'Belum tersimpan; sinkron otomatis akan mencoba lagi. '+e.message);
  }
 }
+let simpanSusulan=false;
 function kirim(){
- if(menyimpan)return antre;
+ if(menyimpan){
+  simpanSusulan=true;
+  return antre;
+ }
  menyimpan=true;
- return antre=antre.then(simpanKeServer).finally(()=>{menyimpan=false;if(data.kotor&&!konflik&&navigator.onLine)status('Ada perubahan yang belum tersimpan. Sinkronisasi akan mencoba lagi.');});
+ return antre=antre.then(async()=>{
+  do{
+   simpanSusulan=false;
+   // Lanjutkan hanya setelah server mengonfirmasi revisi sebelumnya.
+   if(!await simpanKeServer())break;
+  }while(simpanSusulan&&data.kotor&&navigator.onLine);
+ }).finally(()=>{menyimpan=false;});
 }
 function sinkron(paksa=false){
  if(!mulaiSinkron||!sessionStorage.bmd_session||memuat||konflik||!navigator.onLine)return antre;
