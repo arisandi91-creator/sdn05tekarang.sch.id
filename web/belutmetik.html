@@ -909,7 +909,9 @@
     };
 
     /* ---------------- KELOLA BERITA SEKOLAH ---------------- */
+    let versiBerita = '';
     function resetFormBerita() {
+      versiBerita = '';
       $('b-id').value = '';
       $('b-judul').value = '';
       $('b-kategori').value = 'Kegiatan Sekolah';
@@ -945,6 +947,7 @@
       try {
         await adminApi('admin_simpan_berita', {
           password: getPassword(),
+          versi: versiBerita,
           data: {
             id: $('b-id').value.trim(),
             judul: judul,
@@ -1042,6 +1045,7 @@
           btnEdit.className = 'btn-ubah';
           btnEdit.onclick = () => {
             $('b-id').value = b.id || '';
+            versiBerita = b.versi || '';
             $('b-judul').value = b.judul || '';
             $('b-kategori').value = b.kategori || 'Kegiatan Sekolah';
             $('b-tanggal').value = b.tanggal || '';
