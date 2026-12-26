@@ -7,7 +7,8 @@
 async function aksesMasuk(scope,pin,widget,api){
  if(!pin)throw Error('Masukkan kata sandi.');
  if(widget===undefined||!window.turnstile||!turnstile.getResponse(widget))throw Error('Verifikasi keamanan belum selesai. Coba kembali setelah verifikasi berhasil.');
- try{const r=await (await fetch(api,{method:'POST',body:JSON.stringify({action:scope+'_login',pin,nip:document.getElementById('login-nip')?.value.trim()||'',kode_pindah:sessionStorage.getItem('pn_kode_pindah')||'',turnstile:turnstile.getResponse(widget)})})).json();if(!r.ok)throw Error(r.error);sessionStorage.removeItem('pn_kode_pindah');return r.token}finally{turnstile.reset(widget)}
+ const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),20000);
+ try{const r=await (await fetch(api,{method:'POST',signal:controller.signal,body:JSON.stringify({action:scope+'_login',pin,nip:document.getElementById('login-nip')?.value.trim()||'',kode_pindah:sessionStorage.getItem('pn_kode_pindah')||'',turnstile:turnstile.getResponse(widget)})})).json();if(!r.ok)throw Error(r.error);sessionStorage.removeItem('pn_kode_pindah');return r.token}catch(e){if(e.name==='AbortError')throw Error('Waktu koneksi habis. Coba masuk kembali.');throw e;}finally{clearTimeout(timer);turnstile.reset(widget)}
 }
 
 let widgetEs;
@@ -52,8 +53,9 @@ sessionStorage.removeItem('esurat_pin_sdn05tekarang');
       e.preventDefault();
       const inputEl = document.getElementById('input-pin-sekolah');
       const errEl = document.getElementById('pesan-error-pin');
+      const btn=document.getElementById('btn-buka-pin');if(btn.disabled)return;btn.disabled=true;
       errEl.classList.add('hidden');
-      try { PIN_AKTIF=await aksesMasuk('esurat',inputEl.value,widgetEs,API);inputEl.value='';muatDataAwal(false); } catch(err){errEl.textContent=err.message;errEl.classList.remove('hidden');}
+      try { PIN_AKTIF=await aksesMasuk('esurat',inputEl.value,widgetEs,API);inputEl.value='';muatDataAwal(false); } catch(err){errEl.textContent=err.message;errEl.classList.remove('hidden');}finally{btn.disabled=false;}
     }
 
     function kunciAplikasi() {

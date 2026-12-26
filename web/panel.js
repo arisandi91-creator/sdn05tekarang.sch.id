@@ -270,14 +270,16 @@
     const other=buat('a','pn-konfirmasi-lain','Gunakan akun lain');other.href='#';
     const error=buat('p','pn-konfirmasi-error','');error.setAttribute('role','status');
     layar.classList.add('pn-konfirmasi');field.hidden=true;fieldLabel.hidden=true;field.readOnly=true;passLabel.before(ident);submit.after(other,error);tag.textContent='PINDAH APLIKASI';judul.textContent=bmd?'Kelola BMD':'Kelola Surat';ket.textContent='SDN 05 Tekarang';passLabel.textContent='Kata sandi';submit.textContent='Lanjutkan';submit.disabled=true;
-    const reset=()=>{sessionStorage.removeItem('pn_kode_pindah');layar.classList.remove('pn-konfirmasi');field.hidden=false;fieldLabel.hidden=false;field.readOnly=false;field.value='';pass.value='';ident.remove();other.remove();error.remove();tag.textContent=old.tag;judul.textContent=old.judul;ket.textContent=old.ket;submit.textContent=old.submit;passLabel.textContent=old.pass;submit.disabled=false;};
+    let selesai=false,observer;
+    const reset=()=>{if(selesai)return;selesai=true;observer?.disconnect();sessionStorage.removeItem('pn_kode_pindah');layar.classList.remove('pn-konfirmasi');field.hidden=false;fieldLabel.hidden=false;field.readOnly=false;field.value='';pass.value='';ident.remove();other.remove();error.remove();tag.textContent=old.tag;judul.textContent=old.judul;ket.textContent=old.ket;submit.textContent=old.submit;passLabel.textContent=old.pass;submit.disabled=false;};
     other.onclick=ev=>{ev.preventDefault();reset();field.focus();};
     apiProfil('akun_pindah_info',{kode}).then(j=>{if(sessionStorage.getItem('pn_kode_pindah')!==kode)return;field.value=j.username;ident.querySelector('b').textContent=j.nama;ident.querySelector('.pn-konfirmasi-user').textContent=j.username;submit.disabled=false;pass.focus();}).catch(()=>{if(sessionStorage.getItem('pn_kode_pindah')===kode){ident.querySelector('b').textContent='Sesi pindah berakhir';error.textContent='Pilih Gunakan akun lain untuk masuk kembali.';}});
-    new MutationObserver(()=>{if(!sessionStorage.getItem('pn_kode_pindah')&&(layar.hidden||layar.classList.contains('hidden')))reset();}).observe(layar,{attributes:true,attributeFilter:['hidden','class']});
+    observer=new MutationObserver(()=>{if(!sessionStorage.getItem('pn_kode_pindah')&&(layar.hidden||layar.classList.contains('hidden')))reset();});observer.observe(layar,{attributes:true,attributeFilter:['hidden','class']});
   }
   window.addEventListener('pageshow',ev=>{if(ev.persisted&&!sessionStorage.getItem(sessionKey))location.reload();});
-  const cobaProfil=()=>{if(sessionStorage.getItem(sessionKey))muatProfil().catch(()=>{pindah.hidden=true;});else pindah.hidden=true;};
-  if(overlay)new MutationObserver(()=>{if(overlay.hidden||overlay.classList.contains('hidden'))cobaProfil();}).observe(overlay,{attributes:true,attributeFilter:['hidden','class']});
+  let profilMemuat=false,profilTerakhir='',profilWaktu=0;
+  const cobaProfil=()=>{const token=sessionStorage.getItem(sessionKey);if(!token){pindah.hidden=true;profilTerakhir='';return;}if(profilMemuat||(token===profilTerakhir&&Date.now()-profilWaktu<3000))return;profilMemuat=true;profilTerakhir=token;profilWaktu=Date.now();muatProfil().catch(()=>{pindah.hidden=true;}).finally(()=>{profilMemuat=false;});};
+  if(overlay){let tertutup=overlay.hidden||overlay.classList.contains('hidden');new MutationObserver(()=>{const kini=overlay.hidden||overlay.classList.contains('hidden');if(kini!==tertutup){tertutup=kini;if(kini)cobaProfil();}}).observe(overlay,{attributes:true,attributeFilter:['hidden','class']});}
   cobaProfil();window.addEventListener('focus',cobaProfil);
   if(sessionStorage.getItem('pn_sandi_sukses')){
     sessionStorage.removeItem('pn_sandi_sukses');
