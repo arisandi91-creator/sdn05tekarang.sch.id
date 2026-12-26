@@ -5,7 +5,7 @@ export function impor({ box, el, field, sumber, tahun, versi, r, call, baca }) {
   el(
     f,
     'p',
-    'Di ARKAS pilih Kertas Kerja RKAS per Tahap I dan II. Pilih PDF utuh dengan nomor halaman serta jumlah tercetak. Sertakan semua bulan yang sudah dilaporkan, termasuk bulan nihil. BKU opsional untuk pemeriksaan internal.',
+    'Di ARKAS, pilih Kertas Kerja RKAS per Tahap I dan II. Pilih PDF utuh dengan nomor halaman serta jumlah tercetak. Sertakan semua bulan yang sudah dilaporkan, termasuk bulan nihil. BKU opsional untuk pemeriksaan internal.',
   );
   const rkas = field(f, 'RKAS per Tahap (PDF)', 'rkas', 'file');
   const bulanan = field(f, 'Buku Pembantu Rincian Objek Belanja bulanan (PDF)', 'bulanan', 'file');
@@ -15,7 +15,7 @@ export function impor({ box, el, field, sumber, tahun, versi, r, call, baca }) {
   const pesan = el(f, 'div', '', { role: 'status' });
   const konfirmasi = field(
     f,
-    'Saya memeriksa pagu, sumber dana, periode dan cakupan.',
+    'Saya memeriksa pagu, sumber dana, periode, dan cakupan.',
     'konfirmasi',
     'checkbox',
   );
