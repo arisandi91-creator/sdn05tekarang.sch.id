@@ -1,6 +1,15 @@
 (() => {
+  // Perpindahan yang tetap pada origin dan path yang sama hanya mengubah fragmen.
+  window.addEventListener("hashchange", () => {
+    if (/^#(verifikasi|tukar|pindah)=[a-f0-9]{64}$/.test(location.hash)) location.reload();
+  });
   window.tampilPemantau = (ringkasan) => {
-    const main = document.querySelector('main');
+    const root = document.querySelector('main');
+    root.classList.add('pn-pemantau');
+    const main = document.createElement('section');
+    main.id = 'pn-laporan';
+    root.querySelector('#pn-laporan')?.remove();
+    root.append(main);
     const judul = document.createElement('h2');
     judul.textContent = 'Ringkasan pemantauan';
     main.replaceChildren(judul);
@@ -9,7 +18,12 @@
       baris.textContent = label + ' — ' + nilai;
       main.append(baris);
     }
-    document.querySelectorAll('.pn-sisi,.pn-ikon,nav').forEach((el) => (el.style.display = 'none'));
+    if (!document.getElementById('pn-batas')) {
+      const style = document.createElement('style');
+      style.id = 'pn-batas';
+      style.textContent = '.pn-sisi,.pn-ikon,nav,main.pn-pemantau > :not(#pn-laporan){display:none!important}';
+      document.head.append(style);
+    }
   };
   const scope = document.currentScript.dataset.scope;
   const params = new URLSearchParams(location.hash.slice(1));

@@ -24,6 +24,7 @@ check Belutmetik node belutmetik/bangun.mjs
 check Pusat python3 -B tests/pusat.py
 check Panel node operasional/bangun.mjs "$jszip"
 check Operasional python3 -B tests/operasional.py
+check Perpindahan python3 -B tests/perpindahan.py
 check SKM python3 -B tests/skm.py
 check Regresi node --test tests/*.test.mjs
 check Portal-CSS build web

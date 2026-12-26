@@ -144,7 +144,7 @@ function buka(tabel, offset = 0) {
 async function mulai() {
   if (sessionStorage[key]) {
     try {
-      profil = (await call('akun_profil')).profil;
+      profil = await window.pnProfilTugas();
     } catch (err) {
       q('kmsg').textContent = err.message;
       sessionStorage.removeItem(key);
