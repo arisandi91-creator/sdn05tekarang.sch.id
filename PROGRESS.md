@@ -2,7 +2,11 @@
 
 Basis kode sebelum dokumen serah terima: main `88599fe53425be210a5f312cec541a3116d0383f`. Selalu cek HEAD baru. Dokumen ini merekam pekerjaan yang dilaporkan dan diverifikasi pada sesi sebelumnya; bukan sertifikat bahwa semua fungsi produksi telah diuji.
 
-## Arsitektur
+## Titik lanjut PR #9
+
+Cabang `codex/fondasi-ekosistem` melanjutkan c809b13. Perubahan sampai cae3675 diuji secara lokal. Sumber Surat berada di `surat/`, salinan kompatibilitas sementara di `esurat/`. Belutmetik dibangun dari panel lama, Worker memakai modul dan perlu dibundel bersama dependensi lokal. Perintah ada di PANDUAN.md. Catatan per kelompok terbaru berada di bagian akhir. Informasi produksi pada bagian historis tidak menyatakan status build PR.
+
+## Arsitektur historis
 - Portal sekolah dan admin: web/ (Belutmetik: web/belutmetik.html). Surat: esurat/. BMD: bmd/. API: worker/worker.js, Worker sdn05-api. D1 dan R2 melalui binding, beberapa integrasi GAS. Ada worker/penjaga-erapor.js yang perlu diaudit terpisah.
 - Cloudflare Pages: sdn05tekarang, sdn05-surat, sdn05-bmd. Produksi dari main. Worker diunggah melalui API pengelolaan; belum ada alur deploy Worker otomatis yang terverifikasi.
 - Workflow yang ada: .github/workflows/build-css.yml, validate-internal.yml, validate-security.yml. Periksa trigger aktual. web/BUILD-CSS.md dan DESIGN.md adalah rujukan.
@@ -152,3 +156,9 @@ Semua pemeriksaan GitHub dan Pages untuk 6e176f3 lulus. 55 uji Node lulus dan du
 
 ## PR 9 • PBD dan IKM (751924e)
 Suite lengkap beserta PDF lulus. 61 skrip diperiksa dan 59 tes Node lulus. Rekomendasi, RKJP dan lembar ARKAS dapat ditelusuri di perangkat, baris contoh dilewati, marker privat tidak ikut simpan. NPSN bila tercantum dicek lokal. Tindak lanjut IKM privat berversi, cetak dan CSV agregat. Belum uji dokumen asli maupun cetak fisik.
+
+## PR 9 • Integrasi dan kesiapan uji penerimaan (cae3675)
+
+Humas memperoleh ringkasan, dokumentasi dari media yang ada, daftar terbatas untuk Pemantau, dan hapus dengan konfirmasi, versi, arsip dan audit dalam satu transaksi. Transparansi menyertakan agregat SKM yang layak. Riwayat 30 versi terakhir BOS dan Mutu mendukung pemulihan publikasi terdahulu tanpa menimpa data kerja. ETag diperiksa ulang saat portal dimuat, tanpa polling.
+
+Suite lengkap dengan JSZip 3.10.1 dan pdfjs-dist 5.4.624 keluar dengan kode 0 pada Node 22.24.0. Sebanyak 62 skrip diperiksa dan 62 uji Node lulus. Uji browser mencakup panel, perpindahan, PDF/XLSX, SKM, Transparansi empat lebar, kalender dua zona waktu, simpan Surat, cetak dan ekspor KIB. Selektor uji IKM semula mengasumsikan urutan kartu, telah diganti dengan periode semester dan diuji ulang. Bundle Worker esbuild dan git diff --check terhadap main 8aa148a lulus. Tidak mengakses endpoint produksi atau mengubah infrastruktur. Lihat ROADMAP.md untuk pengujian yang masih memerlukan dokumen privat, verifikasi kuota atau otorisasi.

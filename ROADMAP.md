@@ -1,7 +1,16 @@
 # Roadmap penyelesaian SDN 05 Tekarang
 
+## Bukti lokal PR #9 sampai cae3675
+
+- [x] Jalankan Worker dengan D1 simulasi, uji izin tiga tingkat, perpindahan pegawai dan Super Admin, pencabutan sesi, pengulangan simpan serta konflik.
+- [x] Bangun Belutmetik dan empat panel tambahan. Uji delapan menu Belutmetik, Pemantau Surat/BMD, formulir panel serta perpindahan bolak-balik dengan layanan simulasi.
+- [x] Uji terbit, riwayat dan pemulihan publikasi BOS/Mutu tanpa menimpa data kerja. Periksa invalidasi ETag, angka nihil, semester IKM, filter tahun serta batas agregat publik.
+- [x] Uji PDF dan XLSX sintetis di browser. Jalankan uji simpan Surat, cetak KIR dan stiker, ekspor KIB, pemulihan dan pengembalian BMD di basis data lokal.
+- [ ] Verifikasi privat dengan dokumen sekolah yang diizinkan dan disamarkan. Prioritaskan variasi kolom dan halaman ARKAS, Rapor Pendidikan, dasar hukum SKM serta maklumat. Jangan menaruh berkas asli di repositori.
+- [ ] Uji transaksi R2 dan Google, batas D1, pemulihan seluruh ekosistem, domain, tautan, 2FA dan Turnstile setelah izin pemilik dan verifikasi kuota. Pertahankan jalur lama sampai uji penerimaan selesai.
+
 ## Roadmap aktif — baseline 26 Desember 2026
-- [x] Reproduksi dan perbaiki referensi tes simpan Surat ke direktori surat. Build Pages tetap perlu verifikasi.
+- [x] Reproduksi dan perbaiki referensi tes simpan Surat ke direktori surat. Pratinjau Pages Surat lulus pada 6e176f3 dengan salinan esurat/ yang diuji. Pertahankan sampai root Pages bermigrasi.
 Arsitektur dan prioritas ini menggantikan urutan paket lama bila bertentangan. Checklist historis di bawah tetap dipertahankan sebagai bukti; jangan mengulang pekerjaan yang sudah teruji. Semua item target berikut belum dianggap selesai hanya karena spesifikasi disimpan.
 - [x] Dokumentasikan baseline: Belutmetik eksklusif Super Admin; enam aplikasi operasional; Humas/Layanan dipisah; matriks izin; Super Admin pindah semua aplikasi dan kembali; lima fitur kendali; backend bersama.
 - [ ] Fondasi bersama: audit CI branch, modularisasi bertahap Worker, izin Tidak Ada/Pemantau/Pengelola dan migrasi boolean, identitas Super Admin lintas aplikasi tanpa akun tambahan, kode pindah/2FA/revokasi, audit log terpusat, versi/idempotensi. Uji negatif pegawai menuju Belutmetik dan Pemantau menulis.
