@@ -84,7 +84,7 @@
     for(const [judul,ids] of grup){
       const tombol=ids.map(id=>Array.from(menu.querySelectorAll('button')).find(b=>key(b)===id)).filter(Boolean);
       if(!tombol.length)continue;
-      tombol[0].before(buat('div','pn-kategori',judul));
+      menu.append(buat('div','pn-kategori',judul),...tombol);
       for(const b of tombol){const id=key(b);if(!b.querySelector('svg'))b.insertAdjacentHTML('afterbegin','<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="'+(ikonMenu[id]||ikonMenu.atur)+'"/></svg>');}
     }
   }
@@ -216,7 +216,7 @@
     t.setAttribute('aria-label', nama);
     t.onclick = () => {
       const i = bulan.selectedIndex + arah;
-      if (i >= 0 && i < bulan.options.length) { bulan.selectedIndex = i; bulan.onchange?.(); }
+      if (i >= 0 && i < bulan.options.length) { bulan.selectedIndex = i; bulan.dispatchEvent(new Event('change',{bubbles:true})); }
     };
     bulan.insertAdjacentElement(letak, t);
   });
