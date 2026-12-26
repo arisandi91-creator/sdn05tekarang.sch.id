@@ -113,11 +113,11 @@
             if (v === null) return;
             baru[k] = v;
           }
-          proses('Menyimpan...', () => kirim({ action: 'es_ubah', tabel, id: r.id, data: baru }));
+          proses('Menyimpan...', () => kirim({ action: 'es_ubah', tabel, id: r.id, versiData: r.versiData, data: baru }));
         }], ['🗑️', 'Hapus', () => {
           const label = teks(r.Nomor_Surat || r.No_Agenda || r.Kode_Arsip);
           if (confirm('Hapus ' + label + '? Data di database ikut terhapus dan tidak bisa dikembalikan.'))
-            proses('Menghapus...', () => kirim({ action: 'es_hapus', tabel, id: r.id }));
+            proses('Menghapus...', () => kirim({ action: 'es_hapus', tabel, id: r.id, versiData: r.versiData }));
         }]].forEach(([ikon, judulTombol, aksiTombol]) => {
           const b = document.createElement('button');
           b.type = 'button';

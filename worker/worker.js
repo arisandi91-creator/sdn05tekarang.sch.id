@@ -453,6 +453,11 @@ const pesan = async (t, id, r) => {
 const BLN = 'Januari Februari Maret April Mei Juni Juli Agustus September Oktober November Desember'.split(' ');
 const angkaTgl = t => { const [d, m, y] = String(t).split(' '); return Number(y) * 10000 + (BLN.indexOf(m) + 1) * 100 + Number(d) || 0; };
 const BOLEH = { es_keluar: ['Perihal', 'Tujuan_Penerima'], es_masuk: ['Instansi_Pengirim', 'Perihal', 'Disposisi'], es_arsip: ['Judul_Dokumen', 'Kategori', 'Keterangan'] };
+// Snapshot compare-and-swap untuk agenda; tidak memerlukan migrasi tabel.
+const versiAgenda = (t,r) => sha(JSON.stringify(kolomD1(t).map(k=>String(r[k]??''))));
+const agendaBerversi = async (t,rows) => Promise.all(rows.map(async r=>({...r,versiData:await versiAgenda(t,r)})));
+const syaratAgenda = (t,r) => ({sql:kolomD1(t).map(k=>`COALESCE("${k}",'')=?`).join(' AND '),nilai:kolomD1(t).map(k=>String(r[k]??''))});
+const konflikAgenda = () => ({ok:false,kode:'KONFLIK_VERSI',error:'Data telah diperbarui atau dihapus pengguna lain. Muat ulang sebelum menyimpan.'});
 const MASTER = {
   es_kamus: ['Nama_Jenis_Surat', 'Kode_Jenis', 'Kode_Klasifikasi', 'Kategori_Form', 'ID_Template_Docs', 'Keterangan_Aturan', 'Aktif'],
   es_pegawai: ['Nama_Lengkap', 'NIP_NUPTK', 'Pangkat_Golongan', 'Jabatan', 'Status_Aktif'],
@@ -481,7 +486,7 @@ async function kelolaSurat(p, a, asal) {
       sukses: true, wajibPin: true, pengaturan: cfg, tahun: tahunIni, kodeUnit: cfg.KODE_UNIT_SURAT,
       nomorUrutBerikutnya: tiga(urutBaru(keluar, tahunIni)),
       pegawai: (await aktif('es_pegawai', 'Status_Aktif')).filter(x=>!eksternal.has(x.id)), kamus: await aktif('es_kamus', 'Aktif'),
-      agendaKeluar: keluar, agendaMasuk: await baris('es_masuk'), arsipDigital: await baris('es_arsip')
+      agendaKeluar: await agendaBerversi('es_keluar',keluar), agendaMasuk: await agendaBerversi('es_masuk',await baris('es_masuk')), arsipDigital: await agendaBerversi('es_arsip',await baris('es_arsip'))
     };
   }
   if (a === 'es_surat') {
@@ -552,14 +557,18 @@ async function kelolaSurat(p, a, asal) {
     return { ok: true, id: r.id };
   }
   if (a === 'es_hapus' || a === 'es_ubah') {
-    const lama = BOLEH[p.tabel] && await ambil(p.tabel, p.id);
-    if (!lama) throw Error('Data tidak ditemukan. Segarkan halaman.');
-    if (a === 'es_hapus') await hapusBaris(p.tabel, p.id);
-    else {
-      for (const k of BOLEH[p.tabel]) if (p.data?.[k] !== undefined) lama[k] = String(p.data[k]);
-      await tulis(p.tabel, lama);
+    if(!Object.hasOwn(BOLEH,p.tabel))throw Error('Tabel tidak dikenali.');
+    const lama=await ambil(p.tabel,p.id);
+    if(!lama||p.versiData!==await versiAgenda(p.tabel,lama))return konflikAgenda();
+    const {sql,nilai}=syaratAgenda(p.tabel,lama),t=tabelD1(p.tabel);
+    let hasil;
+    if(a==='es_hapus')hasil=await run(`DELETE FROM "${t}" WHERE ${sql}`,...nilai);
+    else{
+      const k=BOLEH[p.tabel].filter(k=>p.data?.[k]!==undefined);
+      if(!k.length)return {ok:true};
+      hasil=await run(`UPDATE "${t}" SET ${k.map(x=>`"${x}"=?`).join(',')} WHERE ${sql}`,...k.map(x=>String(p.data[x])),...nilai);
     }
-    return { ok: true };
+    return hasil.meta?.changes?{ok:true}:konflikAgenda();
   }
   if (a === 'es_manual') {
     if(!kepsek)throw Error('Tetapkan tepat satu kepala sekolah aktif melalui Belutmetik sebelum mencatat surat.');
@@ -593,9 +602,10 @@ async function kelolaSurat(p, a, asal) {
   if (a === 'es_scan') {
     const r = await ambil('es_keluar', p.id);
     if (!r || !p.fileBase64) throw Error('Pilih surat dan file scan.');
-    r.Link_PDF = await unggah(cfg.ID_FOLDER_ARSIP_DIGITAL, r.No_Urut);
-    await tulis('es_keluar', r);
-    return { ok: true };
+    if(r.Status_Kode!=='Manual'||r.Link_PDF!=='-')return konflikAgenda();
+    const link=await unggah(cfg.ID_FOLDER_ARSIP_DIGITAL,r.No_Urut);
+    const hasil=await run('UPDATE agenda_surat_keluar SET Link_PDF=? WHERE id=? AND Status_Kode=? AND Link_PDF=?',link,r.id,'Manual','-');
+    return hasil.meta?.changes?{ok:true}:konflikAgenda();
   }
   if (a === 'es_masuk') {
     const n = tiga((await baris('es_masuk')).length + 1), no = `SM-${n}/${tahunIni}`;
