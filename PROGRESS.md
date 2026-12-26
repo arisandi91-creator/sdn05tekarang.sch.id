@@ -244,3 +244,7 @@ Artefak 17922890581 diunduh dan diperiksa: seluruh pasangan PDF 1/60 barang KIR/
 
 ## Kompensasi unggahan R2 redaksi — 3818b8e, 27eb88a
 Router redaksi melacak hanya objek baru pada permintaan tersebut dan menghapusnya jika hasil mutasi pasti ditolak. Pada exception/hasil commit tidak pasti, objek dipertahankan untuk mencegah tautan rusak; kegagalan pembersihan memberi peringatan umum. Regresi memakai R2 tiruan, mencakup sukses, pencabutan izin sebelum batch, dan exception setelah commit. Hasil tes baru belum diverifikasi. Jalur lama admin/personel dan rekonsiliasi objek yatim saat hasil tidak pasti masih terbuka. Run cetak 51975620615: syntax: success; browser: in_progress. Tidak ada panggilan produksi.
+
+
+## Penguatan jalur media lama — 38b43b3, 4ddf0eb
+Penyimpanan admin personel, slider, berita, kalender dan pengumuman kini memakai guard sesi dalam SQL mutasi serta audit dalam batch. Unggahan R2 baru dibersihkan hanya saat penolakan transaksi terkonfirmasi; exception tidak menghapus media karena commit mungkin terjadi. Regresi R2 tiruan mencakup penyimpanan sukses dan revokasi sebelum batch pada tiga jalur unggahan lama. Hasil tes baru belum diverifikasi. Run 51975620615 seluruh job sukses, termasuk kesetaraan raster BMD. Run 51975814682: syntax: success; browser: success. Konflik versi jalur admin lama dan rekonsiliasi objek yatim masih terbuka; tidak ada akses produksi.
