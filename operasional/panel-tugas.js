@@ -198,6 +198,7 @@ async function mulai() {
       for (const [t, label] of Object.entries(menu)) {
         const b = el(nav, 'button', label, { onclick: () => buka(t) });
         b.dataset.p = t;
+        window.pnIkonMenu(b,t);
       }
       return buka(Object.keys(menu)[0]);
     }

@@ -177,3 +177,6 @@ Ditambahkan editor Tampilan di Pengaturan (sumber panel migrasi dan build mandir
 
 ## Pemisahan tema Website dan Aplikasi — setelah b879628
 Keputusan pemilik: dua konfigurasi independen, bukan satu tema global. Editor memilih cakupan, memuat/menyimpan versi dan preview/reset terpisah. Worker memvalidasi cakupan dan mengaudit objek website/aplikasi; satu respons CSS publik dengan selector root tidak tumpang tindih, tanpa request tambahan per tema. Tujuh aplikasi diberi penanda HTML termasuk Belutmetik lama dan Layanan publik; portal utama default Website. Tidak membaca versi global lama yang belum dirilis. CI #40 sebelumnya lulus; tes isolasi versi, reset, CSS dan penanda HTML ditambahkan, CI/browser/cetak untuk perubahan ini belum dikonfirmasi. Tidak ada deploy atau perubahan tema produksi.
+
+## Konsistensi ikon sidebar — setelah dfa8e73
+Temuan: ikon Surat/BMD sebelumnya sudah dikatalogkan, Belutmetik lama memiliki SVG inline, tetapi menu pusat baru dan panel operasional dinamis tidak memiliki ikon. Katalog diperluas dan pnIkonMenu diterapkan pada menu statis/dinamis; fungsi sejenis memakai alias yang sama. SVG 19 px stroke currentColor tanpa CDN. Tes katalog ditambah; browser dan CI perlu dikonfirmasi. Tidak ada deployment.

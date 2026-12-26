@@ -52,6 +52,8 @@ with sync_playwright() as p:
         page.goto("https://panel.test/"+app+("/petugas" if app=="layanan" else "/index")+".html")
         assert not errors,errors
         expect(page.locator("main h1")).to_be_visible()
+        for b in page.locator('nav button').all():
+            expect(b.locator('svg')).to_have_count(1)
         if app=="humas":
             page.locator("nav").get_by_text("Berita",exact=True).click()
             page.get_by_text("Tambah",exact=True).click()

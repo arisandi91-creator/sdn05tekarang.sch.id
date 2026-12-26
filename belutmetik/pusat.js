@@ -204,6 +204,7 @@
       tambah(menu, 'div', { 0: 'Utama', 4: 'Keamanan', 6: 'Sistem' }[i]).className = 'pn-kategori';
     const b = tambah(menu, 'button', txt);
     b.className = 'tab-btn';
+    window.pnIkonMenu(b,['ringkas','pantau','notifikasi','evaluasi','log','keamanan','cadangan','kesehatan'][i]);
     b.onclick = () => buka(i, b);
   });
   tambah(menu, 'div', 'Data dan akses').className = 'pn-kategori';

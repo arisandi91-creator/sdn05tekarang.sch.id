@@ -30,6 +30,7 @@ with sync_playwright() as p:
     expect(page.locator(".pn-isi")).to_contain_text("3 akun pegawai")
     for i in range(8):
         b=page.locator("#dash .pn-menu button").nth(i)
+        expect(b.locator('svg')).to_have_count(1)
         b.click()
         expect(page.locator(".panel-tab:visible h2").first).to_have_text(b.inner_text())
     assert not errors,errors

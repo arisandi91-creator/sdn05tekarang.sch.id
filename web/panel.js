@@ -80,12 +80,46 @@
     manual:'M4 4h16v16H4zM8 8h8M8 12h8M8 16h4',buat:'M6 3h8l4 4v14H6zM14 3v5h4M9 15l6-6',masuk:'M4 15v5h16v-5M12 3v12m-5-5 5 5 5-5',
     keluar:'M4 15v5h16v-5M12 15V3m-5 5 5-5 5 5',arsip:'M3 4h18v5H3zM5 9v12h14V9M10 13h4',master:'M4 4h16v6H4zM4 14h16v6H4z'
   };
+  // Satu katalog SVG garis untuk semua sidebar. Kunci mengikuti fungsi, bukan label.
+  Object.assign(ikonMenu,{
+    pantau:'M3 3h18v14H3zM8 21h8m-4-4v4M6 12h3l2-5 3 7 2-3h2',
+    notifikasi:'M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4',
+    evaluasi:'M9 4h6l1 2h4v15H4V6h4zM8 12l2 2 5-5M8 17h8',
+    log:'M6 3h12v18H6zM9 7h6M9 11h6M9 15h6M9 19h4',
+    keamanan:'M12 3l8 3v6c0 5-5 8-8 9-3-1-8-4-8-9V6zM8 12l3 3 5-6',
+    cadangan:'M4 7a8 4 0 1 0 16 0 8 4 0 1 0-16 0M4 7v10a8 4 0 0 0 10 3.9M4 12a8 4 0 0 0 10 3.9M17 13v8m-3-3 3 3 3-3',
+    kesehatan:'M3 12h4l3-7 4 14 3-7h4',
+    personel:'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8m13 10v-2a4 4 0 0 0-3-4m-2-12a4 4 0 0 1 0 8',
+    akun:'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M19 8l3 2v4l-3 2-3-2v-4z',
+    aplikasi:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
+    impor:'M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4M12 3v12m-5-5 5 5 5-5',
+    berita:'M4 4h16v16H4zM8 8h8M8 12h8m-8 4h5',
+    pengumuman:'M3 9h5l12-5v16L8 15H3zM8 15l2 6',
+    kalender:'M3 6h18v15H3zM7 3v6m10-6v6M3 11h18',
+    media:'M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 6M16 9h.01',
+    tamu:'M4 3h16v18H4zM8 3v18M12 7h5m-5 4h5m-5 4h3',
+    pengaduan:'M3 4h18v13H9l-6 4zM8 9h8m-8 4h5',
+    laporan:'M4 20V4m0 16h16M8 16v-5m5 5V7m5 9v-8',
+    keuangan:'M3 5h16v14H3zM19 9h3v6h-6V9zM18 12h.01',
+    rapor:'M4 3h16v18H4zM8 8h8m-8 4h8m-8 5 2 2 5-5'
+  });
+  const aliasIkon=Object.freeze({ringkasan:'ringkas',dokumentasi:'media',slider:'media',buku_tamu:'tamu',btk:'tamu',btkp:'tamu',survei:'laporan',skm:'laporan',penerimaan:'keuangan','tab-layanan':'laporan','tab-berita':'berita','tab-umum':'pengumuman','tab-slider':'media','tab-kalender':'kalender','tab-dapodik':'impor','tab-personel':'personel','tab-link':'aplikasi','tab-akun':'akun','tab-sandi':'atur'});
+  function pasangIkonMenu(button,key){
+    const id=Object.hasOwn(aliasIkon,key)?aliasIkon[key]:key;
+    if(!Object.hasOwn(ikonMenu,id)){console.warn('Ikon sidebar belum terdaftar:',key);return false;}
+    const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+    for(const [name,value] of Object.entries({'aria-hidden':'true',focusable:'false',width:'19',height:'19',viewBox:'0 0 24 24',fill:'none',stroke:'currentColor','stroke-width':'1.7','stroke-linecap':'round','stroke-linejoin':'round'}))svg.setAttribute(name,value);
+    const path=document.createElementNS('http://www.w3.org/2000/svg','path');path.setAttribute('d',ikonMenu[id]);svg.append(path);
+    for(const old of button.querySelectorAll(':scope > svg'))old.remove();
+    button.prepend(svg);button.dataset.ikon=id;return true;
+  }
+  window.pnIkonMenu=pasangIkonMenu;
   function tataMenu(menu,grup,key){
     for(const [judul,ids] of grup){
       const tombol=ids.map(id=>Array.from(menu.querySelectorAll('button')).find(b=>key(b)===id)).filter(Boolean);
       if(!tombol.length)continue;
       menu.append(buat('div','pn-kategori',judul),...tombol);
-      for(const b of tombol){const id=key(b);if(!b.querySelector('svg'))b.insertAdjacentHTML('afterbegin','<svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="'+(ikonMenu[id]||ikonMenu.atur)+'"/></svg>');}
+      for(const b of tombol)pasangIkonMenu(b,key(b));
     }
   }
   const sisi = menu => {
@@ -151,7 +185,9 @@
     document.body.classList.add('pn-admin');
     const keluar = document.getElementById('keluar');
     keluar.className = 'pn-tombol pn-keluar';
-    const { badan, ikon } = sisi(dash.querySelector('.tab-menu-admin'));
+    const menuAdmin=dash.querySelector('.tab-menu-admin');
+    for(const b of menuAdmin.querySelectorAll('button[data-tab]'))pasangIkonMenu(b,b.dataset.tab);
+    const { badan, ikon } = sisi(menuAdmin);
     const isi = buat('div', 'pn-isi');
     isi.append(...dash.querySelectorAll(':scope > .panel-tab'));
     badan.append(isi);
