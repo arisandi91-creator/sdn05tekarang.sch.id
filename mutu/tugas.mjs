@@ -1,8 +1,10 @@
 import { riwayat } from './riwayat.mjs';
 import { matriks, internal } from './xlsx.mjs';
 import { imporRapor } from './impor-rapor.mjs';
-export const menu = { rapor: 'Rapor Pendidikan' };
-export async function render({ area, status, edit, call, el, field, ulang }) {
+import { renderVisiMisi } from './form-visi-misi.mjs';
+export const menu = { rapor: 'Rapor Pendidikan', visi_misi: 'Visi dan Misi' };
+export async function render({ area, status, edit, call, el, field, ulang, tabel }) {
+  if (tabel === 'visi_misi') return renderVisiMisi({ area, status, edit, call, el, field });
   const y = field(area, 'Tahun rapor', 'tahun', 'number', new Date().getFullYear());
   const box = el(area, 'section');
   function tampil(r, parent) {
