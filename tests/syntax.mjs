@@ -1,12 +1,13 @@
-import { readFileSync, readdirSync } from 'node:fs';
+import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { Script } from 'node:vm';
 import { execFileSync } from 'node:child_process';
 
 let count = 0;
-for (const dir of ['web','esurat','bmd','worker']) {
+for (const dir of ['web','surat','bmd','worker','bos','mutu','belutmetik','humas','layanan','operasional']) {
+  if (!existsSync(dir)) continue;
   for (const file of readdirSync(dir)) {
     const filename = dir + '/' + file;
-    if (file.endsWith('.js') || file.endsWith('.cjs')) {
+    if (file.endsWith('.mjs') || file.endsWith('.js') || file.endsWith('.cjs')) {
       execFileSync(process.execPath,['--check',filename],{stdio:'inherit'});
       count++;
     }

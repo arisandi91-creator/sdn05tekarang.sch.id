@@ -1,62 +1,39 @@
-# Roadmap penyelesaian SDN 05 Tekarang
+# Roadmap aktif SDN 05 Tekarang
 
-Target pemilik: menuntaskan proyek dalam satu bulan masa langganan. Tanggal akhir persis belum dikonfirmasi. Fokus pada sistem stabil dan mudah dikelola, bukan menambah fitur tanpa kebutuhan. Baca AGENTS.md dan PROGRESS.md.
+Daftar ini hanya memuat pekerjaan yang masih terbuka. Bukti pekerjaan selesai disimpan di PROGRESS.md dan riwayat Git; jangan mengulang pekerjaan yang telah lulus kecuali ada perubahan relevan atau regresi baru. Roadmap lama tersedia pada revisi sebelum penyederhanaan ini. Gunakan AGENTS.md, ARCHITECTURE.md, DESIGN.md dan SPEC terkait sebagai persyaratan tetap.
 
-## P0 — Stabilitas, keamanan, biaya
-- [x] Login bersama Surat/BMD dinonaktifkan pada server dan UI.
-- [x] Pemulihan admin melalui ADMIN_RESET_KEY dan penguncian sesi pemulihan diterapkan; perbaikan expiry/race dasar sudah deploy.
-- [ ] Tes regresi otomatis untuk login, hak akses, pemulihan, perpindahan aplikasi, logout, timeout dan retry; gunakan data uji terpisah.
-- [ ] Audit lanjutan race autentikasi, penolakan bypass, expiry/rotasi recovery, dan integritas data saat gagal.
-- [ ] Verifikasi deployment Pages/Worker terkini, dokumentasikan rollback yang aman.
-- [x] Uji lokal jumlah permintaan beranda dan hilangkan POST otomatis kalender setelah GET gagal.
-- [x] Simulasikan pembatasan baca BMD, keputusan penjaga e-Rapor dan cache berita terpisah.
-- [ ] Audit sumber request dan penghematan kuota; jangan naik paket. Ukur sebelum/sesudah jika data tersedia.
-- [x] Pemilik berhasil login dan berpindah antar aplikasi pada alur yang dicoba.
-- [ ] Uji browser produksi terbatas setelah kuota aman. Jangan reset sandi nyata tanpa izin pemilik.
+## 1. Keamanan dan integritas data
+- [ ] Tinjau sisa jalur mutasi, autentikasi, pemulihan, revokasi, expiry, rate limit, bypass, retry/idempotensi dan kegagalan parsial. Gunakan bukti CI yang sudah ada; tambah tes hanya untuk celah yang belum tercakup.
+- [ ] Audit jalur lama Surat/BMD, nomor surat, mutasi aset, unggahan eksternal, serta perlindungan konflik dan pemulihan draf yang belum teruji.
+- [ ] Tinjau kompatibilitas endpoint lama/baru, transaksi dan data privat, termasuk rekonsiliasi media R2 tanpa penghapusan otomatis.
 
-## P1 — Tema dan pengalaman pengguna
-- [x] Token tema pusat dibuat, warna/font awal dipertahankan.
-- [x] Portal, Belutmetik, panel dan sebagian besar CSS lokal Surat/BMD sudah menggunakan token.
-- [ ] Selesaikan audit sisa hard-coded warna/font pada semua halaman dan komponen dinamis. Pertahankan warna status, logo, cetak.
-- [x] Uji sementara warna tombol dan font judul beranda di Chromium, termasuk pemulihan nilai awal.
-- [ ] Uji perubahan tema sementara secara lokal, lalu kembalikan warna merah dan Inter.
-- [ ] Audit tampilan desktop/HP, navigasi, label, formulir, pesan gagal/sukses, empty state, aksesibilitas dasar.
-- [x] Uji fokus kolom identitas Surat dan bandingkan raster KIR serta dua stiker BMD dengan 8698e06.
-- [x] Periksa kelengkapan dan perbandingan raster KIR serta stiker untuk 60 barang lintas halaman.
-- [ ] Periksa PDF/cetak Surat dan cetak BMD/stiker terhadap tampilan acuan; jangan ubah format resmi.
+## 2. Audit kesetaraan fitur dan integrasi
+- [ ] Cocokkan implementasi Belutmetik, Humas, Pelayanan Publik, Surat, BMD, BOS, Mutu dan Transparansi terhadap SPEC masing-masing; inventarisasi hanya kekurangan yang belum teruji. Pertahankan jalur lama sampai pengganti aktif dan terverifikasi.
+- [ ] Belutmetik: periksa fungsi data induk, akun/izin, aplikasi, log/keamanan, notifikasi, evaluasi, cadangan dan kesehatan sistem terhadap spesifikasi; tinjau sisa menu lama.
+- [ ] Portal: periksa seluruh halaman aktual, data profil/personel/Dapodik, kontak/sosial, visi-misi dari Mutu, layanan, berita, pengumuman, kalender, SEO, sitemap, tautan dan gambar. Verifikasi kontrak publik whitelist, cache/fallback serta pembagian wewenang; lengkapi bagian yang belum tersedia.
+- [ ] BOS: validasi privat format ARKAS/RKAS, penerimaan, rincian bulanan termasuk nihil, kolom dan halaman tanda tangan. Mutu: validasi privat Rapor Pendidikan/PBD dan rekomendasi. Gunakan dokumen sekolah yang diizinkan, tanpa mengunggah dokumen asli ke Git.
+- [ ] Pelayanan Publik: verifikasi standar resmi, maklumat/SOP, SKM sembilan unsur, IKM, pengecualian, tindak lanjut, ekspor dan QR; hapus survei lama hanya setelah pengganti siap.
+- [ ] Surat/BMD: periksa fungsi yang belum tercakup oleh regresi, cetak Surat, verifikasi QR, sinkronisasi/offline dan rekonsiliasi dokumen Google; pertahankan format resmi dan salinan esurat/ sampai migrasi root teruji.
+- [ ] Transparansi: audit kekurangan terkait agregat, privasi, riwayat koreksi, kategori/cakupan, tahun/periode dan publikasi langsung sesuai izin.
 
-## P1 — Audit fungsional
-- [ ] Portal publik: beranda, profil/personel, berita, pengumuman, kalender, kontak, layanan, daftar aplikasi, gambar dan tautan.
-- [ ] Belutmetik: pengelolaan konten, slider, pegawai/Dapodik, akun dan hak akses, pengumuman, kalender, daftar aplikasi, e-rapor dan layanan.
-- [x] Simulasi pencarian agenda masuk, keluar, arsip serta respons sukses, gagal dan tidak lengkap untuk undangan.
-- [x] Uji pergantian tahun WIB serta penyimpanan surat masuk dan arsip saat respons gagal, tidak lengkap dan sukses.
-- [ ] Surat: login, data awal, agenda masuk/keluar, generator, arsip, verifikasi QR publik, pengaturan dan cetak.
-- [x] Ekspor Excel KIB B dan E untuk tiga periode dengan simulasi perubahan pilihan saat proses berjalan.
-- [x] Uji antrean penyimpanan BMD, konflik, respons revisi dan koneksi gagal dengan API tiruan.
-- [ ] BMD: login, ringkasan, kode aset, barang, penyimpanan, konflik revisi, sinkron/offline, ekspor/cetak dan stiker.
-- [ ] Periksa semua halaman aktual yang ditemukan dari tree; daftar di atas bukan batas inventaris. Catat masalah, perbaiki dan uji.
-- [x] Investigasi kalender lokal dengan data tiruan dan kegagalan jaringan.
-- [ ] Periksa kalender produksi setelah kuota aman.
+## 3. Desain, bahasa dan performa
+- [ ] Audit manual EYD V/KBBI pada seluruh halaman aktual, tujuh panel, pesan Worker, dialog, formulir, aksesibilitas, ekspor dan cetak; koreksi hanya teks tampilan yang salah, bukan kontrak data.
+- [ ] Periksa sisa warna/font hardcode, dua tema independen, fallback/cache, katalog ikon, HP/desktop, navigasi dan keadaan kosong; pertahankan logo, warna status dan cetak.
+- [ ] Audit jumlah request dan penghematan kuota tanpa polling produksi. Tinjau tautan rusak dan performa lokal.
 
-## P2 — Penyelesaian dan serah terima
-- [x] Dokumentasi sederhana untuk admin, pengaturan akun, pemulihan sandi, perubahan tema, backup dan rollback.
-- [x] Tambahkan panduan tes lokal dan pemeriksaan sintaks serta regresi Node pada workflow PR.
-- [x] Gabungkan pemeriksaan Node, build CSS, Chromium, PDF BMD dan Excel dalam tests/semua.sh serta jalankan semuanya.
-- [ ] Rapikan instruksi build/test dan tambah validasi otomatis yang relevan tanpa memperkenalkan biaya atau dependensi besar.
-- [ ] Audit final keamanan, responsif, link rusak, performa dan regresi.
-- [ ] Ringkas daftar fitur terverifikasi, batasan yang tersisa, langkah pemilik, status deployment final.
+## 4. Infrastruktur, kuota dan cadangan
+- [ ] Alihkan konfigurasi root/build tiga Pages lama pada rilis yang sesuai; pastikan versi Worker aktif dan kandidat rollback tetap kompatibel.
+- [ ] Aktifkan deployment Pages secara terkoordinasi saat rilis; CORS domain resmi telah lulus CI 51983431239.
+- [ ] Verifikasi kuota aktual dan status biaya; API subscriptions saat diperiksa menolak izin billing:read. Paket zona Free Website bukan bukti kuota Worker atau tagihan akun. Jangan menaikkan paket.
+- [ ] Pastikan titik pemulihan D1 masih berlaku, inventaris R2 dan dokumen Google asli tersedia sebelum rilis.
+- [ ] Tinjau kompatibilitas rollback backend/frontend dan data terkini sebelum rilis; titik rollback dan urutan rilis tercatat di operasional/PANDUAN-RILIS.md, belum diuji di produksi.
 
-## Pola pelaksanaan
-Kerjakan P0 dan tugas P1 yang independen dalam batch. Jika terblokir akses/kuota, pindah ke tes lokal, dokumentasi atau audit CSS. Jangan menunggu "OK" per langkah. Bila lingkungan Codex tidak memiliki izin merge/deploy, siapkan PR teruji dan laporkan hanya tindakan minimum yang dibutuhkan pemilik. Setiap tanda centang memerlukan bukti yang dicatat di PROGRESS.md.
+## 5. Gerbang rilis
+- [ ] Selesaikan temuan konkret di atas dan catat bukti penerimaan yang masih kurang. Jangan mengulang CI yang sudah lulus pada kode tak berubah.
+- [ ] Jalankan CI final terhadap HEAD yang akan dirilis, tinjau PR dan diff, serta susun urutan migrasi/deployment dan rollback.
+- [ ] Akses Worker produksi hanya setelah 27 Desember 2026 pukul 07.00 WIB, kuota aktual aman, titik pemulihan tersedia dan izin terpenuhi. Uji produksi terbatas tanpa data palsu atau perubahan data nyata.
+- [ ] Merge/deploy sesuai persetujuan dan gerbang rilis; validasi semua domain, login/pindah, hak akses dan data. Catat status produksi dan tindakan minimum pemilik. Jangan hapus jalur lama sebelum penggantinya terverifikasi.
 
-## Paket lanjutan disepakati 26 Desember 2026 — prioritas sebelum launching
-Keputusan terbaru menggantikan rancangan lama yang melibatkan DASI SPJ atau persetujuan Belutmetik. Tidak ada integrasi DASI. Baca SPEC-BOS.md, SPEC-MUTU.md, SPEC-LAYANAN.md. Pertahankan seluruh checklist yang belum selesai di atas.
-- [ ] Belutmetik: audit semua menu dan perbarui sidebar kelompok Utama, Konten Website, Data Sekolah, Aplikasi dan Akses, Sistem; pertahankan Rekap Layanan dan fungsi lama sampai penggantinya tersedia, jangan menambah admin portal baru. Ikon seragam, profil kanan atas, tabel/paginasi/formulir sesuai DESIGN.md. Tambah hak akses bos/mutu/layanan melalui Aplikasi Sekolah dan Akun Pegawai; uji izin server dan perpindahan semua aplikasi. Jangan mengganggu login yang sudah berhasil.
-- [ ] Portal: audit header ramping, footer merah aksen emas, foto asli, pengumuman running text, berita terpisah, kalender proporsional, buku tamu, label sosial, SEO dan tautan; cek btk/btkp/btu/cek/lacak/pengaduan/layanan/maintenance. Jangan hapus fungsi lama tanpa inventaris. Tambahkan menu Transparansi.
-- [ ] BOS: aplikasi dan parser PDF RKAS/BKU mandiri, validasi dan publikasi langsung oleh bendahara; fixture sintetis; uji dokumen asli privat bila tersedia.
-- [ ] Mutu: aplikasi kepala sekolah, kontrak importer dan ringkasan langsung terbit; uji file Rapor Pendidikan asli setelah tersedia.
-- [ ] Layanan: aplikasi publik/petugas, lima standar resmi dan lima rancangan tambahan, SKM sembilan unsur, IKM, laporan, QR, pengaduan. Hapus survei lama setelah tujuan aktif, tanpa redirect.
-- [ ] Transparansi: web/transparansi.html dengan ringkasan BOS, Mutu, Pelayanan Publik. API publik whitelist agregat saja; cache ringkasan, invalidasi setelah simpan, tahun/periode/kelengkapan dan status kosong jelas. Tidak ada angka demo di produksi. D1 migrasi aditif, transaksi publikasi, audit aktor/versi/tanggal, rollback, hak akses dan pengujian negatif. Tidak ada persetujuan admin.
-- [ ] Infrastruktur: rencanakan Pages bos/mutu/layanan, domain dan CORS/Turnstile allowlist sesuai scope; cek kuota/paket gratis dan izin dahulu. Jangan mengubah DNS atau deploy jika akses tidak ada; dokumentasikan langkah minimum pemilik. Jangan mengalokasikan layanan berbayar. UI offline/mock dan tes integrasi lokal terlebih dahulu.
-- [ ] Dokumen resmi: pemilik/ChatGPT menyiapkan revisi SK, Maklumat, SOP; Codex siapkan tampilan data, kuesioner, laporan dan template QR. Jangan menandatangani atau menerbitkan draf sebagai resmi.
-- [ ] Launching: uji seluruh halaman, izin, login/pindah, privasi, akurasi data dan IKM, noindex/sitemap, link, HP/desktop, cetak, backup/rollback, kuota, subdomain aktif dan dokumen resmi. Catat bukti; jangan mengklaim selesai tanpa uji. Kerjakan batch independen bila ada blocker.
+
+## 6. Pemeliharaan setelah rilis
+- [ ] Buat cadangan independen D1, R2 dan Google secara privat, serta uji pemulihan terpisah sesuai PANDUAN-CADANGAN.md. Pemilik memutuskan penundaan ini pada 27 Desember 2026; risiko residual diterima. Tidak menunda rilis semata-mata karena ekspor independen belum selesai.

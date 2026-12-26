@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="id" data-tema="aplikasi">
+<head><script src="https://sdn05tekarang.sch.id/jembatan.js?v=2" data-scope="surat"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script>(()=>{const k=new URLSearchParams(location.hash.slice(1)).get('pindah');if(k&&/^[a-f0-9]{64}$/.test(k)){sessionStorage.removeItem('esurat_session_sdn05tekarang');sessionStorage.setItem('pn_kode_pindah',k);history.replaceState(null,'',location.pathname+location.search);}})();</script><title>Kelola Surat &amp; Arsip Digital — SDN 05 Tekarang</title>
+  <link rel="icon" type="image/webp" href="https://sdn05tekarang.sch.id/img/logo.webp">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="tailwind-surat.css?v=1">
+  <link rel="stylesheet" href="gaya.css?v=10">
+  <link rel="stylesheet" media="screen" href="https://sdn05tekarang.sch.id/tema-bersama.css">
+  <link rel="stylesheet" href="https://sdn05tekarang.sch.id/panel-ui.css">
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- ==================== LAYAR KUNCI PIN SEKOLAH ==================== -->
+  <div id="layar-kunci-pin" class="fixed inset-0 z-50 bg-slate-900/90 backdrop-blur-sm flex items-center justify-center p-4">
+    <form novalidate onsubmit="prosesBukaKunciPin(event)" class="bg-white rounded-3xl max-w-sm w-full p-6 sm:p-8 shadow-2xl border-t-8 border-tema space-y-5 text-center">
+      <div class="w-14 h-14 rounded-2xl bg-tema text-white font-extrabold text-xl flex items-center justify-center mx-auto ring-4 ring-amber-400 shadow-sm">
+        05
+      </div>
+      <div>
+        <div class="text-[11px] font-extrabold uppercase tracking-wider text-emas">Akses Internal Sekolah</div>
+        <h1 class="text-lg font-extrabold text-slate-900 mt-0.5">Kelola Surat SDN 05 Tekarang</h1>
+        <p class="text-xs text-slate-500 mt-1">Masuk dengan akun pegawai untuk mengelola surat.</p>
+      </div>
+
+      <div class="text-left space-y-1.5">
+        <label for="login-nip" class="block text-xs font-bold text-slate-700">Username / NIP / NUPTK</label><input id="login-nip" class="input-baku" autocapitalize="none" maxlength="30" autocomplete="username" placeholder="Masukkan username, NIP atau NUPTK"><label for="input-pin-sekolah" class="block text-xs font-bold text-slate-700">Kata sandi</label>
+        <input
+          type="password"
+          id="input-pin-sekolah"
+
+          autocomplete="current-password"
+          required
+          placeholder="••••••••"
+          class="input-baku text-center font-mono text-lg tracking-widest font-bold">
+        <p id="pesan-error-pin" class="hidden text-xs font-semibold text-red-700 pt-1"></p>
+      </div>
+
+      <button type="submit" id="btn-buka-pin" class="w-full bg-tema hover-bg-tema-gelap text-white font-bold text-sm py-3 rounded-xl shadow-sm transition cursor-pointer">
+        Buka Aplikasi →
+      </button>
+
+      <div class="text-[11px] text-slate-400 leading-relaxed">
+        Pemindaian QR Code verifikasi surat tetap terbuka otomatis untuk publik tanpa kunci akses.
+      </div>
+    </form>
+  </div>
+
+  <!-- PITA IDENTITAS ATAS -->
+  <div class="bg-tema text-white text-xs border-b-2 border-amber-400">
+    <div class="max-w-6xl mx-auto px-4 py-1.5 flex items-center justify-between">
+      <span class="font-medium truncate">Sistem Administrasi Persuratan &amp; Arsip Digital · Kab. Sambas</span>
+      <span class="hidden sm:inline text-amber-300 font-semibold">Permendagri 83/2022 (400.3.5)</span>
+    </div>
+  </div>
+
+  <!-- HEADER UTAMA STICKY -->
+  <header class="bg-white/95 backdrop-blur-md border-b border-slate-200 sticky top-0 z-40 shadow-2xs">
+    <div class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 rounded-xl bg-tema text-white font-extrabold flex items-center justify-center shrink-0 ring-2 ring-amber-400 shadow-xs">
+          05
+        </div>
+        <div class="min-w-0">
+          <div class="font-extrabold text-slate-900 text-sm sm:text-base leading-tight truncate">
+            Kelola Surat SDN 05 Tekarang
+          </div>
+          <div class="text-xs text-slate-500 truncate">
+            Tata Naskah Dinas, Agenda Surat &amp; Arsip Digital
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button type="button" onclick="muatDataAwal()" class="px-3 py-1.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-semibold text-slate-700 inline-flex items-center gap-1.5 cursor-pointer">
+          <span>↻</span>
+          <span class="hidden sm:inline">Segarkan</span>
+        </button>
+        <button type="button" id="btn-kunci-aplikasi" onclick="kunciAplikasi()" class="hidden px-3 py-1.5 rounded-xl bg-tema-lembut border border-red-200 hover:bg-red-100 text-xs font-bold text-tema inline-flex items-center gap-1 cursor-pointer">
+          <span>🔒</span>
+          <span>Kunci</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- MENU TAB NAVIGASI -->
+    <div class="bg-slate-50/90 border-t border-slate-100">
+      <div class="max-w-6xl mx-auto px-4 py-2 flex items-center gap-1.5 overflow-x-auto">
+        <button type="button" onclick="pilihTab('buat')" id="tab-btn-buat" class="tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap bg-tema text-white shadow-2xs cursor-pointer">
+          Buat Surat Keluar
+        </button>
+        <button type="button" onclick="pilihTab('masuk')" id="tab-btn-masuk" class="tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap text-slate-700 hover:bg-white cursor-pointer">
+          Catat Surat Masuk
+        </button>
+        <button type="button" onclick="pilihTab('keluar')" id="tab-btn-keluar" class="tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap text-slate-700 hover:bg-white cursor-pointer">
+          Agenda Surat Keluar
+        </button>
+        <button type="button" onclick="pilihTab('arsip')" id="tab-btn-arsip" class="tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap text-slate-700 hover:bg-white cursor-pointer">
+          Arsip Digital (SK &amp; Dokumen)
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- KONTEN UTAMA -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-6 sm:py-8 space-y-6">
+
+    <!-- BANNER STATUS / ERROR -->
+    <div id="alert-info" role="status" aria-live="polite" class="hidden p-4 rounded-2xl border text-xs sm:text-sm font-medium"></div>
+
+    <!-- ==================== TAB 1: BUAT SURAT KELUAR ==================== -->
+    <section id="panel-buat" class="tab-panel space-y-6">
+      <div class="grid lg:grid-cols-12 gap-6 items-start">
+
+        <form id="form-surat-keluar" onsubmit="prosesBuatSurat(event)" class="lg:col-span-8 bg-white rounded-2xl border border-slate-200 border-t-4 border-t-red-800 p-5 sm:p-6 shadow-xs space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
+            <div>
+              <h2 class="text-lg font-extrabold text-slate-900">Generator Surat Dinas Otomatis</h2>
+              <p class="text-xs text-slate-500">Terhubung langsung ke Kamus_Kode &amp; Master_Pegawai.</p>
+            </div>
+            <span id="badge-nomor-berikutnya" class="px-3 py-1 rounded-full bg-emas-lembut border border-emas text-emas text-xs font-extrabold">
+              Urutan: #001
+            </span>
+          </div>
+
+          <div class="grid sm:grid-cols-12 gap-4">
+            <div class="sm:col-span-8">
+              <label class="block text-xs font-bold text-slate-700 mb-1">Jenis Surat (Dari Kamus_Kode) *</label>
+              <select id="pilih-jenis-surat" onchange="onUbahJenisSurat()" required class="input-baku font-semibold">
+                <option value="">-- Memuat Kamus Kode Surat... --</option>
+              </select>
+              <p id="info-template-status" class="text-[11px] mt-1 text-slate-500"></p>
+            </div>
+
+            <div class="sm:col-span-4">
+              <label class="block text-xs font-bold text-slate-700 mb-1">Tanggal Surat *</label>
+              <input type="date" id="input-tanggal-surat" onchange="cekKronologiTanggal()" required class="input-baku">
+            </div>
+          </div>
+
+          <!-- OPSI MODE TANDA TANGAN (TTE QR vs BASAH) -->
+          <div class="space-y-2">
+            <label class="block text-xs font-bold text-slate-700">Metode Pengesahan / Tanda Tangan Kepala Sekolah *</label>
+            <div class="grid sm:grid-cols-2 gap-3">
+              <label class="flex items-start gap-3 p-3.5 rounded-xl border-2 border-red-800/30 bg-tema-lembut/40 cursor-pointer hover:border-red-800 transition">
+                <input type="radio" name="mode-tte" value="TTE_QR" checked onchange="perbaruiInfoTte()" class="mt-0.5 accent-red-800">
+                <div>
+                  <div class="text-xs font-extrabold text-slate-900">TTE QR Verifikasi Elektronik</div>
+                  <div class="text-[11px] text-slate-600 leading-snug mt-0.5">Menyisipkan QR Code validasi otomatis ke Docs &amp; PDF (siap kirim digital).</div>
+                </div>
+              </label>
+
+              <label class="flex items-start gap-3 p-3.5 rounded-xl border border-slate-200 bg-white cursor-pointer hover:border-slate-400 transition">
+                <input type="radio" name="mode-tte" value="BASAH" onchange="perbaruiInfoTte()" class="mt-0.5 accent-red-800">
+                <div>
+                  <div class="text-xs font-extrabold text-slate-900">Tanda Tangan Basah (Manual)</div>
+                  <div class="text-[11px] text-slate-600 leading-snug mt-0.5">Ruang tanda tangan dikosongkan untuk pulpen &amp; stempel basah sekolah.</div>
+                </div>
+              </label>
+            </div>
+          </div>
+
+          <!-- PERINGATAN OTOMATIS JIKA TANGGAL MUNDUR (NOMOR SISIPAN) -->
+          <div id="box-peringatan-sisipan" class="hidden p-4 rounded-xl bg-amber-50 border border-amber-400 space-y-2">
+            <div class="text-xs font-extrabold text-amber-900 flex items-center gap-1.5">
+              <span>⚠ Deteksi Tanggal Mundur (Backdate) — Aturan Nomor Sisipan</span>
+            </div>
+            <p id="teks-penjelasan-sisipan" class="text-xs text-amber-800 leading-relaxed"></p>
+            <div class="flex flex-wrap items-center gap-3 pt-1">
+              <label class="text-xs font-bold text-amber-900">Nomor Urut / Sisipan Dipakai:</label>
+              <input type="text" id="input-no-urut-sisipan" oninput="perbaruiPratinjauNomor()" class="input-baku max-w-[140px] text-xs font-mono font-bold">
+            </div>
+          </div>
+
+          <!-- Opsi Kode Klasifikasi Manual -->
+          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 space-y-2.5">
+            <label class="inline-flex items-center gap-2 text-xs font-bold text-slate-700 cursor-pointer">
+              <input type="checkbox" id="cek-kode-manual" onchange="toggleKodeManual()" class="rounded text-red-800">
+              <span>Sesuaikan Kode Klasifikasi Secara Manual</span>
+            </label>
+            <div id="wadah-kode-manual" class="hidden">
+              <input type="text" id="input-kode-manual" oninput="perbaruiPratinjauNomor()" placeholder="Contoh: 400.3.5.4 atau 800.1.11.1" class="input-baku text-xs font-mono">
+            </div>
+          </div>
+
+          <!-- ==================== BLOK FORM: PEGAWAI (SPT) ==================== -->
+          <div id="blok-form-PEGAWAI" class="blok-tipe-form hidden space-y-4 pt-2 border-t border-slate-100">
+            <div class="text-xs font-extrabold uppercase tracking-wider text-tema">Detail Surat Perintah Tugas (SPT)</div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Pilih Guru / Tenaga Kependidikan (Master_Pegawai) *</label>
+              <select id="spt-pilih-ptk" onchange="isiOtomatisPtk()" class="input-baku">
+                <option value="">-- Pilih PTK --</option>
+              </select>
+            </div>
+
+            <div class="grid sm:grid-cols-3 gap-3 bg-slate-50 p-3 rounded-xl border border-slate-200/70">
+              <div>
+                <label class="block text-[11px] font-bold text-slate-500 mb-1">NIP / NUPTK</label>
+                <input type="text" id="spt-nip" class="input-baku text-xs bg-white" placeholder="-">
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-slate-500 mb-1">Pangkat / Golongan</label>
+                <input type="text" id="spt-pangkat" class="input-baku text-xs bg-white" placeholder="-">
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-slate-500 mb-1">Jabatan</label>
+                <input type="text" id="spt-jabatan" class="input-baku text-xs bg-white" placeholder="-">
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Dasar Surat / Undangan *</label>
+              <textarea id="spt-dasar" rows="2" class="input-baku" placeholder="Contoh: Surat Kepala Dinas Pendidikan dan Kebudayaan Kab. Sambas Nomor ... tanggal ..."></textarea>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Untuk / Keperluan Tugas *</label>
+              <textarea id="spt-keperluan" rows="2" class="input-baku" placeholder="Contoh: Mengikuti Kegiatan Kelompok Kerja Guru (KKG) Gugus ..."></textarea>
+            </div>
+
+            <div class="grid sm:grid-cols-3 gap-3">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Hari, Tanggal Kegiatan *</label>
+                <input type="text" id="spt-hari-tanggal" class="input-baku" placeholder="Senin s.d. Rabu, 7 s.d. 9 Desember 2026">
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Waktu *</label>
+                <input type="text" id="spt-waktu" class="input-baku" placeholder="08.00 WIB s.d. selesai">
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Tempat Kegiatan *</label>
+                <input type="text" id="spt-tempat" class="input-baku" placeholder="Aula Korwil Kec. Tekarang">
+              </div>
+            </div>
+          </div>
+
+          <!-- ==================== BLOK FORM: SISWA & MUTASI ==================== -->
+          <div id="blok-form-SISWA" class="blok-tipe-form hidden space-y-4 pt-2 border-t border-slate-100">
+            <div class="text-xs font-extrabold uppercase tracking-wider text-tema">Detail Surat Keterangan Peserta Didik</div>
+
+            <div class="grid sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Nama Lengkap Siswa *</label>
+                <input type="text" id="ket-nama" class="input-baku" placeholder="Nama lengkap sesuai akta/ijazah">
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Tempat, Tanggal Lahir *</label>
+                <input type="text" id="ket-ttl" class="input-baku" placeholder="Tekarang, 12 Mei 2016">
+              </div>
+            </div>
+
+            <div class="grid sm:grid-cols-3 gap-3">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">NIS / NISN</label>
+                <input type="text" id="ket-nisn" class="input-baku" placeholder="1234 / 0161234567">
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Kelas</label>
+                <input type="text" id="ket-kelas" class="input-baku" placeholder="IV (Empat)">
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Tahun Pelajaran</label>
+                <input type="text" id="ket-tapel" class="input-baku" value="2026/2027">
+              </div>
+            </div>
+
+            <div class="grid sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Nama Orang Tua / Wali</label>
+                <input type="text" id="ket-ortu" class="input-baku" placeholder="Nama ayah/ibu">
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Alamat</label>
+                <input type="text" id="ket-alamat" class="input-baku" placeholder="Dusun ..., Desa Tekarang">
+              </div>
+            </div>
+
+            <div id="wadah-khusus-mutasi" class="hidden grid sm:grid-cols-2 gap-3 p-3 rounded-xl bg-amber-50/70 border border-amber-200">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Sekolah Tujuan Pindah</label>
+                <input type="text" id="ket-sekolah-tujuan" class="input-baku" placeholder="Contoh: SDN 01 Sambas">
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Alasan Pindah</label>
+                <input type="text" id="ket-alasan-pindah" class="input-baku" placeholder="Mengikuti kepindahan tugas orang tua">
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Keperluan Surat *</label>
+              <input type="text" id="ket-keperluan" class="input-baku" placeholder="Contoh: kelengkapan berkas pencairan Program Indonesia Pintar (PIP)">
+            </div>
+          </div>
+
+          <!-- ==================== BLOK FORM: UNDANGAN ==================== -->
+          <div id="blok-form-UNDANGAN" class="blok-tipe-form hidden space-y-4 pt-2 border-t border-slate-100">
+            <div class="text-xs font-extrabold uppercase tracking-wider text-tema">Detail Surat Undangan Resmi</div>
+
+            <div class="grid sm:grid-cols-3 gap-3">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Sifat Surat</label>
+                <select id="und-sifat" class="input-baku">
+                  <option value="Biasa">Biasa</option>
+                  <option value="Penting">Penting</option>
+                  <option value="Segera">Segera</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Lampiran</label>
+                <input type="text" id="und-lampiran" class="input-baku" value="-">
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Tempat Tujuan</label>
+                <input type="text" id="und-tempat-tujuan" class="input-baku" value="Tempat">
+              </div>
+            </div>
+
+            <div class="grid sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Kepada / Tujuan Undangan (Yth.) *</label>
+                <input type="text" id="und-tujuan" class="input-baku" placeholder="Bapak/Ibu Orang Tua/Wali Murid Kelas I–VI">
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Perihal Undangan *</label>
+                <input type="text" id="und-perihal" class="input-baku" placeholder="Rapat Komite & Pembagian Rapor">
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Nama Kegiatan *</label>
+              <input type="text" id="und-kegiatan" class="input-baku" placeholder="evaluasi pembelajaran akhir semester ganjil Tahun Pelajaran 2026/2027">
+            </div>
+
+            <div class="grid sm:grid-cols-3 gap-3">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Hari, Tanggal Acara *</label>
+                <input type="text" id="und-hari-tanggal" class="input-baku" placeholder="Sabtu, 19 Desember 2026">
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Waktu *</label>
+                <input type="text" id="und-waktu" class="input-baku" placeholder="08.30 WIB s.d. selesai">
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Tempat Acara *</label>
+                <input type="text" id="und-tempat" class="input-baku" value="Ruang Kelas SDN 05 Tekarang">
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Agenda Acara *</label>
+              <input type="text" id="und-agenda" class="input-baku" placeholder="1. Sambutan Kepala Sekolah; 2. Pembagian Laporan Hasil Belajar">
+            </div>
+          </div>
+
+          <!-- ==================== BLOK FORM: UMUM / KHUSUS ==================== -->
+          <div id="blok-form-UMUM" class="blok-tipe-form hidden space-y-4 pt-2 border-t border-slate-100">
+            <div class="text-xs font-extrabold uppercase tracking-wider text-tema">Detail Surat Dinas (Edaran / Rekomendasi / Umum)</div>
+
+            <div class="grid sm:grid-cols-3 gap-3">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Sifat Surat</label>
+                <select id="din-sifat" class="input-baku">
+                  <option value="Biasa">Biasa</option>
+                  <option value="Penting">Penting</option>
+                  <option value="Segera">Segera</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Lampiran</label>
+                <input type="text" id="din-lampiran" class="input-baku" value="-">
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Tempat Tujuan</label>
+                <input type="text" id="din-tempat-tujuan" class="input-baku" value="Sambas">
+              </div>
+            </div>
+
+            <div class="grid sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Tujuan Surat (Yth.) *</label>
+                <input type="text" id="din-tujuan" class="input-baku" placeholder="Kepala Dinas Pendidikan dan Kebudayaan Kab. Sambas">
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Hal / Perihal Surat *</label>
+                <input type="text" id="din-perihal" class="input-baku" placeholder="Permohonan / Pemberitahuan Resmi">
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Paragraf Pembuka *</label>
+              <textarea id="din-pembuka" rows="2" class="input-baku" placeholder="Sehubungan dengan..."></textarea>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Paragraf Isi Utama *</label>
+              <textarea id="din-isi" rows="3" class="input-baku" placeholder="Bersama ini kami sampaikan..."></textarea>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Paragraf Penutup (Opsional)</label>
+              <textarea id="din-penutup" rows="2" class="input-baku" placeholder="Demikian surat ini disampaikan..."></textarea>
+            </div>
+          </div>
+
+          <div class="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
+            <div class="text-xs text-slate-500">
+              Tersimpan otomatis di Google Drive &amp; tab Agenda_Surat_Keluar.
+            </div>
+            <button type="submit" id="btn-submit-surat" class="bg-tema hover-bg-tema-gelap text-white font-bold text-sm px-6 py-3 rounded-xl shadow-sm transition inline-flex items-center gap-2 cursor-pointer">
+              <span>Generate Surat Resmi</span>
+              <span>→</span>
+            </button>
+          </div>
+        </form>
+
+        <!-- Kolom Kanan: Pratinjau & Hasil -->
+        <div class="lg:col-span-4 space-y-5">
+          <div class="bg-white rounded-2xl border border-amber-300/80 p-5 shadow-xs space-y-3">
+            <div class="text-xs font-extrabold uppercase tracking-wider text-emas">Pratinjau Penomoran Otomatis</div>
+            <div class="p-3.5 rounded-xl bg-emas-lembut border border-amber-200 text-center">
+              <div class="text-[11px] text-slate-500 font-medium mb-1">Nomor Surat yang Akan Terbit:</div>
+              <div id="pratinjau-nomor-surat" class="font-mono font-extrabold text-base text-slate-900 break-all">
+                400.3.5.1/001/SDN.05/2026
+              </div>
+            </div>
+            <ul class="text-xs text-slate-600 space-y-1.5">
+              <li>• <strong>Kop Surat:</strong> Pemkab Sambas — SDN 05 Tekarang</li>
+              <li>• <strong>Pengesahan:</strong> <span id="info-mode-tte" class="font-bold text-emerald-700">TTE QR Verifikasi Elektronik</span></li>
+              <li>• <strong>Penanda Tangan:</strong> <span id="info-kepsek">DINIYAH, S.Pd.I</span></li>
+            </ul>
+          </div>
+
+          <div id="kartu-hasil-surat" class="hidden bg-emerald-50 rounded-2xl border-2 border-emerald-400 p-5 shadow-sm space-y-3">
+            <div class="flex items-center gap-2 text-emerald-800 font-extrabold text-sm">
+              <span>✓ Surat Berhasil Dibuat!</span>
+            </div>
+            <div class="text-xs text-emerald-900 space-y-1">
+              <div>Nomor: <strong id="hasil-nomor-surat" class="font-mono"></strong></div>
+              <div>Tanggal: <span id="hasil-tanggal-surat"></span></div>
+              <div>Pengesahan: <strong id="hasil-mode-tte"></strong></div>
+            </div>
+            <div class="grid grid-cols-2 gap-2 pt-2">
+              <a id="hasil-link-docs" href="#" target="_blank" rel="noopener" class="py-2.5 px-3 rounded-xl bg-white border border-emerald-300 hover:bg-emerald-100 text-emerald-900 text-xs font-bold text-center transition">
+                Buka Google Docs
+              </a>
+              <a id="hasil-link-pdf" href="#" target="_blank" rel="noopener" class="py-2.5 px-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold text-center transition">
+                Buka / Cetak PDF
+              </a>
+            </div>
+            <a id="hasil-link-verifikasi" href="#" target="_blank" rel="noopener" class="hidden block w-full py-2 px-3 rounded-xl bg-emerald-900/10 hover:bg-emerald-900/20 text-emerald-900 text-[11px] font-bold text-center transition">
+              Uji Halaman Validasi QR TTE ↗
+            </a>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: CATAT SURAT MASUK ==================== -->
+    <section id="panel-masuk" class="tab-panel hidden space-y-6">
+      <div class="grid lg:grid-cols-12 gap-6 items-start">
+
+        <form id="form-surat-masuk" onsubmit="prosesSimpanSuratMasuk(event)" class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 border-t-4 border-t-red-800 p-5 sm:p-6 shadow-xs space-y-4">
+          <h2 class="text-lg font-extrabold text-slate-900">Input &amp; Scan Surat Masuk</h2>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Tanggal Diterima *</label>
+              <input type="date" id="masuk-tgl-terima" required class="input-baku">
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Tanggal pada Surat</label>
+              <input type="date" id="masuk-tgl-surat" class="input-baku">
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Instansi / Pengirim Surat *</label>
+            <input type="text" id="masuk-asal" required class="input-baku" placeholder="Contoh: Dinas Pendidikan dan Kebudayaan Kab. Sambas">
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Nomor Surat Pengirim *</label>
+            <input type="text" id="masuk-nomor-asal" required class="input-baku" placeholder="Contoh: 400.3.5/124/Disdikbud/2026">
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Perihal Surat *</label>
+            <textarea id="masuk-perihal" rows="2" required class="input-baku" placeholder="Ringkasan isi surat masuk"></textarea>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Disposisi</label>
+              <input type="text" id="masuk-disposisi" class="input-baku" placeholder="Bendahara / Guru Kelas">
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Status Tindak Lanjut</label>
+              <select id="masuk-status" class="input-baku">
+                <option value="Belum Ditindaklanjuti">Belum Ditindaklanjuti</option>
+                <option value="Dalam Proses">Dalam Proses</option>
+                <option value="Selesai">Selesai</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Unggah File Scan / Foto Surat (PDF/JPG/PNG)</label>
+            <input type="file" id="masuk-file" accept=".pdf,image/*" class="input-baku text-xs">
+          </div>
+
+          <button type="submit" class="w-full bg-tema hover-bg-tema-gelap text-white font-bold text-sm py-3 rounded-xl shadow-sm transition cursor-pointer">
+            Simpan ke Agenda_Surat_Masuk
+          </button>
+        </form>
+
+        <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-5 shadow-xs space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="font-extrabold text-slate-900 text-base">Buku Agenda Surat Masuk</h3>
+            <input type="text" id="cari-masuk" oninput="renderTabelMasuk()" placeholder="Cari instansi pengirim / perihal..." class="input-baku max-w-xs text-xs">
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="border-b border-slate-200 text-slate-500 uppercase text-[11px]">
+                  <th class="py-2.5 pr-3">Agenda</th>
+                  <th class="py-2.5 px-3">Instansi &amp; Nomor</th>
+                  <th class="py-2.5 px-3">Perihal &amp; Disposisi</th>
+                  <th class="py-2.5 pl-3 text-right">Berkas</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-masuk" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: AGENDA SURAT KELUAR ==================== -->
+    <section id="panel-keluar" class="tab-panel hidden">
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-xs space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-lg font-extrabold text-slate-900">Buku Agenda Surat Keluar</h2>
+            <p class="text-xs text-slate-500">Data langsung dari tab Agenda_Surat_Keluar.</p>
+          </div>
+          <input type="text" id="cari-keluar" oninput="renderTabelKeluar()" placeholder="Cari nomor surat, penerima, perihal..." class="input-baku sm:max-w-xs text-xs">
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="border-b border-slate-200 text-slate-500 uppercase text-[11px]">
+                <th class="py-2.5 pr-3">Nomor Surat</th>
+                <th class="py-2.5 px-3">Tanggal</th>
+                <th class="py-2.5 px-3">Jenis &amp; Perihal</th>
+                <th class="py-2.5 px-3">Tujuan / Penerima</th>
+                <th class="py-2.5 pl-3 text-right">Dokumen</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-keluar" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: ARSIP DIGITAL (SK & DOKUMEN) ==================== -->
+    <section id="panel-arsip" class="tab-panel hidden space-y-6">
+      <div class="grid lg:grid-cols-12 gap-6 items-start">
+
+        <form id="form-arsip" onsubmit="prosesSimpanArsip(event)" class="lg:col-span-4 bg-white rounded-2xl border border-slate-200 border-t-4 border-t-amber-500 p-5 shadow-xs space-y-4">
+          <div>
+            <h2 class="text-lg font-extrabold text-slate-900">Arsipkan SK &amp; Dokumen</h2>
+            <p class="text-xs text-slate-500 mt-0.5">Untuk SK Kepala Sekolah atau dokumen penting yang tidak dibuat lewat generator otomatis.</p>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Tahun *</label>
+              <input type="number" id="arsip-tahun" required class="input-baku">
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Kategori *</label>
+              <select id="arsip-kategori" class="input-baku">
+                <option value="SK Kepala Sekolah">SK Kepala Sekolah</option>
+                <option value="Laporan BOSP">Laporan BOSP</option>
+                <option value="Akreditasi & Kurikulum">Akreditasi &amp; Kurikulum</option>
+                <option value="Kepegawaian PTK">Kepegawaian PTK</option>
+                <option value="Kesiswaan & Ijazah">Kesiswaan &amp; Ijazah</option>
+                <option value="Dokumen Umum">Dokumen Umum</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Nomor SK / Dokumen</label>
+              <input type="text" id="arsip-nomor-dok" class="input-baku text-xs font-mono" placeholder="800.1.11.1/015/SDN.05/2026">
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Tanggal SK / Dokumen</label>
+              <input type="date" id="arsip-tgl-dok" class="input-baku text-xs">
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Judul Dokumen Arsip *</label>
+            <input type="text" id="arsip-judul" required class="input-baku" placeholder="Contoh: SK Pembagian Tugas Mengajar Semester 1">
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Keterangan Tambahan</label>
+            <input type="text" id="arsip-keterangan" class="input-baku" placeholder="Opsional">
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Unggah File Scan / PDF</label>
+            <input type="file" id="arsip-file" accept=".pdf,image/*,.doc,.docx,.xls,.xlsx" class="input-baku text-xs">
+          </div>
+
+          <button type="submit" class="w-full bg-tema hover-bg-tema-gelap text-white font-bold text-sm py-3 rounded-xl shadow-sm transition cursor-pointer">
+            Simpan ke Arsip_Digital
+          </button>
+        </form>
+
+        <div class="lg:col-span-8 bg-white rounded-2xl border border-slate-200 p-5 shadow-xs space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="font-extrabold text-slate-900 text-base">Katalog Arsip Digital Sekolah</h3>
+            <input type="text" id="cari-arsip" oninput="renderTabelArsip()" placeholder="Cari nomor SK, judul, kategori..." class="input-baku max-w-xs text-xs">
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="border-b border-slate-200 text-slate-500 uppercase text-[11px]">
+                  <th class="py-2.5 pr-3">Kode</th>
+                  <th class="py-2.5 px-3">Kategori &amp; Tahun</th>
+                  <th class="py-2.5 px-3">Judul &amp; Nomor SK</th>
+                  <th class="py-2.5 pl-3 text-right">Berkas</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-arsip" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <!-- OVERLAY LOADING -->
+  <div id="overlay-loading" class="hidden fixed inset-0 z-50 bg-slate-900/55 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl p-6 max-w-xs w-full text-center shadow-xl border-t-4 border-tema space-y-3">
+      <div class="w-10 h-10 border-4 border-red-200 border-t-red-800 rounded-full animate-spin mx-auto"></div>
+      <div id="teks-loading" class="text-sm font-bold text-slate-800">Memproses data...</div>
+      <div class="text-xs text-slate-500">Mohon tunggu sebentar, sedang menyinkronkan ke Google Drive &amp; Sheets.</div>
+    </div>
+  </div>
+
+  <script src="api.js?v=32"></script>
+  <script src="aplikasi.js?v=17"></script>
+</body>
+</html>

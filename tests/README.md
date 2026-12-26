@@ -15,10 +15,10 @@ Untuk build CSS lihat [panduan portal](../web/BUILD-CSS.md). Untuk uji Chromium 
 
 Jalankan `python3 tests/internal.py 8698e06` dari akar dengan Chromium, Playwright Python, pdftotext dan pdftoppm. Revisi acuan harus tersedia di Git lokal. Tes memeriksa fokus serta ukuran kolom identitas Surat, lalu membandingkan raster PDF KIR dan stiker BMD untuk satu jenis barang (dua unit) serta 60 jenis barang lintas halaman pada 96 dpi menggunakan data sintetis. Tidak ada login atau panggilan produksi.
 
-Setelah mengubah kelas Tailwind Surat, jalankan dari direktori esurat dan sertakan hasilnya dalam commit. Naikkan versi tautan CSS di index.html bila hasil berubah.
+Setelah mengubah kelas Tailwind Surat, jalankan dari direktori surat dan sertakan hasilnya dalam commit. Naikkan versi tautan CSS di index.html bila hasil berubah.
 
 ```sh
-npx --yes tailwindcss@3.4.17 -c tailwind.config.cjs -i tailwind.input.css -o tailwind-esurat.css --minify
+npx --yes tailwindcss@3.4.17 -c tailwind.config.cjs -i tailwind.input.css -o tailwind-surat.css --minify
 ```
 
 ## Ekspor KIB

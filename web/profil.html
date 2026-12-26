@@ -24,8 +24,8 @@
   <link rel="stylesheet" href="tailwind-portal.css">
   <link rel="stylesheet" href="tema.css?v=10">
 
-  <script src="data-sekolah.js?v=8"></script>
-  <script src="layout.js?v=10" defer></script>
+  <script src="data-sekolah.js?v=10"></script>
+  <script src="layout.js?v=12" defer></script>
 </head>
 <body data-halaman="profil" class="min-h-screen flex flex-col">
 
@@ -260,26 +260,40 @@
       }
 
       const wadahMisi = document.getElementById('profil-misi');
-      if (wadahMisi && Array.isArray(d.misi)) {
-        wadahMisi.innerHTML = d.misi.map((item, idx) => `
+      const tampilMisi = daftar => {
+      if (wadahMisi && Array.isArray(daftar)) {
+        wadahMisi.innerHTML = daftar.map((item, idx) => `
           <li class="flex items-start gap-3 p-3.5 rounded-xl bg-slate-50 border border-slate-100">
             <span class="w-6 h-6 rounded-full bg-tema text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">${idx + 1}</span>
-            <span>${item}</span>
+            <span>${esc(item)}</span>
           </li>
         `).join('');
       }
 
+      };
+      tampilMisi(d.misi);
+
+
       const wadahSarpras = document.getElementById('daftar-sarpras');
+      const tampilSarpras = () => {
       if (wadahSarpras && Array.isArray(d.sarpras)) {
         wadahSarpras.innerHTML = d.sarpras.map(item => `
           <div class="p-4 rounded-xl bg-gradient-to-b from-amber-50/50 to-slate-50 border border-amber-200/70 text-center">
             <div class="text-xl sm:text-2xl font-extrabold text-slate-900">${item.jumlah}</div>
-            <div class="text-[11px] font-bold text-emas uppercase tracking-wide">${item.satuan}</div>
+            <div class="text-[11px] font-bold text-emas uppercase tracking-wide">${esc(item.satuan)}</div>
             <div class="text-xs font-semibold text-slate-700 mt-1">${esc(item.nama)}</div>
           </div>
         `).join('');
       }
 
+      };
+      tampilSarpras();
+      window.muatDataPortal().then(d => {
+        for(const [id,k] of [['profil-nama','namaSekolah'],['profil-npsn','npsn'],['profil-jenjang','jenjangStatus'],['profil-akreditasi','nilaiAkreditasi'],['profil-sk','skPendirian'],['profil-infrastruktur','infrastruktur'],['profil-alamat','alamat'],['profil-visi','visi']])isi(id,d[k]);
+        isi('profil-badge-akreditasi', `★ Terakreditasi ${d.nilaiAkreditasi}`);
+        if(linkDapodik && d.linkDapodik)linkDapodik.href=d.linkDapodik;
+        tampilMisi(d.misi);tampilSarpras();
+      });
       if (Array.isArray(d.personil)) {
         const daftarPtk = d.personil.filter(p => ['pimpinan','guru','tendik'].includes(p.kelompok));
         const jmlGuru = d.personil.filter(p => p.kelompok === 'guru').length;

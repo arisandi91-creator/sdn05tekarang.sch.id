@@ -1,0 +1,74 @@
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    .bg-tema { background-color: #991b1b; }
+    .bg-tema-gelap { background-color: #7f1d1d; }
+    .hover-bg-tema-gelap:hover { background-color: #7f1d1d; }
+    .text-tema { color: #991b1b; }
+    .border-tema { border-color: #991b1b; }
+    .bg-tema-lembut { background-color: #fef2f2; }
+    .text-emas { color: #b45309; }
+    .bg-emas-lembut { background-color: #fffbeb; }
+    .border-emas { border-color: #f59e0b; }
+    .input-baku {
+      width: 100%;
+      border: 1px solid #cbd5e1;
+      border-radius: 0.75rem;
+      padding: 0.6rem 0.85rem;
+      font-size: 0.875rem;
+      background-color: #ffffff;
+      transition: all 0.15s;
+    }
+    .input-baku:focus {
+      outline: none;
+      border-color: #991b1b;
+      box-shadow: 0 0 0 3px rgba(153, 27, 27, 0.12);
+    }
+
+body { background:#f5f3ee; color:#202b35; }
+.bg-tema { background-color:#881c28; }
+.bg-tema-gelap,.hover-bg-tema-gelap:hover { background-color:#65141e; }
+.text-tema { color:#881c28; }
+.border-tema { border-color:#881c28; }
+header { background:#fff!important;backdrop-filter:none!important;box-shadow:none!important; }
+header .tab-btn { border-radius:4px;min-height:40px; }
+main .rounded-2xl,main .rounded-xl { border-radius:5px; }
+main .shadow-xs,main .shadow-2xs { box-shadow:none; }
+.input-baku { border-radius:4px;min-height:40px; }
+.input-baku:focus { border-color:#881c28; }
+#layar-kunci-pin { background:#881c28;backdrop-filter:none; }
+#layar-kunci-pin form { border-radius:6px;box-shadow:none; }
+#layar-kunci-pin button { border-radius:4px; }
+button:focus-visible,a:focus-visible { outline:3px solid #b69b65;outline-offset:3px; }
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;}}
+
+body{background:#f1f5f9;color:#1f2937}.bg-tema{background-color:#b91c1c}.bg-tema-gelap,.hover-bg-tema-gelap:hover{background-color:#991b1b}.text-tema{color:#b91c1c}.border-tema{border-color:#b91c1c}
+main .rounded-2xl{border-radius:12px}main .rounded-xl{border-radius:8px}.input-baku{border-radius:8px;min-height:44px}header .tab-btn{border-radius:8px}button:focus-visible,a:focus-visible{outline-color:#b91c1c}
+@media(max-width:640px){.input-baku{font-size:16px}}
+
+@media screen{
+main form button[type=submit],main form button[type=reset]{min-height:44px;border-radius:10px;font-size:.875rem;line-height:1.35}
+main table :is(button,a){display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:7px 11px;border-radius:8px;line-height:1.25;box-sizing:border-box}
+main .grid>*{min-width:0}
+@media(max-width:640px){main form .grid.grid-cols-2{grid-template-columns:minmax(0,1fr)}main .input-baku{font-size:16px}}
+}
+
+@media screen{
+.pn-menu button svg{display:block;width:19px!important;height:19px!important;flex:0 0 19px}
+.pn-menu button{display:flex;align-items:center;gap:11px}
+.pn-menu .pn-kategori{font-size:.75rem;font-weight:700;padding:12px 12px 5px}
+}
+
+/* Tema layar dari portal; aturan cetak tetap. */
+@media screen{
+body{font-family:var(--font-tema,Inter,system-ui,sans-serif)}
+.bg-tema{background-color:var(--warna-utama,#b91c1c)}
+.bg-tema-gelap,.hover-bg-tema-gelap:hover{background-color:var(--warna-gelap,#991b1b)}
+.text-tema{color:var(--warna-utama,#b91c1c)}
+.border-tema,.input-baku:focus{border-color:var(--warna-utama,#b91c1c)}
+.bg-tema-lembut{background-color:var(--warna-lembut,#fef2f2)}
+#layar-kunci-pin{background:var(--warna-utama,#b91c1c)}
+button:focus-visible,a:focus-visible{outline-color:var(--warna-utama,#b91c1c)}
+}

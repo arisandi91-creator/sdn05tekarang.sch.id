@@ -3,7 +3,7 @@ from internal import load, sync_playwright, which, expect
 
 with sync_playwright() as pw:
     browser = pw.chromium.launch(executable_path=which("chromium"))
-    page = load(browser, "esurat")
+    page = load(browser, "surat")
     page.evaluate("""() => {
         STATE.arsipDigital = [
             {Kode_Arsip:'ARS-1', Judul_Dokumen:'Rapat', Keterangan:'No: SK/12', Link_File:'https://example.invalid/file'},

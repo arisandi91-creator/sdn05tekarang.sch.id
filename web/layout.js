@@ -11,9 +11,17 @@
     { id: 'pengumuman', label: 'Pengumuman', labelMobile: 'Pengumuman', href: 'pengumuman.html' },
     { id: 'kalender', label: 'Kalender', labelMobile: 'Kalender Pendidikan', href: 'kalender.html' },
     { id: 'layanan', label: 'Layanan Digital', labelMobile: 'Layanan Digital', href: 'layanan.html' },
+    { id: 'transparansi', label: 'Transparansi', labelMobile: 'Transparansi', href: 'transparansi.html' },
     { id: 'kontak', label: 'Kontak', labelMobile: 'Kontak & Lokasi', href: 'kontak.html' }
   ];
 
+  function sinkronIdentitas(d) {
+    document.querySelectorAll('[data-sekolah-teks]').forEach(n=>{n.textContent=d[n.dataset.sekolahTeks]??'';});
+    document.querySelectorAll('[data-sekolah-logo]').forEach(n=>{n.alt='Logo '+d.namaSekolah;});
+    document.querySelectorAll('[data-sekolah-akreditasi]').forEach(n=>{n.textContent='NPSN: '+d.npsn+' · Terakreditasi '+d.nilaiAkreditasi;});
+    document.querySelectorAll('[data-sekolah-hakcipta]').forEach(n=>{n.textContent='© 2026 '+d.namaSekolah+' · '+d.lokasiSingkat;});
+    document.querySelectorAll('[data-sekolah-sosial]').forEach(n=>{const k=n.dataset.sekolahSosial, url=d['link'+k];n.hidden=!url;if(url)n.href=url;else n.removeAttribute('href');if(n.hasAttribute('data-sekolah-handle'))n.textContent=k+(d['handle'+k]?' ('+d['handle'+k]+')':'');});
+  }
   function renderHeader(d, halamanAktif) {
     const slotHeader = document.getElementById('slot-header');
     if (!slotHeader) return;
@@ -41,15 +49,15 @@
           <div class="flex items-center gap-1.5 min-w-0">
             <span class="inline-flex items-center gap-1.5 font-medium truncate">
               <svg class="w-3.5 h-3.5 shrink-0 text-amber-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
-              <span class="truncate">${d.lokasiSingkat}</span>
+              <span class="truncate" data-sekolah-teks="lokasiSingkat">${d.lokasiSingkat}</span>
             </span>
           </div>
           <div class="hidden sm:flex items-center gap-2.5 text-xs opacity-95 shrink-0">
-            <a href="${d.linkFacebook}" target="_blank" rel="noopener" class="hover:underline font-medium">Facebook</a>
+            <a data-sekolah-sosial="Facebook" href="${d.linkFacebook}" target="_blank" rel="noopener" class="hover:underline font-medium">Facebook</a>
             <span class="opacity-50">•</span>
-            <a href="${d.linkInstagram}" target="_blank" rel="noopener" class="hover:underline font-medium">Instagram</a>
+            <a data-sekolah-sosial="Instagram" href="${d.linkInstagram}" target="_blank" rel="noopener" class="hover:underline font-medium">Instagram</a>
             <span class="opacity-50">•</span>
-            <a href="${d.linkYouTube}" target="_blank" rel="noopener" class="hover:underline font-medium">YouTube</a>
+            <a data-sekolah-sosial="YouTube" href="${d.linkYouTube}" target="_blank" rel="noopener" class="hover:underline font-medium">YouTube</a>
           </div>
         </div>
       </div>
@@ -59,7 +67,7 @@
         <div class="max-w-6xl mx-auto px-4 h-12 flex items-center justify-between gap-3">
           <a href="index.html" class="flex items-center gap-2 group min-w-0">
             <div class="w-7 h-7 sm:w-8 sm:h-8 flex items-center justify-center shrink-0">
-              <img src="img/logo.webp" alt="Logo ${d.namaSekolah}" class="w-full h-full object-contain"
+              <img src="img/logo.webp" data-sekolah-logo alt="Logo ${d.namaSekolah}" class="w-full h-full object-contain"
                    onload="perbaruiFavicon(this.src)"
                    onerror="cobaGambarLain(this, ['logo.png','logo.jpg','logo.jpeg','img/logo.webp','Logo.png','LOGO.PNG','logo.JPG','logo.JPEG'], () => { this.style.display='none'; this.nextElementSibling.style.display='flex'; });">
               <div class="hidden w-full h-full items-center justify-center text-tema font-extrabold text-xs">
@@ -67,10 +75,10 @@
               </div>
             </div>
             <div class="min-w-0">
-              <div class="font-extrabold text-slate-900 text-xs sm:text-sm leading-tight truncate group-hover-text-tema transition">
+              <div data-sekolah-teks="namaSekolah" class="font-extrabold text-slate-900 text-xs sm:text-sm leading-tight truncate group-hover-text-tema transition">
                 ${d.namaSekolah}
               </div>
-              <div class="text-[10px] sm:text-[11px] text-slate-500 font-medium truncate leading-tight">
+              <div data-sekolah-teks="subjudul" class="text-[10px] sm:text-[11px] text-slate-500 font-medium truncate leading-tight">
                 ${d.subjudul}
               </div>
             </div>
@@ -120,13 +128,13 @@
           <!-- Kolom 1: Identitas Singkat -->
           <div class="lg:col-span-5 space-y-3">
             <div class="flex items-center gap-3">
-              <img src="img/logo.webp" alt="Logo ${d.namaSekolah}" class="w-9 h-9 object-contain shrink-0" onerror="this.style.display='none'">
+              <img src="img/logo.webp" data-sekolah-logo alt="Logo ${d.namaSekolah}" class="w-9 h-9 object-contain shrink-0" onerror="this.style.display='none'">
               <div>
-                <div class="font-extrabold text-white text-base">${d.namaSekolah}</div>
-                <div class="text-xs text-amber-300 font-semibold">NPSN: ${d.npsn} · Terakreditasi ${d.nilaiAkreditasi}</div>
+                <div data-sekolah-teks="namaSekolah" class="font-extrabold text-white text-base">${d.namaSekolah}</div>
+                <div data-sekolah-akreditasi class="text-xs text-amber-300 font-semibold">NPSN: ${d.npsn} · Terakreditasi ${d.nilaiAkreditasi}</div>
               </div>
             </div>
-            <p class="text-rose-100/75 text-xs leading-relaxed">${d.alamat}</p>
+            <p data-sekolah-teks="alamat" class="text-rose-100/75 text-xs leading-relaxed">${d.alamat}</p>
           </div>
 
           <!-- Kolom 2: Navigasi Portal -->
@@ -141,16 +149,16 @@
           <div class="lg:col-span-3 space-y-2.5">
             <div class="font-bold text-amber-300 text-xs uppercase tracking-wider">Kanal Resmi</div>
             <ul class="space-y-1 text-rose-100/80 text-xs sm:text-sm">
-              <li><a href="${d.linkFacebook}" target="_blank" rel="noopener" class="py-1.5 hover:text-white transition inline-flex items-center gap-2">Facebook (${d.handleFacebook})</a></li>
-              <li><a href="${d.linkInstagram}" target="_blank" rel="noopener" class="py-1.5 hover:text-white transition inline-flex items-center gap-2">Instagram (${d.handleInstagram})</a></li>
-              <li><a href="${d.linkYouTube}" target="_blank" rel="noopener" class="py-1.5 hover:text-white transition inline-flex items-center gap-2">YouTube (${d.handleYouTube})</a></li>
+              <li><a data-sekolah-sosial="Facebook" href="${d.linkFacebook}" target="_blank" rel="noopener" class="py-1.5 hover:text-white transition inline-flex items-center gap-2" data-sekolah-handle>Facebook (${d.handleFacebook})</a></li>
+              <li><a data-sekolah-sosial="Instagram" href="${d.linkInstagram}" target="_blank" rel="noopener" class="py-1.5 hover:text-white transition inline-flex items-center gap-2" data-sekolah-handle>Instagram (${d.handleInstagram})</a></li>
+              <li><a data-sekolah-sosial="YouTube" href="${d.linkYouTube}" target="_blank" rel="noopener" class="py-1.5 hover:text-white transition inline-flex items-center gap-2" data-sekolah-handle>YouTube (${d.handleYouTube})</a></li>
             </ul>
           </div>
         </div>
 
         <div class="border-t border-white/10">
           <div class="max-w-6xl mx-auto px-4 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-rose-200/70">
-            <div>© 2026 ${d.namaSekolah} · ${d.lokasiSingkat}</div>
+            <div data-sekolah-hakcipta>© 2026 ${d.namaSekolah} · ${d.lokasiSingkat}</div>
             <div>Portal Resmi Informasi &amp; Pelayanan Publik</div>
           </div>
         </div>
@@ -186,10 +194,12 @@
     if (lebarWadah <= 0) return;
 
     const lebarValid = Math.min(500, Math.max(180, lebarWadah));
-    const urlPage = encodeURIComponent(d.linkFacebook || 'https://www.facebook.com/sdn05tekarang');
+    if (!d.linkFacebook) { iframe.hidden=true;iframe.removeAttribute('src');return; }
+    iframe.hidden=false;
+    const urlPage = encodeURIComponent(d.linkFacebook);
     const srcBaru = `https://www.facebook.com/plugins/page.php?href=${urlPage}&tabs=timeline&width=${lebarValid}&height=${tinggi}&small_header=${smallHeader}&adapt_container_width=true&hide_cover=false&show_facepile=${!smallHeader}`;
 
-    if (iframe.getAttribute('width') !== String(lebarValid)) {
+    if (iframe.getAttribute('width') !== String(lebarValid) || iframe.getAttribute('src') !== srcBaru) {
       iframe.width = lebarValid;
       iframe.height = tinggi;
       iframe.src = srcBaru;
@@ -202,6 +212,7 @@
     const halamanAktif = (document.body.dataset.halaman || 'beranda').toLowerCase();
     renderHeader(d, halamanAktif);
     renderFooter(d);
+    if(window.muatDataPortal)window.muatDataPortal().then(sinkronIdentitas);
     tampilkanLink(d);
     tampilkanPengumuman(d);
   }

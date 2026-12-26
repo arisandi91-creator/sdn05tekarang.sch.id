@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Transparansi — SDN 05 Tekarang</title>
+  <link rel="canonical" href="https://sdn05tekarang.sch.id/transparansi.html">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="id_ID">
+  <meta property="og:site_name" content="SDN 05 Tekarang">
+  <meta property="og:title" content="Transparansi — SDN 05 Tekarang">
+  <meta property="og:description" content="Laporan BOS dan Rapor Pendidikan SDN 05 Tekarang.">
+  <meta property="og:url" content="https://sdn05tekarang.sch.id/transparansi.html">
+  <meta property="og:image" content="https://sdn05tekarang.sch.id/gedung.webp">
+  <meta name="description" content="Laporan BOS dan Rapor Pendidikan SDN 05 Tekarang.">
+  <link id="favicon-utama" rel="icon" href="img/logo.webp">
+  <link rel="shortcut icon" href="img/logo.webp">
+  <link rel="apple-touch-icon" href="img/logo.webp">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="tailwind-portal.css">
+  <link rel="stylesheet" href="tema.css?v=10">
+
+  <script src="data-sekolah.js?v=10"></script>
+  <script src="layout.js?v=12" defer></script>
+  <script src="app.js?v=5" defer></script>
+<style>
+main{max-width:68rem;margin:auto;padding:2rem 1rem;width:100%}
+h1{font-size:1.8rem;font-weight:800}h2{font-size:1.3rem;font-weight:700;margin:1.5rem 0 .5rem}
+article{border:1px solid #e2e8f0;border-radius:1rem;padding:1rem;margin:1rem 0}
+article p{padding:.5rem 0;border-top:1px solid #eee}
+summary{cursor:pointer;font-weight:600;margin:.75rem 0}
+select{border:1px solid #ccc;border-radius:.5rem;padding:.45rem}
+</style>
+<script defer src="transparansi.js"></script>
+</head>
+<body data-halaman="transparansi" class="min-h-screen flex flex-col">
+<div id="slot-header"></div>
+<main>
+<h1>Transparansi sekolah</h1>
+<p>Ringkasan penggunaan dana BOS dan capaian Rapor Pendidikan yang telah diterbitkan sekolah.</p>
+<label>Tahun <select id="tahun"><option value="">Semua tahun</option></select></label>
+<div id="laporan" aria-live="polite">Memuat laporan…</div>
+</main>
+<div id="slot-footer"></div>
+</body></html>

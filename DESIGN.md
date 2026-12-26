@@ -14,14 +14,14 @@
 ## Implementasi
 - Utamakan CSS pusat dan kelas yang sudah ada; hindari override berlapis.
 - Uji desktop dan HP, fokus keyboard, kontras, loading, error, dan koneksi lambat.
-- Belutmetik satu-satunya panel admin portal; pertahankan noindex dan autentikasi. Jangan membuat halaman admin baru.
+- Belutmetik satu-satunya pusat kendali Super Admin; target domain dan direktori tersendiri. Pertahankan noindex, autentikasi dan URL lama sampai migrasi teruji. Jangan membuat panel admin paralel.
 - Jangan mengubah fungsi, data, atau format cetak saat revisi visual.
 - SEO hanya untuk halaman publik; canonical dan metadata berbagi harus sesuai URL. Jangan memasukkan halaman internal ke sitemap.
 - Build Tailwind lokal harus diuji sebelum CDN dilepas. Ukur performa sebelum dan sesudah.
 
 ## Standar antarmuka aplikasi internal
 
-Berlaku untuk Belutmetik, Kelola Surat dan Kelola BMD. Sumber CSS utama: `web/panel-ui.css` (dimuat pada ketiga aplikasi); kerangka header, sidebar, login dan profil bersama: `web/panel.js`. DASI Guru dikelola di repositori terpisah.
+Berlaku untuk Belutmetik dan keenam aplikasi operasional. Sumber CSS utama: `web/panel-ui.css` (aset bersama lintas frontend); kerangka header, sidebar, login dan profil bersama: `web/panel.js`. DASI Guru dikelola di repositori terpisah.
 
 | Komponen | Standar |
 | --- | --- |
@@ -63,7 +63,7 @@ Berlaku untuk Belutmetik, Kelola Surat dan Kelola BMD. Sumber CSS utama: `web/pa
 
 - Akun pegawai: username opsional jika NIP/NUPTK tersedia, unik tanpa membedakan huruf besar/kecil, 3–30 karakter diawali huruf. Admin menentukan password secara manual (hash, minimal 6 karakter untuk akun pegawai; 8 untuk admin); profil memungkinkan perubahan username dan password sendiri. Pemilih aplikasi di samping profil hanya untuk pemilik beberapa hak akses. Pindah aplikasi membuka URL tujuan dengan autentikasi masing-masing, tanpa menaruh token pada URL. Login menampilkan petunjuk lupa password hubungi admin.
 
-- Pindah aplikasi: simpan perubahan BMD dahulu, server mencabut sesi pribadi lama (termasuk sesi tujuan yang masih aktif), menerbitkan kode acak satu kali berlaku 5 menit, dan tujuan wajib meminta kata sandi serta Turnstile. Kode dibawa melalui fragmen URL, segera dihapus dari URL, tidak mengandung identitas maupun kata sandi. Sesi tidak diteruskan. Akun lain tetap dapat dipilih.
+- Pindah aplikasi: simpan perubahan BMD dahulu, server mencabut hanya sesi asal perangkat yang berpindah (sesi perangkat lain dipertahankan), menerbitkan kode acak satu kali berlaku 5 menit, dan tujuan wajib meminta kata sandi serta Turnstile. Kode dibawa melalui fragmen URL, segera dihapus dari URL, tidak mengandung identitas maupun kata sandi. Sesi tidak diteruskan. Akun lain tetap dapat dipilih.
 
 - Header seluruh panel: Portal sekolah, Segarkan, Aplikasi dan profil memiliki tinggi tepat 44 px, termasuk HP; gunakan token kontrol bersama, bukan tinggi dari padding. Pemilih aplikasi dan profil sejajar.
 - Konfirmasi pindah aplikasi memakai kerangka dua kolom yang sama dengan login awal: identitas sekolah dan aplikasi di kiri, konfirmasi pegawai di kanan tanpa kartu tambahan. Pada HP (<=760 px), branding berada di atas dan konfirmasi di bawah. Bagian konfirmasi hanya berisi nama aplikasi tujuan, avatar, nama dan username pegawai sebagai teks, satu kotak kata sandi, verifikasi keamanan, tombol Lanjutkan, tautan Gunakan akun lain dan petunjuk lupa sandi. Form login biasa hanya tampil jika pengguna memilih akun lain. Jarak 8/16/24 px mengikuti token bersama.
@@ -79,7 +79,7 @@ Berlaku untuk Belutmetik, Kelola Surat dan Kelola BMD. Sumber CSS utama: `web/pa
 - Token diterapkan pada CSS portal, formulir dan panel bersama; CSS lokal Surat/BMD dan utilitas Tailwind masih memerlukan audit lanjutan. Pertahankan warna semantik status dan format cetak.
 - Font baru harus dimuat atau tersedia sebagai font sistem. Naikkan versi referensi aset saat penerbitan tema.
 
-- Login Surat dan BMD wajib memakai akun pegawai dengan hak akses aplikasi, atau kode pindah satu kali disertai kata sandi dan Turnstile. Kunci akses bersama dinonaktifkan pada server termasuk sesi lamanya. Belutmetik tetap memakai autentikasi admin terpisah. Kelola akun dari Belutmetik; kode pindah bukan kunci bersama.
+- Login aplikasi operasional wajib memakai akun pegawai dengan hak akses aplikasi, atau sesi Super Admin operasional terverifikasi melalui alur pindah aman; kode pindah satu kali disertai kata sandi dan Turnstile. Kunci akses bersama dinonaktifkan pada server termasuk sesi lamanya. Belutmetik tetap memakai autentikasi admin terpisah. Kelola akun dari Belutmetik; kode pindah bukan kunci bersama.
 
 ## Pemulihan admin Belutmetik
 - Secret Worker `ADMIN_RESET_KEY` disiapkan dengan nilai nonaktif `DISABLED`. Jika lupa kata sandi admin, pemilik Cloudflare mengedit secret tersebut menjadi kata sandi sementara baru yang unik dan kuat (minimal 12 karakter), lalu deploy. Jangan mengubah `ADMIN_KEY`.
@@ -91,7 +91,28 @@ Berlaku untuk Belutmetik, Kelola Surat dan Kelola BMD. Sumber CSS utama: `web/pa
 
 ## Ekstensi aplikasi dan portal — 26 Desember 2026
 - Tema pusat, panel, ukuran kontrol, profil dan perpindahan aplikasi juga berlaku untuk BOS, Mutu dan area internal Layanan. Akses publik Layanan bukan layar login. Ikon konsisten, label natural, header portal ramping, footer merah dengan aksen emas, foto asli, buku tamu proporsional. Transparansi pada navigasi publik.
-- Belutmetik sidebar kelompok Utama, Konten Website, Data Sekolah, Aplikasi dan Akses, Sistem. Pertahankan seluruh fungsi lama sampai pengganti teruji; Aplikasi Sekolah dan Akun Pegawai menjadi sumber izin. Tidak ada persetujuan publikasi BOS/Mutu oleh admin. Noindex area internal dan jangan masukkan sitemap; halaman publik Layanan dan Transparansi dapat diindeks.
+- Belutmetik sidebar mengikuti SPEC-BELUTMETIK.md: Utama, Data Induk, Aplikasi dan Akses, Keamanan, Sistem. Pertahankan seluruh fungsi lama sampai Humas/Layanan pengganti teruji; Aplikasi Sekolah dan Akun dan Hak Akses menjadi sumber izin. Tidak ada persetujuan publikasi BOS/Mutu oleh admin. Noindex area internal dan jangan masukkan sitemap; halaman publik Layanan dan Transparansi dapat diindeks.
 - Layanan Digital (direktori aplikasi) dibedakan dari Pelayanan Publik. Survei lama dihapus ketika Layanan siap, tanpa redirect sesuai keputusan pemilik. Ringkasan publik tanpa data pribadi, data mentah atau angka ilustrasi.
 
 - Ikon akun kanan atas membuka dropdown dua pilihan: Profil dan Keluar. Profil baru membuka dialog pengaturan akun/sandi; Keluar memakai handler logout asli. Tutup dropdown dengan klik luar/Escape, jangan membuka bersamaan dengan pemilih aplikasi. Berlaku bagi Belutmetik, Surat, BMD dan aplikasi baru. Tidak perlu request API hanya untuk membuka dropdown. Tombol Tutup dialog mengikuti desain kontrol bersama.
+
+## Desain baseline lintas aplikasi
+Menu sesuai SPEC-BELUTMETIK.md dan spesifikasi aplikasi. Akun dan Hak Akses digabung, pilihan Tidak Ada/Pemantau/Pengelola untuk enam aplikasi, tidak ada Belutmetik pada pilihan pegawai. Pemantau melihat laporan tanpa tombol mutasi; server tetap menolak aksi mutasi. Super Admin dapat berpindah ke semua aplikasi dan kembali; menu kembali ke Belutmetik hanya untuk konteks Super Admin terverifikasi. Ikon akun tetap Profil/Keluar, profil bukan popup langsung saat klik ikon. Konfirmasi kembali ke admin menggunakan autentikasi ulang sesuai SPEC-KEAMANAN.md. Log memakai waktu WIB, filter dan paginasi server 25–50. Notifikasi dan kesehatan sistem tanpa polling; tampilkan data aktual atau belum tersedia. Pertahankan ukuran layar, tema dan cetak. Versi cache dan build diselaraskan lintas frontend; verifikasi semua frontend terdampak, bukan hanya tiga Pages lama.
+
+## Login dan perpindahan Super Admin — keputusan final
+Layar login Belutmetik hanya kata sandi dan Turnstile, tanpa input username, OTP atau pengaturan 2FA. Konfirmasi pindah dari Belutmetik ke enam aplikasi, antar aplikasi dalam konteks admin, dan kembali ke Belutmetik menampilkan label identitas Super Admin secara otomatis (dari sesi/kode server, bukan input editable), kata sandi Super Admin, Turnstile, tombol Lanjutkan. Jika kode kedaluwarsa/invalid, kembali melalui jalur login yang sah, jangan memberi akses admin lewat pilihan akun pegawai. Form pegawai, Profil/Keluar, tema dan responsivitas tetap seperti sebelumnya. Identitas internal bukan username baru yang harus dihafal. Rujuk SPEC-KEAMANAN.md.
+
+## Satu sumber tema untuk Belutmetik dan seluruh aplikasi
+Sumber utama konfigurasi desain adalah web/tema-bersama.css (warna utama/gelap/pekat/lembut/garis, font, sidebar, aksen, latar, permukaan, radius, tinggi kontrol, jarak, padding). Aturan komponen bersama berada di web/panel-ui.css; jangan duplikasi sebagai sumber mandiri di aplikasi. Semua tujuh panel memuat URL CSS stabil dari portal; hasil build Belutmetik dan empat panel operasional memiliki fallback lokal yang dihasilkan dari sumber yang sama jika portal tidak tersedia. Surat/BMD memakai URL pusat sebagaimana sebelumnya. Header cache CSS meminta revalidasi tanpa request Worker. Setelah migrasi awal aplikasi, perubahan pada CSS pusat dapat berlaku setelah publikasi portal dan reload panel, tanpa rebuild tujuh frontend selama kontrak aset kompatibel. Perubahan struktur JS/HTML tetap memerlukan build/deploy terkait. Pertahankan warna semantik status dan format cetak; jangan memaksa warna tema pada dokumen resmi. Nilai awal merah dan Inter tetap. Jangan menyimpan token tema di D1/R2 atau melakukan polling. Uji perubahan tema sementara pada tujuh panel, layar HP/desktop, fallback dan cetak sebelum rilis.
+
+## Pengaturan Tampilan melalui Belutmetik
+Menu Pengaturan memiliki Tampilan: dua palet independen (Website dan Aplikasi), masing-masing utama, gelap, pekat, lembut, garis, aksen, latar, font whitelist, radius 4–24 px, pratinjau portal dan panel, konfirmasi penerbitan, kembalikan tema awal. Konfigurasi disimpan sebagai versi independen per cakupan yang diaudit; penerbitan/reset satu cakupan tidak mengubah cakupan lain; CSS publik hanya token aman pada media screen. CSS bawaan statis tetap berlaku jika endpoint gagal. Cache 300 detik tanpa polling; perubahan berlaku setelah reload dan cache kedaluwarsa. Perubahan melalui UI tidak membutuhkan deploy, setelah migrasi awal. Tambahan satu permintaan stylesheet per cache miss, perlu verifikasi kuota; tidak menyimpan aset ke R2.
+
+## Pemisahan tema final
+Website memakai tema Website secara default; setiap aplikasi (termasuk Belutmetik lama dan Layanan publik pada domain Layanan) diberi atribut html data-tema="aplikasi". CSS dasar dan komponen tetap bersama. Satu respons CSS publik memuat selector dua cakupan yang tidak tumpang tindih. D1 menyimpan dua riwayat versi terpisah, editor memuat/menyimpan cakupan eksplisit. Tidak ada tema ketiga atau tema per aplikasi. Perubahan warna status dan format cetak tetap dilarang. Pratinjau lokal tidak mengubah tema halaman sebelum simpan.
+
+## Standar ikon sidebar lintas aplikasi
+Gunakan katalog ikonMenu dan fungsi pnIkonMenu di web/panel.js untuk semua menu statis maupun dinamis. SVG garis 19 × 19 px, viewBox 0 0 24 24, stroke 1.7, round cap/join, fill none, currentColor, aria-hidden dan fokus pada tombol berlabel. Fungsi sama memakai kunci ikon sama, termasuk ringkasan, kalender, berita, pengumuman, data personel, akun, impor, arsip, laporan, cadangan dan pengaturan. Fungsi berbeda memakai simbol yang bermakna; jangan gunakan roda gigi sebagai fallback umum, emoji, gambar raster atau pustaka eksternal. Menu baru wajib menambah kunci/mapping katalog sebelum dirilis. Uji satu ikon per tombol, ukuran, kontras, aktif/hover, HP dan desktop. Jangan mengubah format cetak.
+
+## Bahasa antarmuka dan editorial
+Rujukan: EYD Edisi V (https://ejaan.kemendikdasmen.go.id/) dan KBBI Daring (https://kbbi.kemdikbud.go.id/). Gunakan istilah baku yang sama untuk fungsi yang sama di portal dan panel. Judul/menu menggunakan kapitalisasi wajar sesuai kaidah, kalimat bantuan dan notifikasi memakai kapitalisasi kalimat. Tombol berupa kata kerja jelas, pesan kesalahan menjelaskan masalah dan tindakan berikutnya tanpa jargon atau menyalahkan pengguna. Pertahankan nama resmi sekolah, dokumen, aplikasi dan platform; jangan menerjemahkan identifier internal. Pemeriksaan mencakup teks dinamis dan hasil cetak, bukan HTML saja. Target penerimaan: tidak ada temuan bahasa terbuka pada daftar pemeriksaan yang telah ditinjau.

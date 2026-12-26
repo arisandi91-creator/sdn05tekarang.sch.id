@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="id" data-tema="aplikasi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>@nama · SDN 05 Tekarang</title>
+    <script src="jembatan.js" data-scope="@scope"></script>
+    <link rel="stylesheet" media="screen" href="https://sdn05tekarang.sch.id/tema-bersama.css" onerror="this.onerror=null;this.href='tema-bersama.css'">
+    <link rel="stylesheet" media="screen" href="https://sdn05tekarang.sch.id/panel-ui.css" onerror="this.onerror=null;this.href='panel-ui.css'">
+    <style>
+      body {
+        margin: 0;
+        font:
+          15px/1.6 var(--font-tema, Inter, system-ui, sans-serif);
+        color: #1e293b;
+        background: #f8fafc;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      main {
+        padding: clamp(12px, 3vw, 36px);
+        overflow-wrap: anywhere;
+      }
+      main article,
+      main form {
+        padding: 1rem;
+        background: white;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        margin: 1rem 0;
+      }
+      main label {
+        display: block;
+        margin: 0.7rem 0;
+        font-weight: 600;
+      }
+      main input:not([type='checkbox']),
+      main textarea,
+      main select {
+        display: block;
+        border: 1px solid #cbd5e1;
+        padding: 10px;
+        border-radius: 8px;
+        width: 100%;
+        font: inherit;
+      }
+      main textarea {
+        min-height: 100px;
+      }
+      button {
+        cursor: pointer;
+        font: inherit;
+      }
+      main button,
+      #buka {
+        border: 0;
+        border-radius: 8px;
+        background: var(--tema, #991b1b);
+        color: white;
+        padding: 0.55rem 0.95rem;
+        margin: 0.3rem;
+      }
+      button:disabled {
+        opacity: 0.6;
+      }
+      #kmsg,
+      [role='alert'] {
+        color: #991b1b;
+      }
+      #kunci {
+        background: white;
+      }
+      @media print {
+        button,
+        form,
+        .pn-pita,
+        .pn-atas,
+        .pn-sisi,
+        #kunci {
+          display: none !important;
+        }
+        body {
+          background: white;
+          color: black;
+        }
+        main {
+          padding: 0;
+        }
+        main article {
+          border: none;
+        }
+        main h1:before {
+          content: 'SDN 05 Tekarang · ';
+        }
+      }
+    </style>
+  </head>
+  <body data-tugas="@scope">
+    <header><span id="sync"></span><button id="keluar">Keluar</button></header>
+    <nav></nav>
+    <main inert></main>
+    <div id="kunci">
+      <form>
+        <div>Akses Internal Sekolah</div>
+        <h1>@nama</h1>
+        <p>Masuk dengan akun pegawai.</p>
+        <label for="login-nip">Nama pengguna / NIP / NUPTK</label
+        ><input id="login-nip" autocomplete="username" autocapitalize="none" />
+        <label for="kpin">Kata sandi</label
+        ><input type="password" id="kpin" autocomplete="current-password" />
+        <div id="widget"></div>
+        <button id="buka">Masuk →</button>
+        <p id="kmsg" role="status"></p>
+      </form>
+    </div>
+    <script src="akses.js"></script>
+    <script src="panel.js"></script>
+    <!--deps-->
+    <script type="module" src="panel-tugas.js"></script>
+  </body>
+</html>

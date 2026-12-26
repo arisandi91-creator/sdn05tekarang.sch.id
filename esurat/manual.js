@@ -26,10 +26,10 @@
       <pre id="hasil-manual" class="text-xs font-bold whitespace-pre-wrap"></pre>
     </form>
     <form id="form-scan" class="${kartu}">
-      <h2 class="text-lg font-extrabold">Unggah scan yang sudah ditandatangani</h2>
-      <label class="${judul}">Surat tanpa scan<select name="id" id="pilih-scan" required class="input-baku"></select></label>
-      <label class="${judul}">File (PDF/JPG/PNG)<input type="file" id="file-scan" accept=".pdf,image/*" required class="input-baku"></label>
-      <button class="${merah}">Unggah scan</button>
+      <h2 class="text-lg font-extrabold">Unggah hasil pindai surat yang telah ditandatangani</h2>
+      <label class="${judul}">Surat tanpa hasil pindai<select name="id" id="pilih-scan" required class="input-baku"></select></label>
+      <label class="${judul}">Berkas (PDF/JPG/PNG)<input type="file" id="file-scan" accept=".pdf,image/*" required class="input-baku"></label>
+      <button class="${merah}">Unggah hasil pindai</button>
     </form>
   </div></section>`);
 
@@ -68,12 +68,12 @@
   q('form-scan').onsubmit = e => {
     e.preventDefault();
     const file = q('file-scan').files[0];
-    proses('Mengunggah scan...', async () => {
+    proses('Mengunggah hasil pindai…', async () => {
       const f = await bacaFileBase64(q('file-scan'));
       await kirim({ ...f, action: 'es_scan', id: q('pilih-scan').value });
       q('pilih-scan').selectedOptions[0]?.remove();
       q('file-scan').value = '';
-      tampilAlert('Scan tersimpan.', 'sukses');
+      tampilAlert('Hasil pindai tersimpan.', 'sukses');
     });
   };
 
@@ -113,11 +113,11 @@
             if (v === null) return;
             baru[k] = v;
           }
-          proses('Menyimpan...', () => kirim({ action: 'es_ubah', tabel, id: r.id, data: baru }));
+          proses('Menyimpan...', () => kirim({ action: 'es_ubah', tabel, id: r.id, versiData: r.versiData, data: baru }));
         }], ['🗑️', 'Hapus', () => {
           const label = teks(r.Nomor_Surat || r.No_Agenda || r.Kode_Arsip);
           if (confirm('Hapus ' + label + '? Data di database ikut terhapus dan tidak bisa dikembalikan.'))
-            proses('Menghapus...', () => kirim({ action: 'es_hapus', tabel, id: r.id }));
+            proses('Menghapus...', () => kirim({ action: 'es_hapus', tabel, id: r.id, versiData: r.versiData }));
         }]].forEach(([ikon, judulTombol, aksiTombol]) => {
           const b = document.createElement('button');
           b.type = 'button';

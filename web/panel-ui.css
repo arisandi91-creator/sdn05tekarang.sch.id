@@ -1,14 +1,14 @@
 @media screen {
   :root {
     --ui-label-gap: 8px;
-    --ui-field-gap: 16px;
+    --ui-field-gap: var(--panel-jarak,16px);
     --ui-section-gap: 24px;
     --ui-action-gap: 8px;
-    --ui-control-height: 44px;
+    --ui-control-height: var(--panel-tinggi-kontrol,44px);
     --ui-action-height: 36px;
-    --ui-radius: 10px;
-    --ui-card-radius: 12px;
-    --ui-card-padding: 20px;
+    --ui-radius: var(--panel-radius,10px);
+    --ui-card-radius: var(--panel-radius-kartu,12px);
+    --ui-card-padding: var(--panel-padding-kartu,20px);
     --ui-font: var(--font-tema,Inter,system-ui,sans-serif);
   }
 
@@ -46,7 +46,7 @@
   body.pn-admin :is(.pn-isi, .modal-isi, .pn-profil) :is(input:not([type=checkbox]):not([type=radio]),select,textarea):focus-visible {
     outline: none;
     border-color: var(--warna-gelap,#991b1b);
-    box-shadow: 0 0 0 3px #991b1b18;
+    box-shadow: 0 0 0 3px color-mix(in srgb,var(--warna-gelap,#991b1b) 10%,transparent);
   }
   body.pn-admin :is(.pn-isi, .modal-isi, .pn-profil) input[readonly] {
     background: #f1f5f9;
@@ -199,7 +199,7 @@
   body.pn-admin .pn-profil label { margin:0; }
 
   @media(max-width:640px) {
-    :root { --ui-card-padding:16px; }
+    :root { --ui-card-padding:var(--panel-padding-kartu-hp,16px); }
     #dash .panel-tab :is(.grid-2,.data-name-grid),
     #dash .panel-tab #app-form .grid-2,
     #dash .panel-tab #form-umum .grid-2,
@@ -270,4 +270,19 @@
   body.pn-admin .pn-masuk .pn-form :is(label[for="login-nip"],label[for="kpin"],label[for="input-pin-sekolah"],label[for="pw"]){margin:0 0 var(--ui-label-gap,8px)!important}
   body.pn-admin .pn-masuk .pn-form .pn-lupa{margin:var(--ui-field-gap,16px) 0 0!important}
   body.pn-admin .pn-masuk .pn-form .pn-konfirmasi-lain{margin:var(--ui-field-gap,16px) 0 0!important}
+}
+
+/* Satu kontrak visual layar semua panel. Format cetak dan warna semantik tetap lokal. */
+@media screen {
+  body.pn-admin .pn-sisi, #dash .pn-sisi { width:var(--panel-lebar-sidebar,238px); background:var(--panel-sidebar,var(--warna-gelap,#991b1b)); border-right-color:var(--panel-aksen,#d4a72c); }
+  body.pn-admin .pn-menu, #dash .pn-menu { scrollbar-color:var(--panel-scrollbar,var(--warna-garis,#fecaca)) transparent; }
+  body.pn-admin .pn-menu .pn-kategori, #dash .pn-menu .pn-kategori { color:var(--panel-aksen-teks,#f6dca3); }
+  body.pn-admin .pn-menu button:is(.aktif,.bg-tema,.on), #dash .pn-menu button[data-tab].aktif { box-shadow:inset 3px 0 var(--panel-aksen-aktif,#f0c766); }
+  body.pn-admin .pn-isi, #dash .pn-isi { background:var(--panel-latar,#f8fafc); color:var(--panel-teks,#1e293b); }
+  body.pn-admin .pn-atas { background:var(--panel-permukaan,#fff); border-bottom-color:var(--panel-garis,#e2e8f0); }
+  body.pn-admin .pn-pita, body.pn-admin .pn-merek { border-color:var(--panel-aksen-terang,#fbbf24); }
+  body.pn-admin .pn-isi :is(button,a):focus-visible { outline-color:var(--panel-aksen,#d4a72c); }
+  body.pn-admin[data-tugas] main :is(article,form) { background:var(--panel-permukaan,#fff); border-color:var(--panel-garis,#e2e8f0); border-radius:var(--ui-card-radius); padding:var(--ui-card-padding); }
+  body.pn-admin[data-tugas] main :is(input:not([type=checkbox]):not([type=radio]),select,textarea,button) { border-radius:var(--ui-radius); min-height:var(--ui-control-height); }
+  @media(max-width:900px){body.pn-admin .pn-badan.buka .pn-sisi,#dash .pn-badan.buka .pn-sisi{width:100%}}
 }

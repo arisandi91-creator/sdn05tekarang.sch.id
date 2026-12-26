@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="id" data-tema="aplikasi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Pelayanan Publik · SDN 05 Tekarang</title>
+    <link rel="stylesheet" media="screen" href="https://sdn05tekarang.sch.id/tema-bersama.css" onerror="this.onerror=null;this.href='tema-bersama.css'">
+    <style>
+      body {
+        font:
+          16px/1.55 Inter,
+          system-ui,
+          sans-serif;
+        margin: 0;
+        background: #f8fafc;
+        color: #1e293b;
+      }
+      header {
+        background: var(--tema, #991b1b);
+        color: white;
+        padding: 1rem;
+      }
+      main,
+      nav {
+        max-width: 48rem;
+        margin: auto;
+        padding: 0 1rem;
+      }
+      nav {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 1rem;
+      }
+      nav a {
+        color: white;
+      }
+      nav img {
+        width: 46px;
+      }
+      fieldset,
+      article {
+        background: white;
+        padding: 1rem;
+        margin: 1rem 0;
+        border-radius: 12px;
+        border: 1px solid #cbd5e1;
+        min-width: 0;
+      }
+      legend {
+        font-weight: 600;
+        max-width: 100%;
+      }
+      label {
+        display: block;
+        padding: 0.4rem 0;
+      }
+      textarea,
+      select,
+      button {
+        max-width: 100%;
+        padding: 0.7rem;
+        border: 1px solid #cbd5e1;
+        border-radius: 8px;
+        font: inherit;
+      }
+      textarea {
+        box-sizing: border-box;
+        width: 100%;
+      }
+      button {
+        color: white;
+        background: var(--tema, #991b1b);
+        cursor: pointer;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <nav>
+        <img src="https://sdn05tekarang.sch.id/img/logo.webp" alt="" /><strong>SDN 05 Tekarang</strong
+        ><a href="https://sdn05tekarang.sch.id/">Portal</a><a href="petugas.html">Petugas</a>
+      </nav>
+    </header>
+    <main>
+      <h1>Pelayanan Publik</h1>
+      <a href="https://sdn05tekarang.sch.id/pengaduan.html">Pengaduan</a> ·
+      <a href="https://sdn05tekarang.sch.id/kontak.html">Kontak sekolah</a>
+      <section id="standar"></section>
+      <h2>Survei Kepuasan Masyarakat</h2>
+      <div id="isi"></div>
+      <p id="pesan" role="status">Memuat status survei…</p>
+      <section id="hasil"></section>
+    </main>
+    <script type="module" src="publik.mjs"></script>
+  </body>
+</html>

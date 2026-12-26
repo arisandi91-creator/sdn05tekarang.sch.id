@@ -24,8 +24,8 @@
   <link rel="stylesheet" href="tailwind-portal.css">
   <link rel="stylesheet" href="tema.css?v=10">
 
-  <script src="data-sekolah.js?v=8"></script>
-  <script src="layout.js?v=10" defer></script>
+  <script src="data-sekolah.js?v=10"></script>
+  <script src="layout.js?v=12" defer></script>
 </head>
 <body data-halaman="kontak" class="min-h-screen flex flex-col">
 
@@ -131,8 +131,9 @@
       if (!d) return;
 
       const isi = (id, teks) => { const el = document.getElementById(id); if (el && teks) el.textContent = teks; };
-      const aturLink = (id, href) => { const el = document.getElementById(id); if (el && href) el.href = href; };
+      const aturLink = (id, href) => { const el = document.getElementById(id); if(el){el.hidden=!href;if(href)el.href=href;else el.removeAttribute('href');} };
 
+      const tampilKontak = () => {
       isi('kontak-alamat', d.alamat);
       isi('kontak-koordinat', `Koordinat Dapodik: ${d.koordinat} (Tekarang, Sambas)`);
 
@@ -147,6 +148,8 @@
         iframeMaps.src = d.embedMaps;
       }
 
+      };
+      tampilKontak();window.muatDataPortal().then(tampilKontak);
       const wadahJam = document.getElementById('kontak-jam');
       if (wadahJam && Array.isArray(d.jamOperasional)) {
         wadahJam.innerHTML = d.jamOperasional.map(baris => `<div>${baris}</div>`).join('');

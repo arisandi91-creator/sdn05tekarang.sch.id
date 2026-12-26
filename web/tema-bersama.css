@@ -1,4 +1,4 @@
-
+@import url("https://sdn05-api.arisandi91.workers.dev/?action=tema_css") screen;
 :root {
   /* Token tema layar yang dapat disesuaikan. */
   --warna-utama: #b91c1c;
@@ -12,17 +12,37 @@
   --tema-lembut: var(--warna-lembut);
   --tema-aksen: #d97706;
   --tema-latar: #f1f5f9;
+  /* Tampilan panel: ubah di sini, bukan di setiap aplikasi. */
+  --panel-sidebar: color-mix(in srgb, var(--warna-gelap) 90%, var(--warna-pekat));
+  --panel-aksen: #d4a72c;
+  --panel-aksen-terang: #fbbf24;
+  --panel-aksen-teks: #f6dca3;
+  --panel-aksen-aktif: #f0c766;
+  --panel-scrollbar: var(--warna-garis);
+  --panel-latar: #f8fafc;
+  --panel-permukaan: #ffffff;
+  --panel-teks: #1e293b;
+  --panel-garis: #e2e8f0;
+  --panel-lebar-sidebar: 238px;
+  --panel-radius: 10px;
+  --panel-radius-kartu: 12px;
+  --panel-tinggi-kontrol: 44px;
+  --panel-jarak: 16px;
+  --panel-padding-kartu: 20px;
+  --panel-padding-kartu-hp: 16px;
   
   --m: var(--tema);
   --mg: var(--warna-pekat);
   --ml: var(--tema-lembut);
   --e: var(--tema-aksen);
 }
-body { font-family: var(--font-tema) !important; background-color: var(--tema-latar) !important; }
-.bg-tema, .pita { background-color: var(--tema) !important; }
-.hover-bg-tema-gelap:hover { background-color: var(--tema-gelap) !important; }
-.text-tema { color: var(--tema) !important; }
-.border-tema { border-color: var(--tema) !important; }
-.bg-tema-lembut { background-color: var(--tema-lembut) !important; }
-nav button.on { background: var(--tema) !important; }
-.a { background: var(--tema) !important; }
+@media screen {
+  body { font-family: var(--font-tema) !important; background-color: var(--tema-latar) !important; }
+  .bg-tema, .pita { background-color: var(--tema) !important; }
+  .hover-bg-tema-gelap:hover { background-color: var(--tema-gelap) !important; }
+  .text-tema { color: var(--tema) !important; }
+  .border-tema { border-color: var(--tema) !important; }
+  .bg-tema-lembut { background-color: var(--tema-lembut) !important; }
+  nav button.on { background: var(--tema) !important; }
+  .a { background: var(--tema) !important; }
+}

@@ -27,8 +27,8 @@
   <link rel="stylesheet" href="tailwind-beranda.css">
   <link rel="stylesheet" href="tema.css?v=10">
 
-  <script src="data-sekolah.js?v=8" defer></script>
-  <script src="layout.js?v=10" defer></script>
+  <script src="data-sekolah.js?v=10" defer></script>
+  <script src="layout.js?v=12" defer></script>
   <script src="app.js?v=5" defer></script>
 
   <style>
@@ -81,7 +81,7 @@
     @media(prefers-reduced-motion:reduce){ body[data-halaman="beranda"] *,body[data-halaman="beranda"] *::before,body[data-halaman="beranda"] *::after{scroll-behavior:auto!important;transition:none!important;animation:none!important;} }
   </style>
 <style>
-body[data-halaman="beranda"]{--tema:var(--warna-utama);--tema-gelap:var(--warna-gelap);--tema-latar:#fff;--gradasi-footer:var(--warna-utama);--gradasi-visi:var(--warna-utama)}
+body[data-halaman="beranda"]{--tema:var(--warna-utama);--tema-gelap:var(--warna-gelap);--tema-latar:var(--panel-latar,#f8fafc);--gradasi-footer:var(--warna-utama);--gradasi-visi:var(--warna-utama)}
 .school-hero{position:relative;isolation:isolate;min-height:clamp(300px,calc(100svh - 110px),480px);display:flex;align-items:flex-end;background:var(--warna-pekat);overflow:hidden}
 .school-hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
 .school-hero:after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#190c0cbd,transparent 85%);z-index:-1}
@@ -105,7 +105,7 @@ body[data-halaman="beranda"] #beranda-visi{font-family:var(--font-tema);font-siz
 
       <div class="school-hero">
         <img id="hero-gambar" src="gedung.webp" alt="Gedung sekolah" width="800" height="600" fetchpriority="high" decoding="async">
-        <div id="slider-kontrol" hidden style="position:absolute;right:20px;bottom:20px;display:flex;gap:8px;z-index:2"><button type="button" id="slide-prev" aria-label="Foto sebelumnya">‹</button><button type="button" id="slide-next" aria-label="Foto berikutnya">›</button><button type="button" id="slide-pause" aria-label="Jeda slider">Ⅱ</button></div>
+        <div id="slider-kontrol" hidden style="position:absolute;right:20px;bottom:20px;display:flex;gap:8px;z-index:2"><button type="button" id="slide-prev" aria-label="Foto sebelumnya">‹</button><button type="button" id="slide-next" aria-label="Foto berikutnya">›</button><button type="button" id="slide-pause" aria-label="Jeda tayangan foto">Ⅱ</button></div>
         <div id="hero-placeholder" class="hidden"></div>
         <div class="school-welcome"><h1 id="hero-judul">Selamat datang!</h1><a href="profil.html">Mengenal sekolah →</a></div>
       </div>
@@ -176,7 +176,7 @@ body[data-halaman="beranda"] #beranda-visi{font-family:var(--font-tema);font-siz
             </div>
 
             <p class="text-xs text-slate-600 mt-3 text-center">
-              Jika linimasa tidak tampil di browser, buka langsung <a id="link-fb-bawah" href="https://www.facebook.com/sdn05tekarang" target="_blank" rel="noopener" class="text-tema font-semibold underline">Halaman Facebook SDN 05 Tekarang</a>.
+              Jika linimasa tidak tampil di peramban, buka langsung <a id="link-fb-bawah" href="https://www.facebook.com/sdn05tekarang" target="_blank" rel="noopener" class="text-tema font-semibold underline">Halaman Facebook SDN 05 Tekarang</a>.
             </p>
           </div>
 
@@ -648,6 +648,14 @@ body[data-halaman="beranda"] #beranda-visi{font-family:var(--font-tema);font-siz
         isi('hero-lokasi-foto', d.lokasiSingkat);
         isi('hero-akreditasi', `Akreditasi ${d.nilaiAkreditasi}`);
         isi('beranda-visi', `“${d.visi}”`);
+        window.muatDataPortal().then(d => {
+          isi('hero-lokasi-foto', d.lokasiSingkat);
+          isi('hero-akreditasi', `Akreditasi ${d.nilaiAkreditasi}`);
+          isi('beranda-visi', `“${d.visi}”`);
+          isi('beranda-npsn', d.npsn);
+          isi('beranda-akreditasi', `Peringkat ${d.nilaiAkreditasi}`);
+          isi('beranda-tahun', d.tahunBerdiri);
+        });
         isi('beranda-npsn', d.npsn);
         isi('beranda-kepsek', d.kepalaSekolah);
         isi('beranda-akreditasi', `Peringkat ${d.nilaiAkreditasi}`);
@@ -715,7 +723,7 @@ document.addEventListener('DOMContentLoaded', async()=>{
     const jeda=document.getElementById('slide-pause');
     function perbaruiJeda(){
       jeda.textContent=paused?'▶':'Ⅱ';
-      jeda.setAttribute('aria-label',paused?'Lanjutkan slider':'Jeda slider');
+      jeda.setAttribute('aria-label',paused?'Lanjutkan tayangan foto':'Jeda tayangan foto');
     }
     jeda.onclick=()=>{paused=!paused;perbaruiJeda();};
     perbaruiJeda();

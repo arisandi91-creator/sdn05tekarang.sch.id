@@ -133,7 +133,7 @@ window.hariIniSekolah = () => new Date(tanggalWIB.format(Date.now()) + 'T12:00:0
 // Cache hanya data publik; tidak menyimpan sesi, token, atau respons admin.
 window.ambilDataPublik = (() => {
   const aktif = new Map();
-  const durasi = { aplikasi: 300000, pengumuman_list: 60000, kalender_list: 180000, slider_list: 300000, berita_list: 60000, berita_terbaru: 60000 };
+  const durasi = { aplikasi: 300000, pengumuman_list: 60000, kalender_list: 180000, slider_list: 300000, berita_list: 60000, berita_terbaru: 60000, visi_misi: 300000, data_portal: 300000 };
   return function (jenis, paksaSegar = false) {
     if (!Object.prototype.hasOwnProperty.call(durasi, jenis)) return Promise.reject(Error('Jenis data tidak didukung.'));
     const url = new URL(window.DATA_SEKOLAH.apiLink);
@@ -142,7 +142,7 @@ window.ambilDataPublik = (() => {
       url.searchParams.set('limit', '3');
     } else if (jenis !== 'aplikasi') url.searchParams.set('action', jenis);
     const key = 'sdn05_publik_v1:' + url.href;
-    const valid = data => jenis === 'aplikasi' ? Array.isArray(data) : data && data.ok === true && Array.isArray(data.data);
+    const valid = data => jenis === 'aplikasi' ? Array.isArray(data) : data && data.ok === true && (jenis === 'data_portal' ? (data.data && Object.hasOwn(data.data, 'profil') && Object.hasOwn(data.data, 'visiMisi')) : jenis === 'visi_misi' ? (data.data === null || (typeof data.data?.visi === 'string' && data.data.visi.trim() && Array.isArray(data.data.misi) && data.data.misi.length > 0 && data.data.misi.every(x => typeof x === 'string' && x.trim()))) : Array.isArray(data.data));
     if (aktif.has(key)) return aktif.get(key);
     try {
       const c = !paksaSegar && JSON.parse(sessionStorage.getItem(key) || 'null');
@@ -167,4 +167,26 @@ window.ambilDataPublik = (() => {
     task.then(() => aktif.delete(key), () => aktif.delete(key));
     return task;
   };
+})();
+
+// Satu permintaan per halaman, berbagi cache sesi lintas halaman.
+window.muatDataPortal = (() => {
+  let tugas;
+  const teks = ['namaSekolah','subjudul','lokasiSingkat','npsn','jenjangStatus','nilaiAkreditasi','skPendirian','tahunBerdiri','infrastruktur','alamat','koordinat','motto','handleFacebook','handleInstagram','handleYouTube'];
+  const hosts = {linkFacebook:['facebook.com','www.facebook.com'],linkInstagram:['instagram.com','www.instagram.com'],linkYouTube:['youtube.com','www.youtube.com'],linkMaps:['www.google.com'],embedMaps:['maps.google.com'],linkDapodik:['dapo.kemendikdasmen.go.id']};
+  const aman = (v, daftar) => {
+    if(v === '') return true;
+    try { const u = new URL(v); return u.protocol === 'https:' && daftar.includes(u.hostname) && !u.username && !u.password && !u.port; } catch { return false; }
+  };
+  return () => tugas ||= window.ambilDataPublik('data_portal').then(r => {
+    const d=window.DATA_SEKOLAH, p=r.data.profil, v=r.data.visiMisi;
+    if(p && teks.every(k=>typeof p[k]==='string') && Object.entries(hosts).every(([k,h])=>typeof p[k]==='string'&&aman(p[k],h)) && Array.isArray(p.sarpras) && p.sarpras.every(x=>x&&typeof x.nama==='string'&&Number.isSafeInteger(x.jumlah)&&x.jumlah>=0&&typeof x.satuan==='string')){
+      for(const k of [...teks,...Object.keys(hosts)])d[k]=p[k];
+      d.sarpras=p.sarpras.map(({nama,jumlah,satuan})=>({nama,jumlah,satuan}));
+    }
+    if(v && typeof v.visi==='string' && v.visi.trim() && Array.isArray(v.misi) && v.misi.length && v.misi.every(x=>typeof x==='string'&&x.trim())){
+      d.visi=v.visi;d.misi=v.misi.slice();
+    }
+    return d;
+  }).catch(()=>window.DATA_SEKOLAH);
 })();

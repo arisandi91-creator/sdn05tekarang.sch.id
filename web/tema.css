@@ -1,4 +1,4 @@
-@import url("tema-bersama.css?v=7");
+@import url("tema-bersama.css");
 
 :root {
   
@@ -129,16 +129,16 @@ body[data-halaman="profil"] main .text-slate-400,body[data-halaman="kontak"] mai
  body[data-halaman="berita"] #wadah-daftar-berita { grid-template-columns:repeat(2,minmax(0,1fr)); }
 }
 
-body[data-halaman]{--tema:var(--warna-utama,#b91c1c);--tema-gelap:var(--warna-gelap,#991b1b);--tema-latar:#f8fafc;--latar-halaman:#f8fafc;--teks-utama:#1f2937;--gradasi-footer:var(--warna-utama,#b91c1c);--gradasi-visi:#fff5f5}
+body[data-halaman]{--tema:var(--warna-utama,#b91c1c);--tema-gelap:var(--warna-gelap,#991b1b);--tema-latar:var(--panel-latar,#f8fafc);--latar-halaman:var(--panel-latar,#f8fafc);--teks-utama:#1f2937;--gradasi-footer:var(--warna-utama,#b91c1c);--gradasi-visi:var(--warna-lembut,#fff5f5)}
 body[data-halaman] main h1{font-family:var(--font-tema,Inter,system-ui,sans-serif);font-weight:800;letter-spacing:-.035em}
 body[data-halaman] main h2{font-weight:750;letter-spacing:-.025em}
-body[data-halaman] main .rounded-2xl{border-radius:12px}body[data-halaman] main .rounded-xl{border-radius:8px}
-body[data-halaman] #main-header{border-bottom:2px solid #d4a72c}
+body[data-halaman] main .rounded-2xl{border-radius:var(--panel-radius-kartu,12px)}body[data-halaman] main .rounded-xl{border-radius:var(--panel-radius,10px)}
+body[data-halaman] #main-header{border-bottom:2px solid var(--panel-aksen,#d4a72c)}
 body[data-halaman] #main-header nav a{font-size:13px;padding:8px 9px;white-space:nowrap}
 body[data-halaman] #main-header nav a.bg-tema{color:var(--warna-utama,#b91c1c);border-bottom-color:var(--warna-utama,#b91c1c)}
 body[data-halaman] #main-header button{border-radius:8px}
 body[data-halaman] #menu-mobile a{min-height:44px;border-radius:6px}
-body[data-halaman] #slot-footer footer,body[data-halaman] footer.bg-footer-tema{background:var(--warna-utama,#b91c1c);border-top-color:#d4a72c}
+body[data-halaman] #slot-footer footer,body[data-halaman] footer.bg-footer-tema{background:var(--warna-utama,#b91c1c);border-top-color:var(--panel-aksen,#d4a72c)}
 body[data-halaman] main a.group{transition:background-color .18s,border-color .18s,box-shadow .18s}
 body[data-halaman] main a.group:hover{box-shadow:0 5px 18px #0f172a0d}
 body[data-halaman] main img{max-width:100%}
