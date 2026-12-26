@@ -502,17 +502,20 @@ async function bmd(b) {
   const ttd = JSON.parse(await setelan('bmd_ttd') || 'null');
   if (b.aksi === 'muat') return { rev, barang, ttd };
   if (b.aksi !== 'simpan' || !Array.isArray(b.barang)) return { error: 'Perintah tidak dikenali.' };
-  if (Number(b.rev) !== rev) return { error: 'Data di database sudah berubah dari perangkat lain. Buka Pengaturan lalu ambil data terbaru.' };
+  if (Number(b.rev) !== rev) return { error: 'Data di database sudah berubah dari perangkat lain. Simpan cadangan perubahan lokal sebelum memuat ulang.' };
   if (!b.barang.length && barang.length > 1) return { error: 'Penyimpanan ditolak karena akan mengosongkan semua barang.' };
   if (b.barang.length > 3000) return { error: 'Terlalu banyak barang.' };
-  await simpanSetelan('bmd_cadangan', JSON.stringify(barang));
-  await db.batch([
-    db.prepare('DELETE FROM bmd_barang'),
-    ...b.barang.map(x => db.prepare('INSERT INTO bmd_barang (kib, kode, nama, jumlah, harga, tanggal, isi) VALUES (?, ?, ?, ?, ?, ?, ?)')
-      .bind(...[x.j, x.aset, x.nama, x.jumlah, x.harga, x.tgl].map(v => String(v ?? '')), JSON.stringify(x))),
-    db.prepare('INSERT OR REPLACE INTO setelan VALUES (?, ?)').bind('bmd_ttd', JSON.stringify(b.ttd ?? null)),
-    db.prepare('INSERT OR REPLACE INTO setelan VALUES (?, ?)').bind('bmd_rev', String(rev + 1))
+  const guard = "COALESCE((SELECT v FROM setelan WHERE k='bmd_rev'),'0')=?";
+  const expected = String(rev);
+  const hasil = await db.batch([
+    db.prepare("INSERT OR REPLACE INTO setelan(k,v) SELECT 'bmd_cadangan',? WHERE "+guard).bind(JSON.stringify(barang),expected),
+    db.prepare('DELETE FROM bmd_barang WHERE '+guard).bind(expected),
+    ...b.barang.map(x => db.prepare('INSERT INTO bmd_barang (kib, kode, nama, jumlah, harga, tanggal, isi) SELECT ?, ?, ?, ?, ?, ?, ? WHERE '+guard)
+      .bind(...[x.j, x.aset, x.nama, x.jumlah, x.harga, x.tgl].map(v => String(v ?? '')), JSON.stringify(x),expected)),
+    db.prepare("INSERT OR REPLACE INTO setelan(k,v) SELECT 'bmd_ttd',? WHERE "+guard).bind(JSON.stringify(b.ttd ?? null),expected),
+    db.prepare("INSERT OR REPLACE INTO setelan(k,v) SELECT 'bmd_rev',? WHERE "+guard).bind(String(rev + 1),expected)
   ]);
+  if(!hasil[hasil.length-1]?.meta?.changes)return {error:'Data di database sudah berubah dari perangkat lain. Simpan cadangan perubahan lokal sebelum memuat ulang.'};
   return { rev: rev + 1 };
 }
 
