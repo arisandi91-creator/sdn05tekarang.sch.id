@@ -472,6 +472,7 @@ async function aksi(b, asal) {
     return { ok: true, data: b.tabel === 'kalender' ? urutTanggal(l) : l, koreksi_hijriah: koreksi };
   }
   if (a === 'admin_update') {
+    if(b.tabel==='berita')return gagal('Gunakan formulir berita dengan versi data.');
     const r = K[b.tabel] && await ambil(b.tabel, b.id);
     if (!r) return gagal('Baris data tidak ditemukan.');
     for (const k of K[b.tabel].split(' ')) if (b.update?.[k] !== undefined) r[k] = String(b.update[k]);
@@ -481,7 +482,9 @@ async function aksi(b, asal) {
     return { ok: true, email_terkirim: terkirim };
   }
   if (['admin_simpan_berita', 'admin_simpan_kalender', 'admin_simpan_pengumuman'].includes(a)) {
-    const t = a.slice(13), d = b.data || {}, lama = d.id && await ambil(t, d.id);
+    const t = a.slice(13), d = b.data || {}, row = d.id && (await semua('SELECT * FROM '+t+' WHERE id=?',String(d.id)))[0], lama = row && Object.fromEntries(Object.entries(row).map(([k,v])=>[k,v??'']));
+    const konflik=()=>({ok:false,kode:'KONFLIK_VERSI',error:'Data berubah. Muat ulang daftar sebelum menyimpan kembali.'});
+    if(t==='berita'&&d.id&&(!row||b.versi!==await sha(JSON.stringify(row))))return konflik();
     if(d.id&&!lama)return gagal('Data tidak ditemukan. Muat ulang.');
     const r = { id: lama?.id || crypto.randomUUID(), created_at: lama?.created_at || waktu(), ...saring(t, d) };
     if (t === 'berita') {
@@ -506,10 +509,10 @@ async function aksi(b, asal) {
       if (r.tanggal_selesai < r.tanggal_mulai) return gagal('Tanggal selesai tidak boleh sebelum tanggal mulai.');
     }
     const [hasil]=await db.batch([
-      sisipBaris(t,r,'timpa',guardMediaAdmin,await argsMediaAdmin()),
+      t==='berita'&&row ? db.prepare('UPDATE berita SET '+kolomD1(t).slice(1).map(k=>k+'=?').join(',')+' WHERE '+Object.keys(row).map(k=>k+' IS ?').join(' AND ')+' AND '+guardMediaAdmin).bind(...kolomD1(t).slice(1).map(k=>String(r[k]??'')),...Object.values(row),...await argsMediaAdmin()) : sisipBaris(t,r,'timpa',guardMediaAdmin,await argsMediaAdmin()),
       audit(db,admin,'admin','simpan_'+t,r.id,'berhasil',true)
     ]);
-    if(!hasil.meta.changes)return tolakMediaAdmin(t==='berita'&&String(d.gambar||'').startsWith('data:image/')?r.gambar:'');
+    if(!hasil.meta.changes){await tolakMediaAdmin(t==='berita'&&String(d.gambar||'').startsWith('data:image/')?r.gambar:'');return t==='berita'&&row?konflik():gagal('Sesi berakhir. Masuk kembali.');}
     return { ok: true, id: r.id, mode: lama ? 'edit' : 'baru' };
   }
   if (['admin_hapus_berita', 'admin_hapus_kalender', 'admin_hapus_pengumuman'].includes(a)) {
