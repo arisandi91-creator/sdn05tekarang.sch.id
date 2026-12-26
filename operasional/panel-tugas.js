@@ -54,6 +54,8 @@ function buka(tabel, offset = 0) {
   };
   const edit = profil.izin === 1;
   const ui = { area, status, tabel, offset, edit, el, field, call, ulang };
+  if (tabel === 'skm')
+    return import('./skm.mjs').then((m) => m.panelIKM(ui)).catch((err) => (status.textContent = err.message));
   if (['humas', 'layanan'].includes(scope)) {
     const tahun = Number(new Date().toLocaleString('sv-SE', { timeZone: 'Asia/Jakarta' }).slice(0, 4));
     async function muat(y) {

@@ -24,3 +24,5 @@ for (const [scope, nama] of Object.entries({
       .replace('<!--deps-->', scope === 'mutu' ? '<script src="jszip.min.js"></script>' : ''),
   );
 }
+for (const name of ['skm.mjs', 'publik.mjs', 'index.html'])
+  await copyFile('layanan/' + name, 'dist/layanan/' + name);

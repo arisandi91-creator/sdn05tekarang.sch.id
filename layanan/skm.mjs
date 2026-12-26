@@ -79,3 +79,46 @@ export function periodeWIB(ms) {
   const d = new Date(ms + 7 * 3600000);
   return d.getUTCFullYear() + '-S' + (d.getUTCMonth() < 6 ? 1 : 2);
 }
+export async function panelIKM({ area, status, edit, call, el, field }) {
+  const now = periodeWIB(Date.now());
+  const y = field(area, 'Tahun', 'tahun', 'number', now.slice(0, 4));
+  const s = field(area, 'Periode', 'periode', ['S1', 'S2', 'Tahunan'], now.slice(-2));
+  const box = el(area, 'article');
+  let seq = 0;
+  async function baca() {
+    const id = ++seq;
+    box.replaceChildren();
+    const periode = y.value + (s.value === 'Tahunan' ? '' : '-' + s.value);
+    const { hasil, layak, layanan } = await call('skm_rekap', { periode });
+    if (id !== seq) return;
+    status.textContent = hasil
+      ? hasil.jumlah + ' respons · IKM ' + hasil.indeks + ' · Mutu ' + hasil.mutu
+      : 'Belum ada respons.';
+    if (!hasil) return;
+    el(box, 'strong', 'Prioritas evaluasi — ' + unsur[hasil.prioritas][0]);
+    hasil.rata.forEach((v, i) =>
+      el(box, 'p', unsur[i][0] + ' · ' + v + ' · Jumlah jawaban 1–4 — ' + hasil.distribusi[i].join(', ')),
+    );
+    for (const x of layanan)
+      el(
+        box,
+        'p',
+        x.nama + ' — ' + (x.hasil ? x.hasil.jumlah + ' respons · IKM ' + x.hasil.indeks : 'Belum tersedia'),
+      );
+    if (edit && layak) {
+      const btn = el(box, 'button', 'Terbitkan agregat semester');
+      btn.onclick = async () => {
+        btn.disabled = true;
+        try {
+          await call('skm_terbit', { periode });
+          btn.textContent = 'Sudah terbit';
+        } catch (err) {
+          status.textContent = err.message;
+          btn.disabled = false;
+        }
+      };
+    }
+  }
+  y.onchange = s.onchange = () => baca().catch((err) => (status.textContent = err.message));
+  await baca();
+}

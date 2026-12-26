@@ -1,3 +1,4 @@
+import {info,kirim,rekap} from './skm.mjs';
 import {redaksi} from './redaksi.mjs';
 import {pusat} from './pusat.mjs';
 import {laporan,publik} from './laporan.mjs';
@@ -750,11 +751,14 @@ return {
       if (req.method === 'GET' && q.action === 'turnstile_config') return out({ ok: true, sitekey: e.TURNSTILE_SITEKEY || '', faktorAdmin:mfa });
       await pastikanStruktur(e.DB);
       if(req.method==='GET'&&q.action==='transparansi')return out(await publik(db));
+      if(req.method==='GET'&&q.action==='skm_info')return out(await info(e));
       if (req.method === 'POST') {
         const b = JSON.parse(await req.text());
         const a = String(b.action || '');
         if(b.scope==='surat')b.scope=scopeSesi(b.scope);
         if(b.tujuan==='surat')b.tujuan=scopeSesi(b.tujuan);
+        if(a==='skm_kirim')return out(await kirim(e,b,sha));
+        if(a==='skm_rekap'||a==='skm_terbit')return out(await rekap(e,await akunPribadi(b.pin,b.scope),b));
         if(a==='operasi_baca'||a==='operasi_simpan')return out(await redaksi(db,await akunPribadi(b.pin,b.scope),b,{K,sha,waktu,foto:(data,t)=>fotoR2(data,u.origin,t)}));
         if(a==='laporan_baca'||a==='laporan_simpan')return out(await laporan(db,await akunPribadi(b.pin,b.scope),b));
         if(a==='super_tukar'){

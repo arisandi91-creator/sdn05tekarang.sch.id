@@ -4,6 +4,7 @@ export const menu = {
   btkp: 'Buku Tamu Kepala Sekolah',
   pengaduan: 'Pengaduan',
   survei: 'Rekap SKM',
+  skm: 'IKM per semester',
 };
 export function render({ f, field, row, tabel }) {
   return tabel === 'pengaduan'
