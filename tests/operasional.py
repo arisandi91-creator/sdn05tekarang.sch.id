@@ -27,6 +27,7 @@ def fixture(tahun):
     return dict(name="sintetis.xlsx",mimeType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",buffer=buf.getvalue())
 
 saves=[]
+conflicts=[]
 def respond(r):
     u=urlsplit(r.request.url)
     if u.hostname=="panel.test":
@@ -35,8 +36,13 @@ def respond(r):
             return r.fulfill(path=path)
     if u.hostname=="sdn05-api.arisandi91.workers.dev" and r.request.method=="POST":
         b=r.request.post_data_json
+        if b["action"]=="operasi_baca" and b.get("tabel")=="berita":
+            return r.fulfill(headers={"Access-Control-Allow-Origin":"*"},json=dict(ok=True,n=1,rows=[dict(id="uji-konflik",judul="Berita lama",isi="Isi awal",status="Draf",versi="versi-awal")]))
         if b["action"].endswith("_simpan"):
             saves.append(b)
+            if b.get("data",{}).get("id")=="uji-konflik":
+                conflicts.append(b)
+                return r.fulfill(headers={"Access-Control-Allow-Origin":"*"},json=dict(ok=False,kode="KONFLIK_VERSI",error="Data berubah. Muat ulang."))
         return r.fulfill(headers={"Access-Control-Allow-Origin":"*"},json=dict(ok=True,profil=dict(izin=1,nama="Uji",peran=["Pengelola"],pribadi=True,aplikasi=[]),rows=[],versi=0,n=0,data={}))
     r.abort()
 
@@ -62,6 +68,16 @@ with sync_playwright() as p:
             page.get_by_text("Simpan",exact=True).click()
             expect(page.locator("main form")).to_have_count(0)
             assert saves[-1]["data"]["status"]=="Draf"
+            page.get_by_text("Kelola",exact=True).click()
+            page.fill('main [name=judul]','Draf judul lokal')
+            page.fill('main [name=isi]','Draf isi lokal')
+            page.get_by_text("Simpan",exact=True).click()
+            expect(page.locator('main form [role=alert]')).to_contain_text("Data berubah")
+            expect(page.locator('main [name=judul]')).to_have_value("Draf judul lokal")
+            expect(page.locator('main [name=isi]')).to_have_value("Draf isi lokal")
+            expect(page.get_by_text("Simpan",exact=True)).to_be_enabled()
+            assert conflicts[-1]["versi"]=="versi-awal"
+            assert conflicts[-1]["data"]["judul"]=="Draf judul lokal"
         if app=="layanan":
             page.get_by_text("Rekap SKM",exact=True).click()
             expect(page.locator("main article")).to_contain_text("Belum ada respons")
