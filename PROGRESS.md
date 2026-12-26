@@ -38,3 +38,8 @@ Basis kode sebelum dokumen serah terima: main `88599fe53425be210a5f312cec541a311
 - Slider menunggu DOMContentLoaded dan memberi label lanjut saat gerak dikurangi. Kalender memakai GET yang didukung Worker, tanpa POST otomatis setelah gagal. Cache per tab 3 menit untuk kalender dan 5 menit untuk slider.
 - Node 22, 5 tes lulus. Chromium lokal dengan API tiruan pada 1366, 768 dan 390 px berhasil menavigasi foto dengan klik dan Enter. Tiga pemuatan beranda dalam satu tab menghasilkan masing-masing satu permintaan aplikasi, pengumuman, slider dan kalender. Ini simulasi, bukan metrik kuota.
 - Belum deploy. Metadata Cloudflare tidak tersedia. Lanjutkan pemeriksaan tema dan sumber permintaan lain.
+
+## Tema layar — 006464a
+- Warna dan font beranda, avatar, tombol simpan profil, pemilih aplikasi dan navigasi bulan mengikuti token pusat. Referensi panel v23, pemuat Surat v26. Aturan cetak dan status tidak diubah.
+- Chromium lokal pada beranda menunjukkan merah dan Inter, kemudian biru dan monospace dengan CSS sementara pada 390 px, lalu kembali ke nilai awal. Navigasi slider lulus pada tiga lebar. Sintaks panel dan pemuat Surat lulus. Panel setelah login dan cetak belum diuji visual.
+- Belum deploy. Lanjutkan otomatisasi pemeriksaan lokal dan audit sinkronisasi.
