@@ -112,3 +112,6 @@ Keputusan terbaru menggantikan rancangan lama yang melibatkan DASI SPJ atau pers
 
 ## Tampilan global
 - [ ] Uji pengaturan Tampilan Belutmetik, publikasi dua tema independen Website/Aplikasi, cache/fallback, isolasi akses, kontrak stylesheet dan perubahan tema di portal serta tujuh panel dengan browser; uji cetak resmi dan kuota sebelum aktivasi.
+
+## Gerbang mutu bahasa sebelum rilis
+- [ ] Inventarisasi seluruh teks pengguna pada portal, tujuh panel, Worker, formulir publik, laporan, ekspor dan cetak; buat glosarium lintas aplikasi, koreksi EYD/KBBI tanpa mengubah kontrak data, periksa tampilan dan teks dinamis di browser, lalu lakukan tinjauan manual akhir. Target: nol kesalahan bahasa yang diketahui; jangan mengklaim kesempurnaan tanpa bukti.

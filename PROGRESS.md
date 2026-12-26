@@ -180,3 +180,6 @@ Keputusan pemilik: dua konfigurasi independen, bukan satu tema global. Editor me
 
 ## Konsistensi ikon sidebar — setelah dfa8e73
 Temuan: ikon Surat/BMD sebelumnya sudah dikatalogkan, Belutmetik lama memiliki SVG inline, tetapi menu pusat baru dan panel operasional dinamis tidak memiliki ikon. Katalog diperluas dan pnIkonMenu diterapkan pada menu statis/dinamis; fungsi sejenis memakai alias yang sama. SVG 19 px stroke currentColor tanpa CDN. Tes katalog ditambah; browser dan CI perlu dikonfirmasi. Tidak ada deployment.
+
+## Ketetapan mutu bahasa setelah konsistensi ikon
+Pemilik meminta seluruh tulisan portal dan aplikasi mengikuti EYD dan KBBI, dengan target nol temuan bahasa sebelum rilis. Standar bahasa dan gerbang penerimaan dicatat di AGENTS.md, DESIGN.md dan ROADMAP.md. Audit menyeluruh dan koreksi kode belum dilakukan pada batch dokumentasi ini. Tidak ada perubahan produksi.
