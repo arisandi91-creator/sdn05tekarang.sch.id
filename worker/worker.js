@@ -34,10 +34,10 @@ const KOLOM_ES = {
 };
 const tabelD1 = t => NAMA[t] || t;
 const kolomD1 = t => ['id', ...(KOLOM_ES[t] || 'created_at ' + K[t]).split(' ')];
-const sisipBaris = (t, r, akhiran = '') => {
+const sisipBaris = (t, r, akhiran = '', guard = '', args = []) => {
   const k = kolomD1(t);
-  return db.prepare(`INSERT ${akhiran === 'abaikan' ? 'OR IGNORE ' : ''}INTO "${tabelD1(t)}" (${k.map(x => `"${x}"`)}) VALUES (${k.map(() => '?')})${akhiran === 'timpa' ? ' ON CONFLICT (id) DO UPDATE SET ' + k.slice(1).map(x => `"${x}" = excluded."${x}"`) : ''}`)
-    .bind(...k.map(x => String(r[x] ?? '')));
+  return db.prepare(`INSERT ${akhiran === 'abaikan' ? 'OR IGNORE ' : ''}INTO "${tabelD1(t)}" (${k.map(x => `"${x}"`)}) ${guard ? 'SELECT ' + k.map(() => '?').join(',') + ' WHERE ' + guard : 'VALUES (' + k.map(() => '?').join(',') + ')'}${akhiran === 'timpa' ? ' ON CONFLICT (id) DO UPDATE SET ' + k.slice(1).map(x => `"${x}" = excluded."${x}"`) : ''}`)
+    .bind(...k.map(x => String(r[x] ?? '')), ...args);
 };
 const hapusBaris = (t, id) => run(`DELETE FROM "${tabelD1(t)}" WHERE id = ?`, id);
 // membuat tabel terpisah dan memindahkan isi tabel "data" lama satu kali
@@ -396,6 +396,16 @@ async function aksi(b, asal) {
     await db.batch(sql);return {ok:true,jumlah:plan.length};
   }
   if (a === 'admin_personel_list') return {ok:true,data:await semua("SELECT p.*,m.kelompok,m.foto,m.tugas,m.urutan,m.publik,m.sumber,n.nama AS nama_asli,n.depan AS gelar_depan,n.belakang AS gelar_belakang FROM master_pegawai p LEFT JOIN personel_meta m ON p.id=m.id LEFT JOIN personel_nama n ON p.id=n.id ORDER BY CASE WHEN m.urutan IS NULL OR m.urutan=99 THEN 999999 ELSE m.urutan END,p.Nama_Lengkap COLLATE NOCASE,p.id")};
+  // Untuk mutasi media lama, sesi diperiksa kembali dalam SQL, setelah unggahan.
+  const guardMediaAdmin = "EXISTS(SELECT 1 FROM admin_sessions WHERE token=? AND expires>?)";
+  const argsMediaAdmin = async () => [await sha(b.password), Date.now()];
+  const tolakMediaAdmin = async (url) => {
+    if(url){
+      try{await env.MEDIA.delete(new URL(url).searchParams.get('media'));}
+      catch{console.warn('Pembersihan unggahan admin gagal. Perlu rekonsiliasi.');}
+    }
+    return gagal('Sesi berakhir. Masuk kembali.');
+  };
   if (a === 'admin_personel_simpan') {
     const d=b.data||{},nama=String(d.Nama_Lengkap||'').trim();
     if(!nama||!['pimpinan','guru','tendik','komite','ekstra'].includes(d.kelompok))return gagal('Nama dan kelompok wajib diisi.');
@@ -406,7 +416,14 @@ async function aksi(b, asal) {
     const depan=String(d.gelar_depan||'').trim().slice(0,80),belakang=String(d.gelar_belakang||'').trim().slice(0,80);
     const lengkap=[depan,nama].filter(Boolean).join(' ')+(belakang?', '+belakang:'');
     const r={...lama,id,ID_PTK:lama?.ID_PTK||id,Nama_Lengkap:lengkap,NIP_NUPTK:String(d.NIP_NUPTK||''),Pangkat_Golongan:String(d.Pangkat_Golongan||''),Jabatan:String(d.Jabatan||''),Status_Aktif:d.aktif?'YA':'TIDAK'};
-    await db.batch([sisipBaris('es_pegawai',r,'timpa'),db.prepare('INSERT OR REPLACE INTO personel_nama VALUES(?,?,?,?)').bind(id,nama,depan,belakang),db.prepare('INSERT OR REPLACE INTO personel_meta VALUES(?,?,?,?,?,?,?)').bind(id,d.kelompok,foto,String(d.tugas||''),(Number.isInteger(Number(d.urutan))&&Number(d.urutan)>0&&Number(d.urutan)<99?Number(d.urutan):99),d.publik?1:0,String(d.sumber||'Manual'))]);
+    const args=await argsMediaAdmin();
+    const hasil=await db.batch([
+      sisipBaris('es_pegawai',r,'timpa',guardMediaAdmin,args),
+      db.prepare('INSERT OR REPLACE INTO personel_nama SELECT ?,?,?,? WHERE '+guardMediaAdmin).bind(id,nama,depan,belakang,...args),
+      db.prepare('INSERT OR REPLACE INTO personel_meta SELECT ?,?,?,?,?,?,? WHERE '+guardMediaAdmin).bind(id,d.kelompok,foto,String(d.tugas||''),(Number.isInteger(Number(d.urutan))&&Number(d.urutan)>0&&Number(d.urutan)<99?Number(d.urutan):99),d.publik?1:0,String(d.sumber||'Manual'),...args),
+      audit(db,admin,'admin','simpan_personel',id,'berhasil',true)
+    ]);
+    if(!hasil[0].meta.changes)return tolakMediaAdmin(d.fotoBaru?foto:'');
     return {ok:true};
   }
   if (a === 'admin_personel_aktifkan') {await simpanSetelan('personel_siap','1');return {ok:true};}
@@ -421,7 +438,12 @@ async function aksi(b, asal) {
     const judul=String(d.judul||'Selamat datang!').slice(0,120), urutan=Math.max(1,Math.min(99,Math.round(Number(d.urutan)||1)));
     if (!lama && !d.foto) return gagal('Pilih foto.');
     const gambar=d.foto ? await fotoR2(d.foto,asal,'slider') : lama.gambar;
-    await run('INSERT INTO slider(id,judul,gambar,urutan,aktif) VALUES(?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET judul=excluded.judul,gambar=excluded.gambar,urutan=excluded.urutan,aktif=excluded.aktif',lama?.id||crypto.randomUUID(),judul,gambar,urutan,d.aktif?1:0);
+    const id=lama?.id||crypto.randomUUID(),args=await argsMediaAdmin();
+    const [hasil]=await db.batch([
+      db.prepare('INSERT INTO slider(id,judul,gambar,urutan,aktif) SELECT ?,?,?,?,? WHERE '+guardMediaAdmin+' ON CONFLICT(id) DO UPDATE SET judul=excluded.judul,gambar=excluded.gambar,urutan=excluded.urutan,aktif=excluded.aktif').bind(id,judul,gambar,urutan,d.aktif?1:0,...args),
+      audit(db,admin,'admin','simpan_slider',id,'berhasil',true)
+    ]);
+    if(!hasil.meta.changes)return tolakMediaAdmin(d.foto?gambar:'');
     return {ok:true};
   }
   if (a === 'admin_erapor_get') return {ok:true,mode:await setelan('erapor_mode') || 'buka'};
@@ -482,7 +504,11 @@ async function aksi(b, asal) {
       if (!r.judul.trim() || !r.tanggal_mulai) return gagal('Nama kegiatan dan tanggal mulai wajib diisi.');
       if (r.tanggal_selesai < r.tanggal_mulai) return gagal('Tanggal selesai tidak boleh sebelum tanggal mulai.');
     }
-    await tulis(t, r);
+    const [hasil]=await db.batch([
+      sisipBaris(t,r,'timpa',guardMediaAdmin,await argsMediaAdmin()),
+      audit(db,admin,'admin','simpan_'+t,r.id,'berhasil',true)
+    ]);
+    if(!hasil.meta.changes)return tolakMediaAdmin(t==='berita'&&String(d.gambar||'').startsWith('data:image/')?r.gambar:'');
     return { ok: true, id: r.id, mode: lama ? 'edit' : 'baru' };
   }
   if (['admin_hapus_berita', 'admin_hapus_kalender', 'admin_hapus_pengumuman'].includes(a)) {
