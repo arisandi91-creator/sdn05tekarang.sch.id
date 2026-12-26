@@ -68,3 +68,9 @@ Basis kode sebelum dokumen serah terima: main `88599fe53425be210a5f312cec541a311
 - PR #4 di main 27e7409 terkonfirmasi berhasil pada ketiga Pages melalui GitHub. Surat v13 mencari isi data tanpa nama kolom, URL dan metadata teknis. Pencarian tanpa hasil dibedakan dari daftar kosong.
 - Hasil lama dibersihkan ketika penerbitan dimulai. Respons tidak lengkap meminta pemeriksaan agenda. Timer sukses lama tidak lagi menyembunyikan pesan gagal.
 - Chromium lokal lulus 7 pencarian dan 3 respons undangan tiruan, pemeriksaan layar awal Surat dan cetak BMD. Sebanyak 33 skrip dan 17 tes Node lulus. Build ulang CSS identik. Belum deploy pada tahap ini. Verifikasi dokumen asli dan cetak Surat masih menunggu integrasi. Tidak mengakses Worker produksi.
+
+## Regresi lengkap lokal — b676cde
+- Pada main 8c038dd (PR #5), GitHub melaporkan ketiga Pages sukses. Tidak ada perubahan kode aplikasi pada kelompok ini.
+- Node 22.24.0, 33 skrip dan 17 tes lulus tanpa dilewati. Build CSS portal dan Surat lulus, CSS Surat identik. Peringatan data Browserslist lama. Skrip validasi sintaks Worker dan Belutmetik juga lulus.
+- Chromium lokal lulus untuk beranda dan layar awal Surat pada tiga lebar, 7 pencarian, 3 respons penerbitan tiruan, KIR dan stiker termasuk 60 barang, serta ekspor KIB tiga periode.
+- Pada 26 Desember 2026 batas waktu produksi belum berlalu. Belum ada akses metrik kuota Worker. Periksa kuota mulai 27 Desember 2026 pukul 07.00 WIB sebelum pengujian nyata. Google Docs dan PDF Surat asli belum diuji.
