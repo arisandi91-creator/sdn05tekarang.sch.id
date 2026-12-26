@@ -153,3 +153,7 @@ Keputusan terbaru menggantikan rancangan lama yang melibatkan DASI SPJ atau pers
 - [x] Verifikasi seluruh regresi browser/cetak pada 51975620615.
 - [x] Tambahkan pemeriksaan sesi atomik, audit dan kompensasi R2 jalur unggahan admin lama (38b43b3, 4ddf0eb).
 - [ ] Verifikasi CI terbaru, audit konflik versi jalur lama dan susun rekonsiliasi R2 yang aman.
+
+- [x] Dokumentasikan prosedur rekonsiliasi R2 tanpa penghapusan otomatis (aac6cc6).
+- [x] Tolak edit konten admin lama yang ID-nya sudah hilang; tambah regresi (7a4ba4b, 75b3fb0).
+- [ ] Verifikasi CI terbaru dan konflik versi lintas jalur lama/baru; rekonsiliasi produksi hanya setelah gerbang kuota dan cadangan.
