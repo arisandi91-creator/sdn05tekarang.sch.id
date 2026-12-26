@@ -56,7 +56,15 @@ def prints(browser, ref, count=1):
             copies = 2 if button == 'cstiker' and count == 1 else 1
             assert text.count(f'Meja uji {i:03}') == copies, (button,i)
 
-        result.append(check_output(['pdftoppm','-r','96','-'],input=pdf))
+        raster = check_output(['pdftoppm','-r','96','-'],input=pdf)
+        # Simpan bukti sintetis untuk diagnosis bila raster berbeda.
+        from os import environ
+        if environ.get('SDN_PRINT_ARTIFACTS'):
+            folder = Path(environ['SDN_PRINT_ARTIFACTS'])
+            folder.mkdir(parents=True, exist_ok=True)
+            name = f"{'acuan' if ref else 'aktual'}-{count}-{button}"
+            (folder / (name + '.pdf')).write_bytes(pdf)
+        result.append(raster)
     page.close()
     return result
 
@@ -76,8 +84,11 @@ def main(pw):
         print(width,box)
         assert box['x'] >= 0 and box['x'] + box['width'] <= width and box['height'] >= 44
     page.close()
-    assert prints(browser,baseline) == prints(browser,None)
-    assert prints(browser,baseline,60) == prints(browser,None,60)
+    differences = []
+    for count in (1, 60):
+        before, after = prints(browser, baseline, count), prints(browser, None, count)
+        differences.extend((count, name) for name, old, new in zip(('KIR', 'stiker'), before, after) if old != new)
+    assert not differences, f"Raster cetak berbeda: {differences}"
     print("KIR dan stiker identik dengan",baseline)
     browser.close()
 
