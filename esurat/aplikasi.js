@@ -6,7 +6,7 @@
 }
 async function aksesMasuk(scope,pin,widget,api){
  if(widget===undefined)throw Error('Verifikasi keamanan belum siap.');
- try{const r=await (await fetch(api,{method:'POST',body:JSON.stringify({action:scope+'_login',pin,nip:document.getElementById('login-nip')?.value.trim()||'',turnstile:turnstile.getResponse(widget)})})).json();if(!r.ok)throw Error(r.error);return r.token}finally{turnstile.reset(widget)}
+ try{const r=await (await fetch(api,{method:'POST',body:JSON.stringify({action:scope+'_login',pin,nip:document.getElementById('login-nip')?.value.trim()||'',kode_pindah:sessionStorage.getItem('pn_kode_pindah')||'',turnstile:turnstile.getResponse(widget)})})).json();if(!r.ok)throw Error(r.error);sessionStorage.removeItem('pn_kode_pindah');return r.token}finally{turnstile.reset(widget)}
 }
 
 let widgetEs;

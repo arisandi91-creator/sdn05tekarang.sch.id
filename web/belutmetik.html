@@ -741,7 +741,7 @@
       <header class="data-heading"><h2>Akun &amp; Hak Akses</h2><p>Berikan hak akses aplikasi terintegrasi kepada pegawai aktif. Daftar pilihan berasal dari menu Aplikasi Sekolah.</p></header>
       <p class="data-hint">Akun menggunakan username atau NIP/NUPTK. Admin mengetik kata sandi awal atau reset secara manual, lalu menyampaikannya secara pribadi. Kosongkan kata sandi jika tidak diubah.</p>
       <div class="sc"><table class="tabel-admin"><thead><tr><th>Personel</th><th>NIP / NUPTK</th><th>Username</th><th>Akses aplikasi</th><th>Aksi</th></tr></thead><tbody id="akun-list"></tbody></table></div>
-      <form id="akun-form" class="box-form-berita" hidden><h2 id="akun-nama">Atur akun</h2><input type="hidden" id="akun-id"><div class="data-actions" id="akun-pilihan"></div><label>Username (opsional jika ada NIP/NUPTK)<input id="akun-username" maxlength="30" autocapitalize="none" autocomplete="off" placeholder="misalnya ari.sandi"></label><label>Kata sandi awal / reset<input type="password" id="akun-pw" minlength="8" maxlength="1024" autocomplete="new-password" placeholder="Ketik kata sandi minimal 8 karakter"></label><label class="data-check"><input type="checkbox" id="akun-lihat"> Tampilkan kata sandi yang sedang diketik</label><div class="data-actions"><button type="submit" class="btn kecil">Simpan hak akses</button><button type="button" class="btn-ubah" id="akun-batal">Batal</button></div></form>
+      <form id="akun-form" class="box-form-berita" hidden><h2 id="akun-nama">Atur akun</h2><input type="hidden" id="akun-id"><div class="data-actions" id="akun-pilihan"></div><label>Username (opsional jika ada NIP/NUPTK)<input id="akun-username" maxlength="30" autocapitalize="none" autocomplete="off" placeholder="misalnya ari.sandi"></label><label>Kata sandi awal / reset<input type="password" id="akun-pw" minlength="6" maxlength="1024" autocomplete="new-password" placeholder="Ketik kata sandi minimal 6 karakter"></label><label class="data-check"><input type="checkbox" id="akun-lihat"> Tampilkan kata sandi yang sedang diketik</label><div class="data-actions"><button type="submit" class="btn kecil">Simpan hak akses</button><button type="button" class="btn-ubah" id="akun-batal">Batal</button></div></form>
       <p id="akun-pesan" role="status"></p>
     </div>
     <div class="panel-tab" id="tab-sandi" hidden>
@@ -1834,6 +1834,6 @@ function olahDapodik(sheets){
   document.querySelector('[data-tab="tab-umum"]').addEventListener('click',muat);
 })();
 </script>
-<script src="panel.js?v=14"></script>
+<script src="panel.js?v=15"></script>
 </body>
 </html>

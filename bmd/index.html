@@ -1,7 +1,7 @@
 <!doctype html>
 <link rel="stylesheet" href="https://sdn05tekarang.sch.id/tema-bersama.css">
 <html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Kelola BMD — SDN 05 Tekarang</title>
+<script>(()=>{const k=new URLSearchParams(location.hash.slice(1)).get('pindah');if(k&&/^[a-f0-9]{64}$/.test(k)){sessionStorage.removeItem('bmd_session');sessionStorage.setItem('pn_kode_pindah',k);history.replaceState(null,'',location.pathname+location.search);}})();</script><title>Kelola BMD — SDN 05 Tekarang</title>
 <link rel="icon" href="https://sdn05tekarang.sch.id/img/logo.webp">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -126,7 +126,7 @@ async function aksesWidget(scope, target, api) {
 }
 async function aksesMasuk(scope,pin,widget,api){
  if(widget===undefined)throw Error('Verifikasi keamanan belum siap.');
- try{const r=await (await fetch(api,{method:'POST',body:JSON.stringify({action:scope+'_login',pin,nip:document.getElementById('login-nip')?.value.trim()||'',turnstile:turnstile.getResponse(widget)})})).json();if(!r.ok)throw Error(r.error);return r.token}finally{turnstile.reset(widget)}
+ try{const r=await (await fetch(api,{method:'POST',body:JSON.stringify({action:scope+'_login',pin,nip:document.getElementById('login-nip')?.value.trim()||'',kode_pindah:sessionStorage.getItem('pn_kode_pindah')||'',turnstile:turnstile.getResponse(widget)})})).json();if(!r.ok)throw Error(r.error);sessionStorage.removeItem('pn_kode_pindah');return r.token}finally{turnstile.reset(widget)}
 }
 
 let widgetBmd;
@@ -363,5 +363,5 @@ $('#kpin').onkeydown=e=>{if(e.key==='Enter')$('#buka').click()};
 $('#keluar').onclick=async()=>{if(data.kotor)return info('Masih ada data yang belum tersimpan di database.');await fetch(API_URL,{method:'POST',body:JSON.stringify({action:'bmd_logout',pin:sessionStorage.bmd_session})}).catch(()=>{});sessionStorage.removeItem('bmd_session');location.reload()};
 aksesWidget('bmd','#bmd-turnstile',API_URL).then(w=>widgetBmd=w).catch(e=>$('#kmsg').textContent=e.message);
 if(!sessionStorage.bmd_session)$('#kunci').hidden=false;else sinkron();
-</script><script src="https://sdn05tekarang.sch.id/panel.js?v=14"></script>
+</script><script src="https://sdn05tekarang.sch.id/panel.js?v=15"></script>
 </body></html>
