@@ -43,3 +43,9 @@ Basis kode sebelum dokumen serah terima: main `88599fe53425be210a5f312cec541a311
 - Warna dan font beranda, avatar, tombol simpan profil, pemilih aplikasi dan navigasi bulan mengikuti token pusat. Referensi panel v23, pemuat Surat v26. Aturan cetak dan status tidak diubah.
 - Chromium lokal pada beranda menunjukkan merah dan Inter, kemudian biru dan monospace dengan CSS sementara pada 390 px, lalu kembali ke nilai awal. Navigasi slider lulus pada tiga lebar. Sintaks panel dan pemuat Surat lulus. Panel setelah login dan cetak belum diuji visual.
 - Belum deploy. Lanjutkan otomatisasi pemeriksaan lokal dan audit sinkronisasi.
+
+## Regresi offline dan berita — 58227d0
+- Koreksi pengukuran awal beranda. Permintaan berita tertunda 1 detik sempat terlewat. Kini GET berita memakai cache 60 detik dengan kunci terpisah untuk tiga artikel terbaru dan daftar lengkap. Chromium menunggu artikel tampil pada tiap lebar. Tiga pemuatan satu tab menghasilkan 5 permintaan API tiruan total, masing-masing satu untuk aplikasi, pengumuman, kalender, slider dan berita. Tema sementara dan pemulihannya lulus pada ketiga lebar.
+- Sinkron BMD membatasi baca biasa 60 detik, termasuk pemicu fokus dan tab terlihat. Saat online kembali bisa memaksa sinkron. Penjaga e-Rapor membaca D1 sekali per permintaan yang mencapai handler, sebelum meneruskan ke asal bila buka. Tidak ada kesimpulan kuota produksi.
+- Node 22 memeriksa 33 skrip. 17 tes lulus (6 publik, 3 BMD, 8 e-Rapor). Build CSS lulus dengan peringatan basis data Browserslist lama. Lihat tests/README.md. Workflow PR diperbarui, belum dijalankan di GitHub. Chromium dijalankan terpisah.
+- Belum deploy atau mengakses aplikasi produksi. Berikutnya verifikasi integrasi dan cetak lokal, lalu metadata deployment dan kuota saat tersedia.

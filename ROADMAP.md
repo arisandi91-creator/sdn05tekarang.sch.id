@@ -9,6 +9,7 @@ Target pemilik: menuntaskan proyek dalam satu bulan masa langganan. Tanggal akhi
 - [ ] Audit lanjutan race autentikasi, penolakan bypass, expiry/rotasi recovery, dan integritas data saat gagal.
 - [ ] Verifikasi deployment Pages/Worker terkini, dokumentasikan rollback yang aman.
 - [x] Uji lokal jumlah permintaan beranda dan hilangkan POST otomatis kalender setelah GET gagal.
+- [x] Simulasikan pembatasan baca BMD, keputusan penjaga e-Rapor dan cache berita terpisah.
 - [ ] Audit sumber request dan penghematan kuota; jangan naik paket. Ukur sebelum/sesudah jika data tersedia.
 - [ ] Uji browser produksi terbatas setelah kuota aman. Jangan reset sandi nyata tanpa izin pemilik.
 
@@ -31,6 +32,7 @@ Target pemilik: menuntaskan proyek dalam satu bulan masa langganan. Tanggal akhi
 
 ## P2 — Penyelesaian dan serah terima
 - [ ] Dokumentasi sederhana untuk admin, pengaturan akun, pemulihan sandi, perubahan tema, backup dan rollback.
+- [x] Tambahkan panduan tes lokal dan pemeriksaan sintaks serta regresi Node pada workflow PR.
 - [ ] Rapikan instruksi build/test dan tambah validasi otomatis yang relevan tanpa memperkenalkan biaya atau dependensi besar.
 - [ ] Audit final keamanan, responsif, link rusak, performa dan regresi.
 - [ ] Ringkas daftar fitur terverifikasi, batasan yang tersisa, langkah pemilik, status deployment final.
