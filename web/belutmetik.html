@@ -1829,8 +1829,8 @@ function olahDapodik(sheets){
         sessionStorage.setItem('sdn05_admin_session', hasilLogin.token);
         $('login').hidden = true;
         $('dash').hidden = false; window.dispatchEvent(new Event('pn-login-ok'));
-        muatBerita();
-        muatErapor();
+        if(!document.body.hasAttribute('data-pusat'))muatBerita();
+        if(!document.body.hasAttribute('data-pusat'))muatErapor();
       } catch (err) {
         pl.textContent = (err.message || 'Kunci akses salah.').replace(/kata sandi( admin)?/i, 'Kunci akses');
       } finally {
@@ -1851,7 +1851,7 @@ function olahDapodik(sheets){
     sessionStorage.removeItem('sdn05_admin_pw');
     const resetTersimpan=sessionStorage.getItem('sdn05_admin_reset_session');
     if(resetTersimpan)tampilReset(resetTersimpan);
-    else if (getPassword()) adminApi('admin_list', { password: getPassword(), tabel: 'berita' }).then(() => { $('login').hidden = true; $('dash').hidden = false; window.dispatchEvent(new Event('pn-login-ok')); muatBerita(); muatErapor(); }).catch(() => sessionStorage.removeItem('sdn05_admin_session'));
+    else if (getPassword()) adminApi(document.body.hasAttribute('data-pusat')?'admin_pusat':'admin_list', { password: getPassword(), tabel: 'berita' }).then(() => { $('login').hidden = true; $('dash').hidden = false; window.dispatchEvent(new Event('pn-login-ok')); if(!document.body.hasAttribute('data-pusat')){muatBerita(); muatErapor();} }).catch(() => sessionStorage.removeItem('sdn05_admin_session'));
   </script>
 <script src="data-sekolah.js?v=8"></script>
 <script>

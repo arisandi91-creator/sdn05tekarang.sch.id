@@ -20,6 +20,8 @@ build() (
   test -s "$tmp/$1.css"
 )
 check Sintaks node tests/syntax.mjs
+check Belutmetik node belutmetik/bangun.mjs
+check Pusat python3 -B tests/pusat.py
 check Regresi node --test tests/*.test.mjs
 check Portal-CSS build web
 check Surat-CSS build surat

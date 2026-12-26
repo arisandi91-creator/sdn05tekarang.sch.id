@@ -1,3 +1,4 @@
+import {pusat} from './pusat.mjs';
 import {laporan,publik} from './laporan.mjs';
 import {schema,permissions,labels,audit,admin,adminOrigin,logs,faktor,pindahAdmin,terbitAdmin,ambilAdmin} from './kendali.mjs';
 const kesiapanDB = new WeakMap();
@@ -301,6 +302,7 @@ async function aksi(b, asal) {
   }
   if (a === 'slider_list') return {ok:true,data:await semua('SELECT id,judul,gambar,urutan FROM slider WHERE aktif=1 ORDER BY urutan,id LIMIT 5')};
   if (!await sesiValid(b.password)) return gagal('Sesi login tidak berlaku. Silakan masuk kembali.');
+  if(a==='admin_pusat'||a==='admin_evaluasi')return pusat(db,b);
   if(a==='admin_log')return {ok:true,data:await logs(db,b)};
   if(a==='admin_aplikasi_list')return {ok:true,data:await daftarAplikasi()};
   if(a==='admin_aplikasi_simpan'){
