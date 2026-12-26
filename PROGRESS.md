@@ -228,3 +228,7 @@ Tanggal berita default sebelumnya memakai waktu() berformat DD/MM/YYYY, berbeda 
 
 ## Regresi browser aktual — e66a045, 9e4bdbf, 03b3b47
 Run 51974603709 berhasil memasang Chromium dan menjalankan suite. Empat kegagalan: ekspektasi teks lama Mutu, Beranda, KIB; dan raster cetak BMD berbeda dari 8698e06. Tiga ekspektasi teks diselaraskan tanpa melemahkan assertion. PDF sintetis, pusat, perpindahan, SKM, Transparansi, kalender, Surat dan simpan berjalan tanpa kegagalan pada log tersebut; tiga ekspor KIB berhasil sebelum assertion kapasitas. Run 51974760897 job syntax sukses termasuk regresi Node dan build lima aplikasi. Raster cetak masih terbuka, jangan mengganti baseline atau mengabaikan perbedaan. Hasil koreksi terbaru belum diverifikasi. Tanpa produksi atau merge.
+
+
+## Diagnosis raster cetak — e1ac302, f5afaa3
+CSS acuan 8698e06 menerapkan latar tema pada body dengan !important di seluruh media; CSS baru membatasinya pada layar. Ini kandidat penyebab perbedaan raster, belum terbukti tunggal. Tes cetak kini menjalankan pembanding 1 dan 60 barang untuk KIR dan stiker sebelum melaporkan seluruh perbedaan; CI menyimpan PDF sintetis acuan/aktual saat gagal selama 3 hari. Baseline dan kesetaraan raster tetap dipertahankan. Tidak ada dokumen sekolah asli, perubahan format cetak atau produksi. Hasil CI dan pemeriksaan bukti masih diperlukan.
