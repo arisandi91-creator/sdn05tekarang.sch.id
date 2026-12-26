@@ -62,5 +62,5 @@ with sync_playwright() as pw:
         data.barang = Array.from({length:191},()=>({...data.barang[1]}));
         await document.querySelector('#unduh').onclick();
     }''')
-    expect(page.locator('#pesan')).to_have_text('Baris template KIB B tidak cukup.')
+    expect(page.locator('#pesan')).to_have_text('Baris templat KIB B tidak cukup.')
     browser.close()
