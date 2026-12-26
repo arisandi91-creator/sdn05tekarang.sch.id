@@ -1,3 +1,4 @@
+import { riwayat } from './riwayat.mjs';
 import { matriks, internal } from './xlsx.mjs';
 import { imporRapor } from './impor-rapor.mjs';
 export const menu = { rapor: 'Rapor Pendidikan' };
@@ -21,6 +22,7 @@ export async function render({ area, status, edit, call, el, field, ulang }) {
     const { versi, ringkasan } = await call('laporan_baca', { tahun });
     if (id !== seq) return;
     status.textContent = versi ? 'Versi tersimpan ' + versi : 'Belum ada laporan.';
+    riwayat({ box, el, call, edit, versi, baca, tahun });
     if (ringkasan) tampil(ringkasan, box);
     if (!edit) return;
     const f = el(box, 'form');

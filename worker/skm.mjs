@@ -7,14 +7,17 @@ const ambang = (e) => Math.max(10, Number.isSafeInteger(Number(e.SKM_MINIMUM)) ?
 export async function info(e) {
   if (!aktif(e)) return { ok: true, aktif: false, data: [] };
   const { results } = await e.DB.prepare(
-    "SELECT objek,isi FROM versi_data WHERE scope='skm' ORDER BY objek DESC LIMIT 12",
+    "SELECT objek,versi,ms,isi FROM versi_data WHERE scope='skm' ORDER BY objek DESC LIMIT 12",
   ).all();
   return {
     ok: true,
     aktif: true,
     sitekey: e.TURNSTILE_SITEKEY,
     data: results
-      .map((x) => ({ periode: x.objek, ...JSON.parse(x.isi) }))
+      .map((x) => {
+        const { jumlah, indeks, mutu, rata } = JSON.parse(x.isi);
+        return { periode: x.objek, ms: x.ms, versi: x.versi, jumlah, indeks, mutu, rata };
+      })
       .filter((x) => x.jumlah >= ambang(e)),
   };
 }

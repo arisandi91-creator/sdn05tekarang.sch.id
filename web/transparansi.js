@@ -19,15 +19,23 @@
     for (const tahun of new Set(data.map((d) => d.tahun))) filter.add(new Option(tahun, tahun));
     filter.onchange = () => {
       root.replaceChildren();
-      for (const scope of ['bos', 'mutu']) {
-        tambah(root, 'h2', scope === 'bos' ? 'Dana BOS' : 'Rapor Pendidikan');
+      for (const scope of ['bos', 'mutu', 'skm']) {
+        tambah(
+          root,
+          'h2',
+          { bos: 'Dana BOS', mutu: 'Rapor Pendidikan', skm: 'Indeks Kepuasan Masyarakat' }[scope],
+        );
         const rows = data.filter(
           (d) => d.scope === scope && (!filter.value || filter.value === String(d.tahun)),
         );
         if (!rows.length) tambah(root, 'p', 'Belum ada laporan yang diterbitkan.');
         for (const d of rows) {
           const card = tambah(root, 'article');
-          tambah(card, 'strong', [d.sumber, d.tahun, 'Versi ' + d.versi].filter(Boolean).join(' · '));
+          tambah(
+            card,
+            'strong',
+            [d.sumber, d.periode || d.tahun, 'Versi ' + d.versi].filter(Boolean).join(' · '),
+          );
           tambah(
             card,
             'div',
@@ -63,6 +71,22 @@
               'small',
               'Kategori belanja belum terverifikasi. Sisa anggaran dihitung dari pagu dikurangi realisasi yang dilaporkan.',
             );
+          } else if (scope === 'skm') {
+            tambah(card, 'p', 'IKM ' + d.indeks + ' · Mutu ' + d.mutu + ' · ' + d.jumlah + ' respons');
+            const details = tambah(card, 'details');
+            tambah(details, 'summary', 'Nilai rata-rata per unsur');
+            const unsur = [
+              'Persyaratan',
+              'Prosedur',
+              'Waktu penyelesaian',
+              'Biaya atau tarif',
+              'Produk layanan',
+              'Kompetensi',
+              'Perilaku',
+              'Pengaduan',
+              'Sarana dan prasarana',
+            ];
+            d.rata.forEach((v, i) => tambah(details, 'p', unsur[i] + ' — ' + v));
           } else {
             for (const x of d.indikator)
               tambah(card, 'p', x.nama + ' — ' + angka(x.sekarang) + ' · Sebelumnya ' + angka(x.sebelumnya));

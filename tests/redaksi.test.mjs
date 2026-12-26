@@ -21,7 +21,10 @@ test('Humas menyimpan dan mendeteksi konflik pada konten lama', async (t) => {
   assert.equal((await call(b)).ok, true);
   assert.equal((await call({ ...b, tabel: 'btk', action: 'operasi_baca' })).ok, false);
   sql.exec('UPDATE akun_pegawai SET humas=2');
-  assert.deepEqual((await call({ ...b, action: 'operasi_baca' })).rows, []);
+  const [view] = (await call({ ...b, action: 'operasi_baca' })).rows;
+  assert.equal(view.judul, 'Judul');
+  assert.equal(view.isi, undefined);
+  assert.equal(view.versi, undefined);
   assert.equal((await call(b)).ok, false);
 });
 test('Pelayanan Publik memperbarui tindak lanjut dan menghitung IKM lama', async (t) => {
@@ -43,4 +46,22 @@ test('Pelayanan Publik memperbarui tindak lanjut dan menghitung IKM lama', async
   const s = await call({ ...b, tabel: 'survei', tahun: 2026 });
   assert.equal(s.ikm.indeks, 100);
   assert.equal(s.dilewati, 1);
+});
+test('hapus Humas memeriksa versi, arsip atomik dan audit', async (t) => {
+  const { call, login, sql } = await sekolah(t);
+  const pin = await login('humas');
+  sql.exec("INSERT INTO berita(id,judul,status) values('a','Uji','Terbit')");
+  const b = { scope: 'humas', pin, action: 'operasi_baca', tabel: 'berita' };
+  const {
+    rows: [row],
+  } = await call(b);
+  const d = { ...b, action: 'operasi_hapus', data: { id: row.id }, versi: row.versi };
+  assert.equal((await call(d)).ok, false);
+  assert.equal((await call({ ...d, konfirmasi: true })).ok, true);
+  assert.equal((await call({ ...d, konfirmasi: true })).ok, false);
+  assert.equal((await call({ ...b, tabel: 'ringkasan' })).data.berita, 0);
+  assert.equal(
+    JSON.parse(sql.prepare("SELECT isi FROM versi_data WHERE scope='arsip_humas'").get().isi).judul,
+    'Uji',
+  );
 });

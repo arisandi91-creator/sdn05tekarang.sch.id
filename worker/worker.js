@@ -752,7 +752,13 @@ return {
       const u = new URL(req.url), q = Object.fromEntries(u.searchParams);
       if (req.method === 'GET' && q.action === 'turnstile_config') return out({ ok: true, sitekey: e.TURNSTILE_SITEKEY || '', faktorAdmin:mfa });
       await pastikanStruktur(e.DB);
-      if(req.method==='GET'&&q.action==='transparansi')return out(await publik(db));
+      if(req.method==='GET'&&q.action==='transparansi'){
+        const [reports,surveys]=await Promise.all([publik(db),info(e)]);
+        for(const x of surveys.data)reports.data.push({...x,tahun:Number(x.periode.slice(0,4)),scope:'skm'});
+        const body=JSON.stringify(reports),etag='"'+await sha(body)+'"';
+        const headers={...H,'Cache-Control':'public, no-cache',ETag:etag,'Content-Type':'application/json','X-Content-Type-Options':'nosniff'};
+        return req.headers.get('If-None-Match')===etag?new Response(null,{status:304,headers}):new Response(body,{headers});
+      }
       if(req.method==='GET'&&q.action==='skm_info')return out(await info(e));
       if (req.method === 'POST') {
         const b = JSON.parse(await req.text());
@@ -761,8 +767,8 @@ return {
         if(b.tujuan==='surat')b.tujuan=scopeSesi(b.tujuan);
         if(a==='skm_kirim')return out(await kirim(e,b,sha));
         if(a==='skm_rekap'||a==='skm_terbit'||a==='skm_tindak')return out(await rekap(e,await akunPribadi(b.pin,b.scope),b));
-        if(a==='operasi_baca'||a==='operasi_simpan')return out(await redaksi(db,await akunPribadi(b.pin,b.scope),b,{K,sha,waktu,foto:(data,t)=>fotoR2(data,u.origin,t)}));
-        if(a==='laporan_baca'||a==='laporan_simpan')return out(await laporan(db,await akunPribadi(b.pin,b.scope),b));
+        if(['operasi_baca','operasi_simpan','operasi_hapus'].includes(a))return out(await redaksi(db,await akunPribadi(b.pin,b.scope),b,{K,sha,waktu,foto:(data,t)=>fotoR2(data,u.origin,t)}));
+        if(['laporan_baca','laporan_simpan','laporan_riwayat','laporan_pulihkan'].includes(a))return out(await laporan(db,await akunPribadi(b.pin,b.scope),b));
         if(a==='super_tukar'){
           const scope=b.scope;
           if(!mfa||(!roleScope(scope)&&scope!=='admin')||origin!==new URL(tujuanURL(scope)).origin||!/^([a-f0-9]{64})$/.test(b.kode))return out(gagal('Tujuan tidak valid.'));

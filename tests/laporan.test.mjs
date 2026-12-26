@@ -75,3 +75,79 @@ test('penerimaan BOS bisa dicatat sebelum RKAS dan koreksi tidak menghapus riway
   assert.equal(sql.prepare('SELECT count(*) n FROM versi_data').get().n, 2);
   assert.deepEqual((await call('transparansi')).data, []);
 });
+test('pulihkan ringkasan yang pernah terbit tanpa menimpa data kerja', async (t) => {
+  const { call, login } = await sekolah(t);
+  const pin = await login('mutu');
+  const baris = [
+    ['SDN 05 Tekarang 2026'],
+    [],
+    [],
+    [],
+    [],
+    [],
+    ['Kode', 'Indikator', 'Capaian', 'Skor', '', 'Perubahan', 'Skor'],
+    ['A.1', '', '', '80%'],
+  ];
+  const b = {
+    scope: 'mutu',
+    pin,
+    tahun: 2026,
+    action: 'laporan_simpan',
+    terbit: true,
+    data: { konfirmasi: true, baris },
+  };
+  for (let i = 0; i < 3; i++) {
+    baris[7][3] = 80 + i + '%';
+    assert.equal(
+      (await call({ ...b, permintaan: crypto.randomUUID(), versi: i, terbit: i !== 1 })).versi,
+      i + 1,
+    );
+  }
+  const x = { ...b, action: 'laporan_pulihkan', versi: 3, permintaan: crypto.randomUUID() };
+  assert.equal((await call({ ...x, asal: 2 })).ok, false);
+  assert.equal((await call({ ...x, asal: 1 })).versi, 4);
+  assert.equal((await call('transparansi')).data[0].indikator[0].sekarang.nilai, 80);
+  assert.equal((await call({ ...b, action: 'laporan_baca' })).ringkasan.indikator[0].sekarang.nilai, 82);
+  assert.equal((await call({ ...b, action: 'laporan_riwayat' })).data[0].asal, 1);
+});
+import worker from '../worker/worker.js';
+test('ETag publik berubah setelah terbit, tidak berubah saat simpan privat', async (t) => {
+  const { env, login, call } = await sekolah(t);
+  const get = (tag) =>
+    worker.fetch(
+      new Request('https://local.invalid/?action=transparansi', {
+        headers: tag ? { 'If-None-Match': tag } : {},
+      }),
+      env,
+    );
+  const r = await get();
+  const tag = r.headers.get('ETag');
+  assert.ok(tag);
+  assert.equal((await get(tag)).status, 304);
+  const baris = [
+    ['SDN 05 Tekarang 2026'],
+    [],
+    [],
+    [],
+    [],
+    [],
+    ['Kode', 'Indikator', 'Capaian', 'Skor', '', 'Perubahan', 'Skor'],
+    ['A.1', '', '', '0'],
+  ];
+  const b = {
+    action: 'laporan_simpan',
+    pin: await login('mutu'),
+    scope: 'mutu',
+    tahun: 2026,
+    versi: 0,
+    permintaan: crypto.randomUUID(),
+    terbit: false,
+    data: { baris, konfirmasi: true },
+  };
+  assert.equal((await call(b)).ok, true);
+  assert.equal((await get(tag)).status, 304);
+  assert.equal((await call({ ...b, versi: 1, permintaan: crypto.randomUUID(), terbit: true })).ok, true);
+  const x = await get(tag);
+  assert.equal(x.status, 200);
+  assert.notEqual(x.headers.get('ETag'), tag);
+});

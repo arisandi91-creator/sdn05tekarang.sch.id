@@ -40,6 +40,7 @@ test('SKM terpisah, idempoten dan publik hanya agregat semester memenuhi ambang'
   assert.equal((await call(x)).baru, false);
   const pub = await call('skm_info');
   assert.equal(pub.data[0].indeks, 100);
+  assert.equal((await call('transparansi')).data[0].scope, 'skm');
   assert.equal(JSON.stringify(pub).includes('privat'), false);
   env.SKM_MINIMUM = '20';
   assert.equal((await call('skm_info')).data.length, 0);

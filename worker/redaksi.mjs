@@ -11,6 +11,22 @@ const tanggal = (s) =>
   new Date(s).toISOString().slice(0, 10) === s;
 export async function redaksi(db, actor, b, { K, sha, waktu, foto }) {
   const { scope, tabel: t, action } = b;
+  if (actor && scope === 'humas' && action === 'operasi_baca' && t === 'ringkasan') {
+    const data = await db
+      .prepare(
+        'SELECT (SELECT count(*) FROM berita) berita,(SELECT count(*) FROM pengumuman) pengumuman,(SELECT count(*) FROM kalender) kalender,(SELECT count(*) FROM slider) slider',
+      )
+      .first();
+    return { ok: true, data };
+  }
+  if (actor && scope === 'humas' && action === 'operasi_baca' && t === 'dokumentasi') {
+    const { results } = await db
+      .prepare(
+        "SELECT judul,gambar,'Berita' asal FROM berita WHERE gambar LIKE 'https://%' UNION ALL SELECT judul,gambar,'Slider' asal FROM slider WHERE gambar LIKE 'https://%' LIMIT 100",
+      )
+      .all();
+    return { ok: true, data: results };
+  }
   if (!actor || !Object.hasOwn(daftar, scope) || !daftar[scope].includes(t))
     return gagal('Akses tidak tersedia.');
   const edit = actor[scope] === 1;
@@ -33,7 +49,7 @@ export async function redaksi(db, actor, b, { K, sha, waktu, foto }) {
         rows: [],
       };
     }
-    if (!edit) return { ok: true, n, rows: [] };
+    if (!edit && scope === 'layanan') return { ok: true, n, rows: [] };
     const offset = Number.isSafeInteger(b.offset) && b.offset > 0 ? b.offset : 0;
     const { results } = await db
       .prepare(
@@ -47,6 +63,7 @@ export async function redaksi(db, actor, b, { K, sha, waktu, foto }) {
       .all();
     const rows = await Promise.all(
       results.map(async (r) => {
+        if (!edit) return { judul: r.judul, status: r.status, tanggal: r.tanggal || r.tanggal_mulai };
         const versi = await digest(r);
         delete r.tanda_tangan;
         return { ...r, versi };
@@ -63,6 +80,27 @@ export async function redaksi(db, actor, b, { K, sha, waktu, foto }) {
     .bind(d.id)
     .first();
   if ((old ? await digest(old) : '') !== b.versi) return gagal('Data berubah. Muat ulang terlebih dahulu.');
+  if (action === 'operasi_hapus') {
+    if (scope !== 'humas' || b.konfirmasi !== true || !old)
+      return gagal('Konfirmasi dan data terkini diperlukan.');
+    const [result] = await db.batch([
+      db
+        .prepare(
+          'DELETE FROM ' +
+            t +
+            ' WHERE ' +
+            Object.keys(old)
+              .map((k) => k + ' IS ?')
+              .join(' AND '),
+        )
+        .bind(...Object.values(old)),
+      db
+        .prepare("INSERT INTO versi_data SELECT 'arsip_humas',?,1,?,?,?,? WHERE changes()=1")
+        .bind(t + '/' + crypto.randomUUID(), Date.now(), actor.id, JSON.stringify(old), crypto.randomUUID()),
+      audit(db, actor, scope, 'hapus_' + t, d.id, 'berhasil', true),
+    ]);
+    return result.meta.changes ? { ok: true } : gagal('Data berubah. Muat ulang.');
+  }
   const txt = (k, max = 10000) => (typeof d[k] === 'string' ? d[k].trim().slice(0, max) : '');
   let fields = {};
   if (scope === 'layanan') {

@@ -11,6 +11,7 @@ for (const [scope, nama] of Object.entries({
   for (const name of ['panel.js', 'jembatan.js', 'tema-bersama.css', 'panel-ui.css'])
     await copyFile('web/' + name, dir + name);
   for (const name of ['akses.js', 'panel-tugas.js']) await copyFile('operasional/' + name, dir + name);
+  if (['bos', 'mutu'].includes(scope)) await copyFile('operasional/riwayat.mjs', dir + 'riwayat.mjs');
   if (scope === 'bos') {
     for (const name of ['ekstrak.mjs', 'impor.mjs', 'validasi-rkas.mjs', 'validasi-rincian-belanja.mjs'])
       await copyFile('bos/' + name, dir + name);

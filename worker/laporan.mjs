@@ -81,6 +81,15 @@ export async function laporan(db, actor, b) {
       .prepare('SELECT versi,ms,isi FROM versi_data WHERE scope=? AND objek=? ORDER BY versi DESC LIMIT 1')
       .bind(scope, objek)
       .first();
+  if (b.action === 'laporan_riwayat') {
+    const { results } = await db
+      .prepare(
+        "SELECT versi,ms,json_extract(isi,'$.terbit') terbit,json_extract(isi,'$.asal') asal FROM versi_data WHERE scope=? AND objek=? ORDER BY versi DESC LIMIT 30",
+      )
+      .bind(scope, objek)
+      .all();
+    return { ok: true, data: results };
+  }
   if (b.action === 'laporan_baca') {
     const x = await baca();
     return { ok: true, versi: x?.versi ?? 0, ms: x?.ms, ringkasan: x ? JSON.parse(x.isi).ringkasan : null };
@@ -94,9 +103,25 @@ export async function laporan(db, actor, b) {
     typeof b.terbit !== 'boolean'
   )
     return gagal('Periksa izin dan versi.');
-  let ringkasan;
+  let ringkasan, pemulihan;
   try {
-    if (scope === 'bos') {
+    if (b.action === 'laporan_pulihkan') {
+      if (!b.terbit || !Number.isSafeInteger(b.asal) || b.asal >= versi || b.asal < 1)
+        return gagal('Pilih publikasi sebelumnya.');
+      const pilih = async (v) =>
+        JSON.parse(
+          (
+            await db
+              .prepare('SELECT isi FROM versi_data WHERE scope=? AND objek=? AND versi=?')
+              .bind(scope, objek, v)
+              .first()
+          ).isi,
+        );
+      const lama = await pilih(b.asal);
+      if (!lama.terbit) return gagal('Versi privat tidak dapat dipulihkan ke portal.');
+      ringkasan = (await pilih(versi)).ringkasan;
+      pemulihan = { asal: b.asal, publik: lama.publik || lama.ringkasan };
+    } else if (scope === 'bos') {
       const prior = await db
         .prepare("SELECT isi FROM versi_data WHERE scope='bos' AND objek=? AND versi=?")
         .bind(objek, versi)
@@ -134,14 +159,22 @@ export async function laporan(db, actor, b) {
   } catch {
     return gagal('Validasi laporan gagal. Periksa identitas, periode, angka dan kelengkapan.');
   }
-  const isi = JSON.stringify({ terbit: b.terbit, ringkasan });
+  const isi = JSON.stringify({ terbit: b.terbit, ringkasan, ...pemulihan });
   const [x] = await db.batch([
     db
       .prepare(
         'INSERT OR IGNORE INTO versi_data SELECT ?,?,?,?,?,?,? WHERE (SELECT COALESCE(MAX(versi),0) FROM versi_data WHERE scope=? AND objek=?)=?',
       )
       .bind(scope, objek, versi + 1, Date.now(), actor.id, isi, permintaan, scope, objek, versi),
-    audit(db, actor, scope, b.terbit ? 'terbit' : 'simpan_privat', objek, 'berhasil', true),
+    audit(
+      db,
+      actor,
+      scope,
+      pemulihan ? 'pulihkan_publikasi' : b.terbit ? 'terbit' : 'simpan_privat',
+      objek,
+      'berhasil',
+      true,
+    ),
   ]);
   if (!x.meta.changes) {
     const prev = await db
@@ -168,7 +201,8 @@ export async function publik(db) {
   return {
     ok: true,
     data: results.map(({ scope, versi, ms, isi }) => {
-      const r = JSON.parse(isi).ringkasan;
+      const item = JSON.parse(isi),
+        r = item.publik || item.ringkasan;
       const keys =
         scope === 'bos'
           ? ['sumber', 'pagu', 'versiRkas', 'realisasi', 'bulan', 'lengkap', 'sisa', 'penerimaan']

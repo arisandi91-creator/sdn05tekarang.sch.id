@@ -1,3 +1,4 @@
+import { riwayat } from './riwayat.mjs';
 export const menu = { ringkas: 'Ringkasan BOS', impor: 'Impor PDF', penerimaan: 'Penerimaan aktual' };
 export async function render({ area, status, tabel, edit, el, field, call }) {
   const y = field(area, 'Tahun anggaran', 'tahun', 'number', new Date().getFullYear());
@@ -17,6 +18,7 @@ export async function render({ area, status, tabel, edit, el, field, call }) {
     if (tabel === 'impor' && edit)
       return (await import('./impor.mjs')).impor({ box, el, field, sumber, tahun, versi, r, call, baca });
     if (tabel === 'ringkas') {
+      riwayat({ box, el, call, edit, versi, baca, tahun, sumber });
       el(box, 'p', 'Pagu RKAS per Tahap — ' + uang(r?.pagu));
       el(box, 'p', 'Realisasi Buku Pembantu Rincian Objek Belanja — ' + uang(r?.realisasi));
       el(box, 'p', 'Sisa anggaran — ' + uang(r?.sisa));

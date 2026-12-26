@@ -37,7 +37,7 @@ def respond(r):
         b=r.request.post_data_json
         if b["action"].endswith("_simpan"):
             saves.append(b)
-        return r.fulfill(headers={"Access-Control-Allow-Origin":"*"},json=dict(ok=True,profil=dict(izin=1,nama="Uji",peran=["Pengelola"],pribadi=True,aplikasi=[]),rows=[],versi=0,n=0))
+        return r.fulfill(headers={"Access-Control-Allow-Origin":"*"},json=dict(ok=True,profil=dict(izin=1,nama="Uji",peran=["Pengelola"],pribadi=True,aplikasi=[]),rows=[],versi=0,n=0,data={}))
     r.abort()
 
 with sync_playwright() as p:
@@ -53,6 +53,7 @@ with sync_playwright() as p:
         assert not errors,errors
         expect(page.locator("main h1")).to_be_visible()
         if app=="humas":
+            page.locator("nav").get_by_text("Berita",exact=True).click()
             page.get_by_text("Tambah",exact=True).click()
             page.fill('main [name=judul]','Berita')
             page.fill('main [name=isi]','Contoh')

@@ -1,4 +1,11 @@
-export const menu = { berita: 'Berita', pengumuman: 'Pengumuman', kalender: 'Kalender', slider: 'Slider' };
+export const menu = {
+  ringkasan: 'Ringkasan',
+  berita: 'Berita',
+  dokumentasi: 'Dokumentasi',
+  pengumuman: 'Pengumuman',
+  kalender: 'Kalender',
+  slider: 'Slider',
+};
 export function render({ f, field, row, tabel }) {
   const kolom = {
     berita: 'judul isi kategori penulis tanggal status foto',

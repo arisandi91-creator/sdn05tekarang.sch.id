@@ -60,6 +60,28 @@ function buka(tabel, offset = 0) {
     const tahun = Number(new Date().toLocaleString('sv-SE', { timeZone: 'Asia/Jakarta' }).slice(0, 4));
     async function muat(y) {
       const r = await call('operasi_baca', { tabel, offset, tahun: y });
+      if (tabel === 'ringkasan') {
+        status.textContent = 'Jumlah entri menurut jenis konten';
+        for (const [k, n] of Object.entries(r.data))
+          el(area, 'button', menu[k] + ' · ' + n, { onclick: () => buka(k) });
+        return;
+      }
+      if (tabel === 'dokumentasi') {
+        status.textContent = 'Media berita dan slider · ' + r.data.length + ' foto';
+        for (const x of r.data) {
+          const item = el(area, 'article');
+          el(item, 'p', x.asal + ' · ' + x.judul);
+          if (/^https:\/\//.test(x.gambar))
+            el(item, 'img', '', {
+              alt: x.judul,
+              src: x.gambar,
+              loading: 'lazy',
+              width: 240,
+              referrerPolicy: 'no-referrer',
+            }).style.maxWidth = '100%';
+        }
+        return;
+      }
       status.textContent = r.n + ' entri' + (edit ? '' : ' · Pemantau');
       if (tabel === 'survei') {
         area.querySelector('article')?.remove();
@@ -75,8 +97,8 @@ function buka(tabel, offset = 0) {
         r.ikm?.rata.forEach((n, i) => el(box, 'div', 'Unsur ' + (i + 1) + ' — ' + n));
         return;
       }
-      if (!edit) return;
-      if (scope === 'humas') el(area, 'button', 'Tambah', { onclick: () => form({}) });
+      if (!edit && scope === 'layanan') return;
+      if (edit && scope === 'humas') el(area, 'button', 'Tambah', { onclick: () => form({}) });
       function form(row) {
         area.querySelector('form')?.remove();
         const f = el(area, 'form');
@@ -117,6 +139,7 @@ function buka(tabel, offset = 0) {
         el(box, 'strong', row.judul || row.tiket || row.nama || 'Entri');
         for (const k of [
           'created_at',
+          'tanggal',
           'status',
           'isi',
           'asal',
@@ -129,7 +152,26 @@ function buka(tabel, offset = 0) {
           'tanggapan',
         ])
           if (row[k]) el(box, 'p', row[k]);
-        el(box, 'button', 'Kelola', { onclick: () => form(row) });
+        if (edit) el(box, 'button', 'Kelola', { onclick: () => form(row) });
+        if (edit && scope === 'humas') {
+          const btn = el(box, 'button', 'Hapus');
+          btn.onclick = async () => {
+            if (!confirm('Hapus “' + row.judul + '” dari daftar? Salinan internal disimpan.')) return;
+            btn.disabled = true;
+            try {
+              await call('operasi_hapus', {
+                tabel,
+                versi: row.versi,
+                data: { id: row.id },
+                konfirmasi: true,
+              });
+              ulang();
+            } catch (err) {
+              el(box, 'p', err.message, { role: 'alert' });
+              btn.disabled = false;
+            }
+          };
+        }
       }
       if (offset) el(area, 'button', 'Sebelumnya', { onclick: () => buka(tabel, offset - 20) });
       if (offset + 20 < r.n) el(area, 'button', 'Berikutnya', { onclick: () => buka(tabel, offset + 20) });
