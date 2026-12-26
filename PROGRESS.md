@@ -58,3 +58,8 @@ Basis kode sebelum dokumen serah terima: main `88599fe53425be210a5f312cec541a311
 ## Cetak banyak halaman — 48b3f45
 - Chromium lokal menghasilkan PDF KIR dan stiker lebih dari satu halaman untuk 60 barang. Semua nama unik muncul tepat sekali per dokumen. Raster seluruh halaman cocok dengan 8698e06. Uji satu barang, tampilan Surat, beranda, 33 skrip dan 17 tes Node juga lulus.
 - Cabang codex/portal-offline tersimpan di GitHub. Belum ada verifikasi deployment. Berikutnya periksa status PR dan kuota Cloudflare sebelum uji produksi, lanjutkan uji KIB dan dokumen Surat lokal.
+
+## Ekspor KIB — c17f64c
+- Acuan main 8115af7 (PR #3) terkonfirmasi berhasil untuk ketiga Pages dan build CSS lewat GitHub. Sebelum perbaikan, memilih Semester 1 lalu mengganti periode ketika ekspor berjalan menghasilkan nama berkas setahun penuh.
+- Ekspor kini memakai periode, barang, identitas SKPD dan template saat klik. Chromium dengan JSZip 3.10.1 dan template asli menghasilkan tiga berkas. openpyxl memeriksa KIB B dan E untuk semester 1, semester 2 dan setahun, termasuk jumlah, harga, nilai, tanggal KIB B dan nama penandatangan tiruan. Pesan periode kosong dan 191 baris KIB B lulus.
+- 33 skrip, 17 tes Node, layar awal Surat serta perbandingan KIR dan stiker lulus. Deployment revisi ini menunggu PR. Lanjutkan pengujian dokumen Surat. Tidak ada akses aplikasi produksi.

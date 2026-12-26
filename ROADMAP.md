@@ -28,6 +28,7 @@ Target pemilik: menuntaskan proyek dalam satu bulan masa langganan. Tanggal akhi
 - [ ] Portal publik: beranda, profil/personel, berita, pengumuman, kalender, kontak, layanan, daftar aplikasi, gambar dan tautan.
 - [ ] Belutmetik: pengelolaan konten, slider, pegawai/Dapodik, akun dan hak akses, pengumuman, kalender, daftar aplikasi, e-rapor dan layanan.
 - [ ] Surat: login, data awal, agenda masuk/keluar, generator, arsip, verifikasi QR publik, pengaturan dan cetak.
+- [x] Ekspor Excel KIB B dan E untuk tiga periode dengan simulasi perubahan pilihan saat proses berjalan.
 - [ ] BMD: login, ringkasan, kode aset, barang, penyimpanan, konflik revisi, sinkron/offline, ekspor/cetak dan stiker.
 - [ ] Periksa semua halaman aktual yang ditemukan dari tree; daftar di atas bukan batas inventaris. Catat masalah, perbaiki dan uji.
 - [ ] Investigasi kalender jika dapat diuji tanpa beban produksi berlebihan.
