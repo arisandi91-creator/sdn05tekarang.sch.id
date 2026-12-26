@@ -98,3 +98,40 @@ test('pencabutan izin sebelum batch menolak simpan dan hapus Humas serta tindak 
   assert.equal(sql.prepare("SELECT status FROM pengaduan WHERE id='uji-layanan'").get().status,'Diterima');
   assert.equal(sql.prepare("SELECT count(*) n FROM audit_log WHERE aksi IN ('buat_berita','hapus_berita','ubah_pengaduan')").get().n,1);
 });
+
+test('unggahan redaksi yang ditolak dibersihkan tanpa menghapus media yang berhasil disimpan', async t => {
+  const {call,login,sql,env}=await sekolah(t);
+  const pin=await login('humas');
+  const media=new Map(), removed=[];
+  env.MEDIA={
+    async put(key,bytes){media.set(key,bytes);},
+    async delete(key){removed.push(key);media.delete(key);}
+  };
+  const foto='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aSioAAAAASUVORK5CYII=';
+  const b={scope:'humas',pin,action:'operasi_simpan',tabel:'berita',versi:'',data:{id:'media-berhasil',judul:'Uji',isi:'Isi',status:'Draf',foto}};
+  assert.equal((await call(b)).ok,true);
+  const saved=[...media.keys()][0];
+  assert.ok(saved);
+  const batch=env.DB.batch.bind(env.DB);
+  env.DB.batch=async stmts=>{
+    env.DB.batch=batch;
+    sql.exec('UPDATE akun_pegawai SET humas=2');
+    return batch(stmts);
+  };
+  assert.equal((await call({...b,data:{...b.data,id:'media-ditolak'}})).ok,false);
+  assert.equal(media.size,1);
+  assert.ok(media.has(saved));
+  assert.equal(removed.length,1);
+  assert.notEqual(removed[0],saved);
+  assert.equal(sql.prepare("SELECT count(*) n FROM berita WHERE id='media-ditolak'").get().n,0);
+  sql.exec('UPDATE akun_pegawai SET humas=1');
+  env.DB.batch=async stmts=>{
+    env.DB.batch=batch;
+    await batch(stmts);
+    throw new Error('Respons transaksi tidak diketahui');
+  };
+  assert.equal((await call({...b,data:{...b.data,id:'media-tidak-pasti'}})).ok,false);
+  const row=sql.prepare("SELECT gambar FROM berita WHERE id='media-tidak-pasti'").get();
+  assert.ok(media.has(new URL(row.gambar).searchParams.get('media')));
+  assert.equal(removed.length,1);
+});
