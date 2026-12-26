@@ -131,3 +131,6 @@ D1 lokal dan Turnstile simulasi. 45 uji Node lulus. Suite lokal meliputi CSS, po
 
 ## PR 9 • Pusat kendali (6bff4de)
 node belutmetik/bangun.mjs menghasilkan dist/belutmetik. 48 tes Node dan navigasi delapan menu Chromium lokal lulus. Sesi dihitung tanpa membagikan token. Evaluasi per aplikasi memakai versi dan audit. Notifikasi berasal dari aduan diterima dan tindak lanjut. Pemulihan belum tersedia, status cadangan hanya memeriksa keberadaan entri BMD. Belum deploy.
+
+## PR 9 • Panel operasional (41f1eaf)
+Suite lokal lulus, 51 uji Node, 56 skrip, Chromium empat panel termasuk fixture XLSX enam sheet sintetis, CSS, portal, Surat, cetak dan tiga ekspor KIB. Bundle Worker esbuild lokal berhasil. Bangun dengan node operasional/bangun.mjs ditambah path JSZip 3.10.1, keluaran dist per aplikasi. Tambahan dependensi uji Python openpyxl. Humas tambah/edit konten dan slider, Layanan catatan tiga buku tamu dan tanggapan, rekap survei lama. Penyimpanan penerimaan aktual BOS privat terpisah, Mutu pratinjau dan publikasi terbatas. Operasi R2 nyata dan email belum diuji. Panel migrasi lama masih dipertahankan. Belum deploy.
