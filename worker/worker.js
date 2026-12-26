@@ -785,7 +785,20 @@ return {
         if(b.tujuan==='surat')b.tujuan=scopeSesi(b.tujuan);
         if(a==='skm_kirim')return out(await kirim(e,b,sha));
         if(a==='skm_rekap'||a==='skm_terbit'||a==='skm_tindak')return out(await rekap(e,await akunPribadi(b.pin,b.scope),b));
-        if(['operasi_baca','operasi_simpan','operasi_hapus'].includes(a))return out(await redaksi(db,await akunPribadi(b.pin,b.scope),b,{K,sha,waktu,foto:(data,t)=>fotoR2(data,u.origin,t)}));
+        if(['operasi_baca','operasi_simpan','operasi_hapus'].includes(a)){
+          const baru=[];
+          const hasil=await redaksi(db,await akunPribadi(b.pin,b.scope),b,{K,sha,waktu,foto:async(data,t)=>{
+            const url=await fotoR2(data,u.origin,t);
+            baru.push(new URL(url).searchParams.get('media'));
+            return url;
+          }});
+          // Hanya hapus unggahan baru saat penolakan transaksi sudah pasti.
+          // Jika batch melempar kesalahan, status commit mungkin tidak diketahui.
+          if(hasil.ok===false)for(const key of baru){
+            try{await e.MEDIA.delete(key);}catch{console.warn('Pembersihan unggahan redaksi gagal. Perlu rekonsiliasi.');}
+          }
+          return out(hasil);
+        }
         if(['visi_misi_baca','visi_misi_simpan'].includes(a))return out(await visiMisi(db,await akunPribadi(b.pin,'mutu'),b,await sha('pegawai:mutu:'+b.pin)));
         if(['laporan_baca','laporan_simpan','laporan_riwayat','laporan_pulihkan'].includes(a))return out(await laporan(db,await akunPribadi(b.pin,b.scope),b));
         if(a==='super_tukar'){
