@@ -24,7 +24,7 @@
   <link rel="stylesheet" href="tailwind-portal.css">
   <link rel="stylesheet" href="tema.css?v=10">
 
-  <script src="data-sekolah.js?v=8"></script>
+  <script src="data-sekolah.js?v=9"></script>
   <script src="layout.js?v=11" defer></script>
 </head>
 <body data-halaman="profil" class="min-h-screen flex flex-col">
@@ -260,14 +260,21 @@
       }
 
       const wadahMisi = document.getElementById('profil-misi');
-      if (wadahMisi && Array.isArray(d.misi)) {
-        wadahMisi.innerHTML = d.misi.map((item, idx) => `
+      const tampilMisi = daftar => {
+      if (wadahMisi && Array.isArray(daftar)) {
+        wadahMisi.innerHTML = daftar.map((item, idx) => `
           <li class="flex items-start gap-3 p-3.5 rounded-xl bg-slate-50 border border-slate-100">
             <span class="w-6 h-6 rounded-full bg-tema text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">${idx + 1}</span>
-            <span>${item}</span>
+            <span>${esc(item)}</span>
           </li>
         `).join('');
       }
+
+      };
+      tampilMisi(d.misi);
+      window.ambilDataPublik('visi_misi').then(r => {
+        if (r.data) { isi('profil-visi', r.data.visi); tampilMisi(r.data.misi); }
+      }).catch(() => {});
 
       const wadahSarpras = document.getElementById('daftar-sarpras');
       if (wadahSarpras && Array.isArray(d.sarpras)) {
