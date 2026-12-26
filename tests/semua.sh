@@ -1,0 +1,31 @@
+#!/usr/bin/env bash
+# Jalankan seluruh pemeriksaan lokal tanpa mengakses aplikasi produksi.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+jszip=${1:?Berikan lokasi jszip.min.js versi 3.10.1}
+tmp=$(mktemp -d)
+trap 'rm -f "$tmp/web.css" "$tmp/esurat.css"; rmdir "$tmp"' EXIT
+failed=0
+check() {
+  printf '\n== %s ==\n' "$1"
+  shift
+  if ! "$@"; then
+    echo "Gagal: $*" >&2
+    failed=1
+  fi
+}
+build() (
+  cd "$1" &&
+  tailwindcss -c tailwind.config.cjs -i tailwind.input.css -o "$tmp/$1.css" --minify &&
+  test -s "$tmp/$1.css"
+)
+check Sintaks node tests/syntax.mjs
+check Regresi node --test tests/*.test.mjs
+check Portal-CSS build web
+check Surat-CSS build esurat
+check Konsistensi-CSS cmp "$tmp/esurat.css" esurat/tailwind-esurat.css
+check Beranda python3 -B tests/beranda.py
+check Surat python3 -B tests/surat.py
+check Cetak python3 -B tests/internal.py
+check Excel python3 -B tests/kib.py "$jszip"
+exit "$failed"
