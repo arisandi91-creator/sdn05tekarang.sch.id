@@ -209,3 +209,23 @@ test('Belutmetik menolak penghapusan berita dari versi sebelum perubahan Humas',
   assert.equal((await call({...hapus,versi:baru.versi})).ok,true);
   assert.equal(sql.prepare("SELECT count(*) n FROM berita WHERE id='lintas-hapus'").get().n,0);
 });
+
+
+test('Belutmetik dan Humas tidak menimpa perubahan berita dengan versi lama',async t=>{
+  const {call,login,verify,env,sql}=await sekolah(t);
+  env.ADMIN_KEY=crypto.randomUUID();verify('sdn05','admin_login');
+  const {token:password}=await call({action:'admin_login',password:env.ADMIN_KEY,turnstile:'uji'});
+  assert.ok(password);
+  const pin=await login('humas');
+  sql.exec("INSERT INTO berita(id,judul,isi,status) VALUES('lintas-simpan','Awal','Isi','Draf')");
+  const {data:[awal]}=await call({action:'admin_list',password,tabel:'berita'});
+  const b={scope:'humas',pin,tabel:'berita',action:'operasi_baca'};
+  const {rows:[row]}=await call(b);
+  assert.equal(awal.versi,row.versi);
+  const d={action:'admin_simpan_berita',password,versi:awal.versi,data:{id:row.id,judul:'Belutmetik',isi:'Isi',status:'Draf'}};
+  assert.equal((await call(d)).ok,true);
+  assert.equal((await call({...b,action:'operasi_simpan',versi:row.versi,data:{id:row.id,judul:'Humas lama',isi:'Isi',status:'Draf'}})).ok,false);
+  assert.equal((await call(d)).kode,'KONFLIK_VERSI');
+  assert.equal((await call({action:'admin_update',password,tabel:'berita',id:row.id,update:{judul:'Lewati versi'}})).ok,false);
+  assert.equal(sql.prepare("SELECT judul FROM berita WHERE id='lintas-simpan'").get().judul,'Belutmetik');
+});
