@@ -11,3 +11,6 @@ Enam sheet: 1. PANDUAN PBD; 2. LAPORAN RAPOR; 2.1 REKOM. KESELURUHAN; 2.2 REKOM.
 
 ## Akses baseline ekosistem
 Kepala sekolah menggunakan akun pegawai pribadi, tidak dapat masuk Belutmetik. Izin Mutu Tidak Ada/Pemantau/Pengelola; Pemantau hanya membaca laporan, Pengelola dapat impor/koreksi/publikasi sesuai kewenangan. Super Admin dapat berpindah ke Mutu dan kembali ke Belutmetik melalui jalur terverifikasi. Belutmetik memantau ringkasan; tidak menyetujui publikasi rutin. Rujuk ARCHITECTURE.md dan SPEC-KEAMANAN.md; kontrak workbook dan whitelist tetap.
+
+## Visi dan Misi Sekolah
+Tambahkan menu Visi dan Misi selain Rapor Pendidikan. Kepala sekolah menggunakan akun pribadi dengan izin Pengelola Mutu untuk membaca, menyunting visi dan daftar misi, meninjau pratinjau dan menerbitkan langsung tanpa persetujuan Belutmetik. Pemantau hanya membaca. Hak Super Admin mengikuti jalur operasional yang telah ditetapkan. Simpan versi dan audit secara atomik, validasi teks biasa serta panjang isian, tolak konflik versi dan pertahankan draf jika gagal. Pertahankan publikasi terakhir sampai perubahan berhasil. Beranda dan Profil membaca sumber publik yang sama; cache tanpa polling. Jangan menimpa motto atau naskah resmi lain yang berbeda. Migrasikan teks visi/misi yang sudah ada tanpa mengubah makna; pengujian menggunakan fixture sintetis dan akses offline.
