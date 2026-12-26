@@ -4,7 +4,7 @@ from internal import load, sync_playwright, which, expect
 
 with sync_playwright() as pw:
     browser = pw.chromium.launch(executable_path=which("chromium"))
-    page = load(browser, "esurat")
+    page = load(browser, "surat")
     page.clock.set_fixed_time(datetime(2026, 12, 31, 17, 15, tzinfo=timezone.utc))
     page.reload()
     expect(page.locator('#input-tanggal-surat')).to_have_value('2027-01-01')
