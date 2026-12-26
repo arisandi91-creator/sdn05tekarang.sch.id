@@ -11,6 +11,7 @@
     { id: 'pengumuman', label: 'Pengumuman', labelMobile: 'Pengumuman', href: 'pengumuman.html' },
     { id: 'kalender', label: 'Kalender', labelMobile: 'Kalender Pendidikan', href: 'kalender.html' },
     { id: 'layanan', label: 'Layanan Digital', labelMobile: 'Layanan Digital', href: 'layanan.html' },
+    { id: 'transparansi', label: 'Transparansi', labelMobile: 'Transparansi', href: 'transparansi.html' },
     { id: 'kontak', label: 'Kontak', labelMobile: 'Kontak & Lokasi', href: 'kontak.html' }
   ];
 

@@ -25,6 +25,7 @@ check Portal-CSS build web
 check Surat-CSS build surat
 check Konsistensi-CSS cmp "$tmp/surat.css" surat/tailwind-surat.css
 check Beranda python3 -B tests/beranda.py
+check Transparansi python3 -B tests/transparansi.py "$tmp/web.css"
 check Kalender python3 -B tests/kalender.py
 check Surat python3 -B tests/surat.py
 check Simpan python3 -B tests/simpan.py

@@ -1,3 +1,4 @@
+import {laporan,publik} from './laporan.mjs';
 import {schema,permissions,labels,audit,admin,adminOrigin,logs,faktor,pindahAdmin,terbitAdmin,ambilAdmin} from './kendali.mjs';
 const kesiapanDB = new WeakMap();
 export default {fetch(req,env){return aplikasi(env).fetch(req,env)}};
@@ -745,11 +746,13 @@ return {
       const u = new URL(req.url), q = Object.fromEntries(u.searchParams);
       if (req.method === 'GET' && q.action === 'turnstile_config') return out({ ok: true, sitekey: e.TURNSTILE_SITEKEY || '', faktorAdmin:mfa });
       await pastikanStruktur(e.DB);
+      if(req.method==='GET'&&q.action==='transparansi')return out(await publik(db));
       if (req.method === 'POST') {
         const b = JSON.parse(await req.text());
         const a = String(b.action || '');
         if(b.scope==='surat')b.scope=scopeSesi(b.scope);
         if(b.tujuan==='surat')b.tujuan=scopeSesi(b.tujuan);
+        if(a==='laporan_baca'||a==='laporan_simpan')return out(await laporan(db,await akunPribadi(b.pin,b.scope),b));
         if(a==='super_tukar'){
           const scope=b.scope;
           if(!mfa||(!roleScope(scope)&&scope!=='admin')||origin!==new URL(tujuanURL(scope)).origin||!/^([a-f0-9]{64})$/.test(b.kode))return out(gagal('Tujuan tidak valid.'));
