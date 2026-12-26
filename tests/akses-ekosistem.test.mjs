@@ -8,10 +8,10 @@ const end=source.indexOf('async function daftarAplikasi',start);
 assert.ok(start>=0&&end>start,'scope registry must exist');
 const registry=vm.runInNewContext(source.slice(start,end)+'\n({roleScope,kodeAplikasi})',{URL});
 test('five employee scopes map to their exact permissions',()=>{
- for(const [scope,role] of Object.entries({esurat:'surat',bmd:'bmd',bos:'bos',mutu:'mutu',layanan:'layanan'})) assert.equal(registry.roleScope(scope),role);
+ for(const [scope,role] of Object.entries({surat:'surat',esurat:'surat',bmd:'bmd',bos:'bos',mutu:'mutu',layanan:'layanan'})) assert.equal(registry.roleScope(scope),role);
 });
 test('unknown, inherited and SQL-like scopes are rejected',()=>{
- for(const scope of ['admin','surat','constructor','__proto__','toString','bos OR 1=1','',null,{},['bos']]) assert.equal(registry.roleScope(scope),null);
+ for(const scope of ['admin','constructor','__proto__','toString','bos OR 1=1','',null,{},['bos']]) assert.equal(registry.roleScope(scope),null);
 });
 test('trusted app URLs are exact, HTTPS and school-owned',()=>{
  for(const role of ['surat','bmd','bos','mutu','layanan']) assert.equal(registry.kodeAplikasi('https://'+role+'.sdn05tekarang.sch.id/'),role);

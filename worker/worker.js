@@ -96,7 +96,9 @@ async function hashSandi(pw, salt = hex(crypto.getRandomValues(new Uint8Array(16
   return ['pbkdf2', salt, hex(new Uint8Array(bits))].join(':');
 }
 const scopePegawai=Object.freeze({esurat:'surat',bmd:'bmd',bos:'bos',mutu:'mutu',layanan:'layanan'});
-const roleScope=s=>typeof s==='string'&&Object.hasOwn(scopePegawai,s)?scopePegawai[s]:null;
+// Scope publik surat menggunakan namespace sesi lama agar token dan kode pindah tetap berlaku.
+const scopeSesi=s=>s==='surat'?'esurat':s;
+const roleScope=s=>typeof s==='string'&&Object.hasOwn(scopePegawai,scopeSesi(s))?scopePegawai[scopeSesi(s)]:null;
 const aplikasiTerpercaya=Object.freeze({surat:'https://surat.sdn05tekarang.sch.id/',bmd:'https://bmd.sdn05tekarang.sch.id/',bos:'https://bos.sdn05tekarang.sch.id/',mutu:'https://mutu.sdn05tekarang.sch.id/',layanan:'https://layanan.sdn05tekarang.sch.id/'});
 function kodeAplikasi(url){try{const u=new URL(url);return Object.keys(aplikasiTerpercaya).find(k=>u.href===aplikasiTerpercaya[k])||'';}catch{return '';}}
 async function daftarAplikasi(){return (await semua('SELECT id,nama,url,publik FROM link ORDER BY id')).map(x=>({...x,kode:kodeAplikasi(x.url)}));}
@@ -458,7 +460,7 @@ const MASTER = {
 };
 const urutBaru = (l, tahun) => Math.max(0, ...l.filter(r => r.Nomor_Surat?.endsWith('/' + tahun)).map(r => parseInt(r.No_Urut) || 0)) + 1;
 
-async function esurat(p, a, asal) {
+async function kelolaSurat(p, a, asal) {
   if (!await sesiValid(p.pin, 'esurat')) {
     if (a === 'es_muat') return { sukses: false, terkunci: true, pesan: p.pin ? 'Kunci akses salah.' : 'Masukkan kunci akses sekolah.' };
     throw Error('Sesi terkunci. Masukkan ulang kunci akses.');
@@ -684,6 +686,8 @@ export default {
       if (req.method === 'POST') {
         const b = JSON.parse(await req.text());
         const a = String(b.action || '');
+        if(b.scope==='surat')b.scope=scopeSesi(b.scope);
+        if(b.tujuan==='surat')b.tujuan=scopeSesi(b.tujuan);
         if(a==='akun_pindah'){
           const scope=b.scope,tujuan=b.tujuan;
           if(!roleScope(scope)||!roleScope(tujuan)||scope===tujuan)return out(gagal('Tujuan tidak valid.'));
@@ -735,9 +739,9 @@ export default {
           }
           await run('DELETE FROM admin_attempts WHERE ip=?',ip);return out({ok:true});
         }
-        if (['esurat_ganti_password','bmd_ganti_password'].includes(a)) return out(gagal('Gunakan menu profil untuk mengubah kata sandi pribadi.'));
-        if (/^(esurat|bmd|bos|mutu|layanan)_(login|logout)$/.test(a)) {
-          const scope = a.split('_')[0];
+        if (['surat_ganti_password','esurat_ganti_password','bmd_ganti_password'].includes(a)) return out(gagal('Gunakan menu profil untuk mengubah kata sandi pribadi.'));
+        if (/^(surat|esurat|bmd|bos|mutu|layanan)_(login|logout)$/.test(a)) {
+          const scope = scopeSesi(a.split('_')[0]);
           if (a.endsWith('_logout')) {
             if (await sesiValid(b.pin, scope)) await run('DELETE FROM akun_sesi WHERE token=? AND scope=?',await sha('pegawai:'+scope+':'+b.pin),scope);
             return out({ok:true});
@@ -801,7 +805,7 @@ export default {
           return out({ ok: true, token: await sesiBaru(verifiedHash) });
         }
         if (b.aksi) return out(await bmd(b));
-        return out(await (a.startsWith('es_') ? esurat(b, a, u.origin) : aksi(b, u.origin)));
+        return out(await (a.startsWith('es_') ? kelolaSurat(b, a, u.origin) : aksi(b, u.origin)));
       }
       if (q.cek) return Response.redirect('https://sdn05tekarang.sch.id/cek.html?kode=' + encodeURIComponent(q.cek), 302);
       if (q.action === 'cek_surat') return out(await cekSurat(q));

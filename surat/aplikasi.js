@@ -51,7 +51,7 @@ sessionStorage.removeItem('esurat_pin_sdn05tekarang');
       }
       const input=document.getElementById('input-pin-sekolah');
       input.insertAdjacentHTML('afterend','<div id="es-turnstile"></div>');
-      aksesWidget('esurat','#es-turnstile',API).then(w=>widgetEs=w).catch(err=>{const el=document.getElementById('pesan-error-pin');el.textContent=err.message;el.classList.remove('hidden')});
+      aksesWidget('surat','#es-turnstile',API).then(w=>widgetEs=w).catch(err=>{const el=document.getElementById('pesan-error-pin');el.textContent=err.message;el.classList.remove('hidden')});
       if (PIN_AKTIF) muatDataAwal(true);
     });
 
@@ -61,11 +61,11 @@ sessionStorage.removeItem('esurat_pin_sdn05tekarang');
       const errEl = document.getElementById('pesan-error-pin');
       const btn=document.getElementById('btn-buka-pin');if(btn.disabled)return;btn.disabled=true;
       errEl.classList.add('hidden');
-      try { if (!PIN_AKTIF) { PIN_AKTIF=await aksesMasuk('esurat',inputEl.value,widgetEs,API); sessionStorage.setItem(KUNCI_SESI_PIN,PIN_AKTIF); inputEl.value=''; } await muatDataAwal(false); } catch(err){errEl.textContent=err.message;errEl.classList.remove('hidden');}finally{btn.disabled=false;}
+      try { if (!PIN_AKTIF) { PIN_AKTIF=await aksesMasuk('surat',inputEl.value,widgetEs,API); sessionStorage.setItem(KUNCI_SESI_PIN,PIN_AKTIF); inputEl.value=''; } await muatDataAwal(false); } catch(err){errEl.textContent=err.message;errEl.classList.remove('hidden');}finally{btn.disabled=false;}
     }
 
     function kunciAplikasi() {
-      fetch(API,{method:'POST',body:JSON.stringify({action:'esurat_logout',pin:PIN_AKTIF})}).catch(()=>{});
+      fetch(API,{method:'POST',body:JSON.stringify({action:'surat_logout',pin:PIN_AKTIF})}).catch(()=>{});
       PIN_AKTIF = '';
       try { sessionStorage.removeItem(KUNCI_SESI_PIN); } catch (e) {}
       document.getElementById('input-pin-sekolah').value = '';
