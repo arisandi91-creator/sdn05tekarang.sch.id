@@ -103,3 +103,9 @@ Pemeriksaan GitHub main edb947f886c8c1efb1c1069dd5b0b60c39e7c169 menunjukkan PR 
 
 ## Profil dan format Rapor Pendidikan — 26 Desember 2026
 Pemilik meminta ikon akun membuka menu Profil/Keluar, bukan modal langsung. panel.js diubah bersama referensi cache pada tiga aplikasi. Handler logout asli dipertahankan, pemilih aplikasi dan autentikasi server tidak diubah. Validasi sintaks lokal; uji browser/deployment belum dikonfirmasi. XLSX Rapor-PBD 2026 asli diperiksa secara privat; SPEC-MUTU.md kini memuat enam sheet, mapping kolom A–J, indikator utama, pengecualian dan aturan tren. Tidak ada data nilai asli atau file asli dimasukkan ke repository. Codex belum mengirim commit baru sejak ab5635e menurut pemeriksaan GitHub.
+
+## Fondasi ekosistem — pengerjaan ChatGPT 26 Desember 2026
+- Branch `codex/fondasi-ekosistem` dibuat dari main `8aa148a`. Commit `b02edd5` memperluas scope Worker dan migrasi kolom izin BOS, Mutu, Layanan dengan default 0. Commit `d0c3b77` memperbaiki tujuan perpindahan pada panel bersama. Belutmetik sudah membaca checkbox izin dinamis dari respons server.
+- Commit `3cccdb3` menambah tes registry scope dan allowlist URL. Tes belum dieksekusi; belum ada bukti regresi login, D1, perpindahan, browser atau CI lulus. Jangan merge sebelum pengujian.
+- Berikutnya periksa kompatibilitas payload admin lama, pencabutan izin dan kode pindah, race login, migrasi D1, UI sidebar, cache-busting panel lintas aplikasi. Jangan daftarkan aplikasi baru sebagai publik sebelum tujuan siap. Lanjutkan parser dan ringkasan sesuai SPEC.
+- Tidak ada deployment, perubahan D1 produksi atau request endpoint produksi. Main belum berubah oleh batch ini.
