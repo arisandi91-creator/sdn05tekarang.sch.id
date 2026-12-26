@@ -248,3 +248,7 @@ Router redaksi melacak hanya objek baru pada permintaan tersebut dan menghapusny
 
 ## Penguatan jalur media lama — 38b43b3, 4ddf0eb
 Penyimpanan admin personel, slider, berita, kalender dan pengumuman kini memakai guard sesi dalam SQL mutasi serta audit dalam batch. Unggahan R2 baru dibersihkan hanya saat penolakan transaksi terkonfirmasi; exception tidak menghapus media karena commit mungkin terjadi. Regresi R2 tiruan mencakup penyimpanan sukses dan revokasi sebelum batch pada tiga jalur unggahan lama. Hasil tes baru belum diverifikasi. Run 51975620615 seluruh job sukses, termasuk kesetaraan raster BMD. Run 51975814682: syntax: success; browser: success. Konflik versi jalur admin lama dan rekonsiliasi objek yatim masih terbuka; tidak ada akses produksi.
+
+
+## Rekonsiliasi R2 dan edit data terhapus — aac6cc6, 7a4ba4b, 75b3fb0
+PANDUAN-CADANGAN memuat prosedur inventaris referensi aktif, draf, arsip, klasifikasi objek hilang dan kandidat yatim, cadangan dan persetujuan sebelum penghapusan. Belum dijalankan pada produksi. Jalur admin berita/pengumuman/kalender menolak edit ID yang sudah tidak ada, bukan membuat entri baru; tambah tes regresi. CI 51976097656 job syntax sukses, browser belum selesai saat diperiksa. Konflik versi antar pengguna pada jalur lama masih terbuka. Tidak ada panggilan produksi atau penghapusan objek asli.
