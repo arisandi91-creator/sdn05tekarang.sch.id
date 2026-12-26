@@ -22,7 +22,7 @@ for (const [scope, nama] of Object.entries({
   }
   if (scope === 'mutu') {
     await copyFile(process.argv[2], dir + 'jszip.min.js');
-    for (const name of ['impor-rapor.mjs', 'xlsx.mjs']) await copyFile('mutu/' + name, dir + name);
+    for (const name of ['impor-rapor.mjs', 'xlsx.mjs', 'visi-misi.mjs', 'form-visi-misi.mjs']) await copyFile('mutu/' + name, dir + name);
   }
   await copyFile(scope + '/tugas.mjs', dir + 'tugas.mjs');
   await writeFile(
