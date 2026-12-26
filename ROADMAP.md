@@ -95,3 +95,5 @@ Keputusan terbaru menggantikan rancangan lama yang melibatkan DASI SPJ atau pers
 - PR 9 • Simulasi 3.000 entri BMD, simpan ulang dan pembatalan transaksi agenda lulus. Lanjutkan verifikasi batas D1 serta rekonsiliasi unggahan eksternal saat aman.
 
 - PR 9 • Pemulihan dan rollback BMD lulus di dua basis data simulasi. Masih perlu rencana dan simulasi pemulihan D1 lengkap serta media R2.
+
+- PR 9 • Pembacaan rekomendasi internal secara lokal, tindak lanjut dan ekspor agregat IKM tersedia. Validasi pengisian pada workbook sekolah dan pedoman resmi SKM belum dilakukan.

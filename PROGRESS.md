@@ -149,3 +149,6 @@ Semua pemeriksaan GitHub dan Pages untuk 6e176f3 lulus. 55 uji Node lulus dan du
 
 ## PR 9 • Kontrol sesi dan cadangan (3f84cc6)
 58 tes Node dan uji Chromium Belutmetik serta perpindahan lulus. Pencabutan dua sesi aplikasi per akun dan ekspor privat diuji. Data sintetis dipulihkan ke SQLite berbeda melalui Worker lokal, diverifikasi lalu dikembalikan ke kondisi awal. Tidak ada pemulihan produksi. Log dapat difilter dan dipaginasi. Panggilan profil berulang dikurangi.
+
+## PR 9 • PBD dan IKM (751924e)
+Suite lengkap beserta PDF lulus. 61 skrip diperiksa dan 59 tes Node lulus. Rekomendasi, RKJP dan lembar ARKAS dapat ditelusuri di perangkat, baris contoh dilewati, marker privat tidak ikut simpan. NPSN bila tercantum dicek lokal. Tindak lanjut IKM privat berversi, cetak dan CSV agregat. Belum uji dokumen asli maupun cetak fisik.
