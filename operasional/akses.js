@@ -18,7 +18,7 @@ async function aksesWidget(scope, target, api) {
 }
 async function aksesMasuk(scope, pin, widget, api) {
   if (!sessionStorage.getItem('pn_kode_pindah') && !document.getElementById('login-nip')?.value.trim())
-    throw Error('Masukkan Username/NIP/NUPTK akun pribadi.');
+    throw Error('Masukkan nama pengguna, NIP, atau NUPTK akun pribadi.');
   if (!pin) throw Error('Masukkan kata sandi.');
   if (widget === undefined || !window.turnstile || !turnstile.getResponse(widget))
     throw Error('Verifikasi keamanan belum selesai. Coba kembali setelah verifikasi berhasil.');
