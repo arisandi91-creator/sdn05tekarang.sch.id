@@ -21,6 +21,13 @@
   const area = document.createElement('section');
   area.className = 'panel-tab';
   document.querySelector('#dash .pn-isi').prepend(area);
+  const login=document.getElementById('login')
+  login.querySelector('h1').textContent='Belutmetik'
+  login.querySelector('.pn-ket').textContent='Masuk dengan akun Super Admin.'
+  login.querySelector('.pn-nota').textContent='Khusus Super Admin SDN 05 Tekarang.'
+  login.querySelector('.pn-merek h2').textContent='Belutmetik'
+  login.querySelector('.pn-merek p').textContent='Pusat kendali SDN 05 Tekarang'
+  document.querySelector('#dash .pn-pita span').textContent='Belutmetik · SDN 05 Tekarang'
   document.title = 'Belutmetik · SDN 05 Tekarang';
   document.querySelector('.pn-judul b').textContent = 'Belutmetik';
   document.querySelector('.pn-judul small').textContent = 'Pusat kendali SDN 05 Tekarang';
@@ -39,6 +46,14 @@
   );
   menu.replaceChildren();
   let seq = 0;
+  let filter = {};
+  function unduh(data, filename) {
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }));
+    link.download = filename;
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+  }
   async function buka(i, btn) {
     const id = ++seq;
     document.querySelectorAll('.panel-tab').forEach((x) => (x.hidden = x !== area));
@@ -47,13 +62,31 @@
     tambah(area, 'h2', judul[i]);
     const p = tambah(area, 'p', 'Memuat…');
     try {
-      const r = await api(i === 4 ? 'admin_log' : 'admin_pusat');
+      const r = await api(i === 4 ? 'admin_log' : 'admin_pusat', i === 4 ? filter : {});
       if (id !== seq) return;
       p.remove();
       const tulis = (text) => tambah(area, 'p', text);
       if (i === 4) {
+        const form = tambah(area, 'form', '');
+        const select = tambah(tambah(form, 'label', 'Aplikasi '), 'select', '');
+        for (const [key, text] of Object.entries({ '': 'Semua', admin: 'Belutmetik', ...nama }))
+          tambah(select, 'option', text).value = key;
+        select.value = filter.scope || '';
+        const aksi = tambah(tambah(form, 'label', 'Tindakan '), 'input', '');
+        aksi.value = filter.aksi || '';
+        tambah(form, 'button', 'Terapkan');
+        form.onsubmit = (e) => {
+          e.preventDefault();
+          filter = { scope: select.value, aksi: aksi.value.trim() };
+          buka(i, btn);
+        };
         if (!r.data.length) tulis('Belum ada aktivitas tercatat.');
         for (const x of r.data) tulis([waktu(x.ms), x.scope, x.aktor, x.aksi, x.hasil].join(' · '));
+        if (r.data.length === 25)
+          tambah(area, 'button', 'Lebih lama').onclick = () => {
+            filter.sebelum = r.data.at(-1).id;
+            buka(i, btn);
+          };
         return;
       }
       const pending = r.aplikasi.filter((x) => x.catatan && !x.selesai);
@@ -66,7 +99,14 @@
             pending.length +
             ' tindak lanjut terbuka',
         );
-      if (i === 1) for (const x of r.aplikasi) tulis(nama[x.scope] + ' · Aktivitas terakhir ' + waktu(x.ms));
+      if (i === 1) {
+        for (const x of r.aplikasi) tulis(nama[x.scope] + ' · Aktivitas terakhir ' + waktu(x.ms));
+        tambah(area, 'button', 'Unduh ringkasan').onclick = () =>
+          unduh(
+            r.aplikasi.map(({ scope, ms, sesi }) => ({ aplikasi: nama[scope], terakhir: waktu(ms), sesi })),
+            'pemantauan.json',
+          );
+      }
       if (i === 2) {
         tulis('Pengaduan berstatus diterima — ' + r.aduan);
         for (const x of pending) tulis(nama[x.scope] + ' — ' + x.catatan);
@@ -109,14 +149,54 @@
         tulis('Belutmetik — ' + r.admin);
         for (const x of r.aplikasi) tulis(nama[x.scope] + ' — ' + x.sesi);
       }
+      if (i === 5) {
+        const sessions = await api('admin_sesi');
+        if (id !== seq) return;
+        for (const x of sessions.data) {
+          const row = tulis(
+            x.nama + ' · ' + x.jumlah + ' sesi · Berakhir paling lambat ' + waktu(x.akhir) + ' ',
+          );
+          const cabut = tambah(row, 'button', 'Cabut semua sesi pegawai');
+          cabut.onclick = async () => {
+            if (!confirm('Akhiri seluruh sesi dan kode pindah milik ' + x.nama + '?')) return;
+            cabut.disabled = true;
+            try {
+              await api('admin_cabut_sesi', { id: x.id, konfirmasi: true });
+              await buka(i, btn);
+            } catch (err) {
+              cabut.disabled = false;
+              alert(err.message);
+            }
+          };
+        }
+      }
+      if (i === 6) {
+        const ekspor = tambah(area, 'button', 'Unduh cadangan BMD saat ini');
+        ekspor.onclick = async () => {
+          if (!confirm('Berkas berisi data internal. Simpan hanya di penyimpanan privat sekolah. Lanjutkan?'))
+            return;
+          ekspor.disabled = true;
+          try {
+            const { data } = await api('admin_cadangan_bmd', { konfirmasi: true });
+            unduh(data, 'BMD-privat-rev-' + data.rev + '.json');
+          } catch (err) {
+            alert(err.message);
+          } finally {
+            ekspor.disabled = false;
+          }
+        };
+      }
       if (i === 6)
         tulis(
           (r.cadangan ? 'Cadangan BMD tercatat.' : 'Belum ada cadangan BMD tercatat.') +
-            ' Integritas dan pemulihan belum diuji.',
+            ' Sebelum pemulihan, uji berkas di lingkungan terpisah.',
         );
       if (i === 7) tulis('Worker merespons dan D1 dapat dibaca. Kuota dan penyimpanan R2 belum diperiksa.');
     } catch (err) {
-      p.textContent = err.message;
+      if (id === seq) {
+        p.textContent = err.message;
+        area.append(p);
+      }
     }
   }
   judul.forEach((txt, i) => {

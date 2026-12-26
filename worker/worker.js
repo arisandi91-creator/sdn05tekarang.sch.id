@@ -313,7 +313,7 @@ async function aksi(b, asal) {
   }
   if (a === 'slider_list') return {ok:true,data:await semua('SELECT id,judul,gambar,urutan FROM slider WHERE aktif=1 ORDER BY urutan,id LIMIT 5')};
   if (!await sesiValid(b.password)) return gagal('Sesi login tidak berlaku. Silakan masuk kembali.');
-  if(a==='admin_pusat'||a==='admin_evaluasi')return pusat(db,b);
+  if(['admin_pusat','admin_evaluasi','admin_cadangan_bmd','admin_sesi','admin_cabut_sesi'].includes(a))return pusat(db,b);
   if(a==='admin_log')return {ok:true,data:await logs(db,b)};
   if(a==='admin_aplikasi_list')return {ok:true,data:await daftarAplikasi()};
   if(a==='admin_aplikasi_simpan'){
@@ -428,8 +428,12 @@ async function aksi(b, asal) {
   if (a === 'admin_ganti_password') {
     if (!await cekSandi(b.password_lama)) return gagal('Kata sandi lama tidak sesuai.');
     if (typeof b.password_baru !== 'string' || b.password_baru.length < 8 || b.password_baru.length > 1024) return gagal('Kata sandi baru harus 8–1024 karakter.');
-    await simpanSetelan('pw', await hashSandi(b.password_baru));
-    await run('DELETE FROM admin_sessions');
+    const [changed]=await db.batch([
+      db.prepare("INSERT OR REPLACE INTO setelan(k,v) SELECT 'pw',? WHERE EXISTS(SELECT 1 FROM admin_sessions WHERE token=? AND expires>?)").bind(await hashSandi(b.password_baru),await sha(b.password),Date.now()),
+      audit(db,admin,'admin','ubah_sandi','','berhasil',true),
+      db.prepare('DELETE FROM admin_sessions WHERE changes()=1')
+    ]);
+    if(!changed.meta.changes)return gagal('Sesi berakhir. Masuk kembali.');
     return { ok: true };
   }
 
@@ -799,14 +803,19 @@ return {
         }
         if(a==='akun_profil'||a==='akun_sandi'||a==='akun_username'){
           const scope=b.scope;
-          if((scope!=='admin'&&!roleScope(scope))||!await sesiValid(b.pin,scope))return out(gagal('Sesi berakhir. Masuk kembali.'));
-          const personal=await akunPribadi(b.pin,scope);
+          if(scope==='admin'?!await sesiValid(b.pin,'admin'):!roleScope(scope))return out(gagal('Sesi berakhir. Masuk kembali.'));
+          const personal=scope==='admin'?null:await akunPribadi(b.pin,scope);
           if(scope!=='admin'&&!personal)return out(gagal('Sesi berakhir. Masuk kembali.'));
           if(!personal||personal.superAdmin){
             if(a==='akun_profil')return out({ok:true,profil:{superAdmin:true,pribadi:false,nama:'Super Admin',jabatan:scope==='admin'?'Belutmetik':roleScope(scope),peran:['Super Admin'],aplikasi:opsiSuper(),izin:1}});
             if(scope!=='admin')return out(gagal('Kelola identitas melalui Belutmetik.'));
           }
-          if(a==='akun_profil')return out({ok:true,profil:personal?{izin:personal[roleScope(scope)],nama:personal.personel.nama,jabatan:personal.personel.jabatan,foto:personal.personel.foto||'',login:identitasAkun(personal.personel),username:personal.username||'',pribadi:true,aplikasi:(await aplikasiAkun()).filter(x=>personal[x.kode]).map(({nama,url,kode})=>({nama,url,kode})),peran:(await aplikasiAkun()).filter(x=>personal[x.kode]).map(x=>x.nama)}:{nama:'Administrator sekolah',jabatan:'Administrator',foto:'',login:'',peran:['Belutmetik']}});
+          if(a==='akun_profil'){
+            const aplikasi=(await aplikasiAkun()).filter(x=>[1,2].includes(personal[x.kode]));
+            return out({ok:true,profil:{izin:personal[roleScope(scope)],nama:personal.personel.nama,jabatan:personal.personel.jabatan,
+              foto:personal.personel.foto||'',login:identitasAkun(personal.personel),username:personal.username||'',pribadi:true,
+              aplikasi,peran:aplikasi.map(x=>x.nama+' ('+labels[personal[x.kode]]+')')}});
+          }
           if(a==='akun_username'){
             if(!personal)return out(gagal('Fitur ini khusus akun pegawai.'));
             const username=normalUsername(b.username);if(!validUsername(username))return out(gagal('Username 3–30 karakter, diawali huruf; gunakan huruf, angka, titik, garis bawah atau strip.'));

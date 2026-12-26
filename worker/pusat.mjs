@@ -1,6 +1,49 @@
 import { admin, audit } from './kendali.mjs';
 const aplikasi = ['humas', 'layanan', 'esurat', 'bmd', 'bos', 'mutu'];
 export async function pusat(db, b) {
+  if (b.action === 'admin_sesi') {
+    const { results } = await db
+      .prepare(
+        `SELECT a.id,p.Nama_Lengkap nama,count(*) jumlah,max(s.expires) akhir FROM akun_sesi s JOIN akun_pegawai a ON a.id=s.id AND a.versi=s.versi JOIN master_pegawai p ON p.id=a.id WHERE s.expires>? GROUP BY a.id,p.Nama_Lengkap ORDER BY nama LIMIT 200`,
+      )
+      .bind(Date.now())
+      .all();
+    return { ok: true, data: results };
+  }
+  if (b.action === 'admin_cabut_sesi') {
+    if (typeof b.id !== 'string' || !b.id || b.konfirmasi !== true)
+      return { ok: false, error: 'Periksa konfirmasi pencabutan.' };
+    const [x] = await db.batch([
+      db
+        .prepare(
+          'UPDATE akun_pegawai SET versi=? WHERE id=? AND (EXISTS(SELECT 1 FROM akun_sesi WHERE id=?) OR EXISTS(SELECT 1 FROM akun_pindah WHERE id=?))',
+        )
+        .bind(crypto.randomUUID(), b.id, b.id, b.id),
+      audit(db, admin, 'admin', 'cabut_sesi', b.id, 'berhasil', true),
+      db.prepare('DELETE FROM akun_sesi WHERE id=?').bind(b.id),
+      db.prepare('DELETE FROM akun_pindah WHERE id=?').bind(b.id),
+    ]);
+    return { ok: true, berubah: !!x.meta.changes };
+  }
+  if (b.action === 'admin_cadangan_bmd') {
+    if (b.konfirmasi !== true) return { ok: false, error: 'Konfirmasi ekspor privat diperlukan.' };
+    const [settings, rows] = await db.batch([
+      db.prepare("SELECT k,v FROM setelan WHERE k IN ('bmd_rev','bmd_ttd')"),
+      db.prepare('SELECT isi FROM bmd_barang ORDER BY urut'),
+      audit(db, admin, 'admin', 'ekspor_cadangan', 'bmd'),
+    ]);
+    const map = Object.fromEntries(settings.results.map((x) => [x.k, x.v]));
+    return {
+      ok: true,
+      data: {
+        format: 'sdn05-bmd-1',
+        waktu: Date.now(),
+        rev: Number(map.bmd_rev || 0),
+        ttd: JSON.parse(map.bmd_ttd || '{}'),
+        barang: rows.results.map((x) => JSON.parse(x.isi)),
+      },
+    };
+  }
   if (b.action === 'admin_evaluasi') {
     const { scope, catatan, versi, permintaan, selesai } = b;
     if (

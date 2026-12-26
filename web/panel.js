@@ -141,7 +141,7 @@
     const atas = kepala(ikon, namaTugas||'Kelola BMD', namaTugas?'SDN 05 Tekarang':'SDN 05 Tekarang · Barang Milik Daerah', [keluar]);
     atas.querySelector('.pn-judul').append(document.getElementById('sync'));
     document.querySelector('.pita')?.remove();
-    document.querySelector('header').replaceWith(buat('div', 'pn-pita', '<span>Sistem Pengelolaan Barang Milik Daerah · SDN 05 Tekarang</span>'), atas, badan);
+    document.querySelector('header').replaceWith(buat('div', 'pn-pita', '<span>'+(namaTugas||'Sistem Pengelolaan Barang Milik Daerah')+' · SDN 05 Tekarang</span>'), atas, badan);
   } else if (dash) {
     const login = document.getElementById('login');
     const form = buat('div', 'pn-form');
@@ -188,7 +188,7 @@
   const judul = f.querySelector('h1'), label = f.querySelector('label');
   judul.previousElementSibling?.classList.add('pn-label');
   judul.nextElementSibling.classList.add('pn-ket');
-  if(dash)label.textContent='Kunci Akses Sekolah';else{const pass=f.querySelector('label[for="'+(aset?'kpin':'input-pin-sekolah')+'"]');if(pass)pass.textContent='Kata sandi';}
+  if(dash)f.querySelector('label[for=pw]').textContent='Kunci Akses Sekolah';else{const pass=f.querySelector('label[for="'+(aset?'kpin':'input-pin-sekolah')+'"]');if(pass)pass.textContent='Kata sandi';}
   const bmd = !!aset;
   let nota = dash || bmd ? null : f.lastElementChild;
   if (dash || bmd) f.append(nota = buat('div', ''));
