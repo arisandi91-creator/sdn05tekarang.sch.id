@@ -296,10 +296,11 @@ async function aksi(b, asal) {
   if(a==='admin_akun_simpan'){
     const p=await pegawaiAkun(String(b.id||''));if(!p)return gagal('Personel aktif tidak ditemukan.');
     const login=identitasAkun(p),akses=await aplikasiAkun();
-    const roles=Object.values(scopePegawai),izin=Object.fromEntries(roles.map(k=>[k,b[k]===true&&akses.some(x=>x.kode===k)?1:0]));
+    const old=(await semua('SELECT * FROM akun_pegawai WHERE id=?',p.id))[0];
+    const roles=Object.values(scopePegawai),izin=Object.fromEntries(roles.map(k=>[k,(Object.hasOwn(b,k)?b[k]===true:old?.[k]===1)&&akses.some(x=>x.kode===k)?1:0]));
     const {surat,bmd,bos,mutu,layanan}=izin;
-    if(!roles.some(k=>izin[k])){await db.batch([db.prepare('DELETE FROM akun_sesi WHERE id=?').bind(p.id),db.prepare('DELETE FROM akun_pegawai WHERE id=?').bind(p.id)]);return {ok:true};}
-    const old=(await semua('SELECT * FROM akun_pegawai WHERE id=?',p.id))[0],pw=b.sandi||'',username=b.username===undefined?(old?.username||''):normalUsername(b.username);
+    if(!roles.some(k=>izin[k])){await db.batch([db.prepare('DELETE FROM akun_sesi WHERE id=?').bind(p.id),db.prepare('DELETE FROM akun_pindah WHERE id=?').bind(p.id),db.prepare('DELETE FROM akun_pegawai WHERE id=?').bind(p.id)]);return {ok:true};}
+    const pw=b.sandi||'',username=b.username===undefined?(old?.username||''):normalUsername(b.username);
     if(username&&!validUsername(username))return gagal('Username 3–30 karakter, diawali huruf; gunakan huruf, angka, titik, garis bawah atau strip.');
     if(!login&&!username)return gagal('Isi username untuk pegawai tanpa NIP/NUPTK.');
     if(login&&(await semua(dataAkunSQL)).filter(x=>identitasAkun(x)===login).length!==1)return gagal('NIP/NUPTK ganda. Koreksi master personel.');
