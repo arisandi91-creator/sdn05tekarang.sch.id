@@ -5,7 +5,7 @@
   tombol.type = 'button';
   tombol.id = 'tab-btn-manual';
   tombol.className = 'tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap text-slate-700 cursor-pointer';
-  tombol.textContent = '5. Catat Surat Manual / SK';
+  tombol.textContent = 'Catat Surat Manual / SK';
   q('tab-btn-arsip').after(tombol);
   const kartu = 'bg-white rounded-2xl border border-slate-200 p-5 space-y-3';
   const merah = 'w-full bg-tema text-white font-bold text-sm py-3 rounded-xl cursor-pointer';

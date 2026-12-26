@@ -65,6 +65,7 @@
     header.append(cari);
     if(master&&tabel!=='es_pegawai')header.append(btn('Tambah',()=>edit(null)));
     box.append(header);
+    if(tabel==='es_atur'){const note=buat('p',{className:'text-xs text-slate-600',textContent:'Nama, NIP dan pangkat kepala sekolah mengikuti master personel aktif di Belutmetik.'});box.append(note);}
     const form=buat('form',{className:'border border-slate-200 rounded-xl p-4 space-y-3',hidden:true});
     const judulForm=buat('h3',{className:'font-bold text-sm'});
     form.append(judulForm);

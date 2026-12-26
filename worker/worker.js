@@ -329,6 +329,11 @@ async function esurat(p, a, asal) {
     throw Error('Sesi terkunci. Masukkan ulang kunci akses.');
   }
   const cfg = await atur();
+  const kepala = await semua("SELECT p.Nama_Lengkap,p.NIP_NUPTK,p.Pangkat_Golongan FROM master_pegawai p JOIN personel_meta m ON m.id=p.id WHERE m.kelompok='pimpinan' AND UPPER(COALESCE(p.Status_Aktif,'YA'))='YA' ORDER BY m.urutan,p.urut");
+  const kepsek = kepala.length===1? kepala[0]:null;
+  cfg.NAMA_KEPSEK=kepsek?.Nama_Lengkap||'';
+  cfg.NIP_KEPSEK=kepsek?.NIP_NUPTK||'';
+  cfg.PANGKAT_KEPSEK=kepsek?.Pangkat_Golongan||'';
   const kini = waktu(), tahunIni = Number(cfg.TAHUN_AGENDA) || Number(kini.slice(6, 10));
   if (a === 'es_muat') {
     const keluar = (await baris('es_keluar')).filter(r => r.Link_PDF)
@@ -350,10 +355,10 @@ async function esurat(p, a, asal) {
     const urut = String(p.noUrutManual || '').trim() || tiga(urutBaru(await baris('es_keluar'), tahun));
     const kode = p.kodeKlasifikasi || '400.3.5';
     const nomor = `${kode}/${urut}/${cfg.KODE_UNIT_SURAT}/${tahun}`;
-    const kepsek = (await baris('es_pegawai')).find(x => /kepala sekolah/i.test(x.Jabatan) && x.Status_Aktif !== 'TIDAK') || {};
+    if(!kepsek)throw Error('Tetapkan tepat satu kepala sekolah aktif melalui Belutmetik sebelum membuat surat.');
     const tag = {
       NOMOR_SURAT: nomor, TANGGAL_SURAT: tglIndo, TEMPAT_SURAT: cfg.TEMPAT_SURAT || 'Tekarang',
-      NAMA_KEPSEK: kepsek.Nama_Lengkap || cfg.NAMA_KEPSEK || '-', NIP_KEPSEK: kepsek.NIP_NUPTK || cfg.NIP_KEPSEK || '-',
+      NAMA_KEPSEK: cfg.NAMA_KEPSEK, NIP_KEPSEK: cfg.NIP_KEPSEK || '-',
       PANGKAT_KEPSEK: kepsek.Pangkat_Golongan || '-'
     };
     const peta = 'DASAR_SURAT:dasarSurat NAMA_PTK:namaPtk NIP_PTK:nipPtk PANGKAT_GOL:pangkatGol JABATAN_PTK:jabatanPtk KEPERLUAN_TUGAS:keperluanTugas HARI_TANGGAL_KEGIATAN:hariTanggalKegiatan WAKTU_KEGIATAN:waktuKegiatan TEMPAT_KEGIATAN:tempatKegiatan NAMA_SUBJEK:namaSubjek NAMA_SISWA:namaSubjek TTL_SUBJEK:ttlSubjek NIS_NISN:nisNisn KELAS:kelas NAMA_ORTU:namaOrtu ALAMAT_SUBJEK:alamatSubjek TAHUN_PELAJARAN:tahunPelajaran KEPERLUAN_SURAT:keperluanSurat SEKOLAH_TUJUAN:sekolahTujuan ALASAN_PINDAH:alasanPindah SIFAT_SURAT:sifatSurat LAMPIRAN:lampiran PERIHAL_UNDANGAN:perihalUndangan PERIHAL_SURAT:perihalSurat TUJUAN_SURAT:tujuanSurat TEMPAT_TUJUAN:tempatTujuan NAMA_KEGIATAN:namaKegiatan AGENDA_ACARA:agendaAcara PARAGRAF_PEMBUKA:paragrafPembuka PARAGRAF_ISI:paragrafIsi PARAGRAF_PENUTUP:paragrafPenutup';
@@ -382,9 +387,12 @@ async function esurat(p, a, asal) {
   }
   const unggah = async (folderId, awal) => p.fileBase64 ? (await gas({ aksi: 'unggah', folderId, nama: `${awal}_${p.fileName}`, mimeType: p.mimeType, base64: p.fileBase64 })).link : '';
   if (a.startsWith('es_master')) {
+    const eksternalIds=new Set((await semua("SELECT id FROM personel_meta WHERE kelompok IN ('komite','ekstra')")).map(x=>x.id));
     if (a === 'es_master') {
       const d = {};
       for (const t of Object.keys(MASTER)) d[t] = (await baris(t)).reverse();
+      d.es_atur=d.es_atur.filter(x=>!['NAMA_KEPSEK','NIP_KEPSEK','PANGKAT_KEPSEK'].includes(x.Key));
+      d.es_pegawai=d.es_pegawai.filter(x=>!eksternalIds.has(x.id));
       return { ok: true, ...d };
     }
     if(p.tabel==='es_pegawai')throw Error('Kelola personel melalui Belutmetik.');
@@ -392,6 +400,7 @@ async function esurat(p, a, asal) {
     if (!kolom) throw Error('Tabel tidak dikenali.');
     const lama = p.id ? await ambil(p.tabel, p.id) : null;
     if (p.id && !lama) throw Error('Data tidak ditemukan. Segarkan halaman.');
+    if(p.tabel==='es_atur'&&['NAMA_KEPSEK','NIP_KEPSEK','PANGKAT_KEPSEK'].includes(lama?.Key))throw Error('Data kepala sekolah dikelola melalui Belutmetik.');
     if (a === 'es_master_hapus') {
       if (p.tabel === 'es_atur') throw Error('Pengaturan sistem tidak bisa dihapus.');
       await hapusBaris(p.tabel, p.id);
@@ -416,6 +425,7 @@ async function esurat(p, a, asal) {
     return { ok: true };
   }
   if (a === 'es_manual') {
+    if(!kepsek)throw Error('Tetapkan tepat satu kepala sekolah aktif melalui Belutmetik sebelum mencatat surat.');
     const nama = String(p.penerima || '').split('\n').map(x => x.trim()).filter(Boolean);
     if (!p.tanggalSurat || !p.perihal || !nama.length || nama.length > 60) throw Error('Isi tanggal, perihal, dan 1 sampai 60 penerima.');
     const tahun = p.tanggalSurat.slice(0, 4);
@@ -510,7 +520,7 @@ export default {
   async fetch(req, e) {
     env = e; db = e.DB;
     const origin = req.headers.get('Origin');
-    const allowed = new Set(['https://sdn05tekarang.sch.id', 'https://www.sdn05tekarang.sch.id', 'https://sdn05-esurat.pages.dev', 'https://esurat.sdn05tekarang.sch.id', 'https://surat.sdn05tekarang.sch.id', 'https://bmd.sdn05tekarang.sch.id', 'https://sdn05-bmd.pages.dev', 'https://sdn05tekarang-site.pages.dev', 'https://sdn05tekarang.pages.dev']);
+    const allowed = new Set(['https://sdn05tekarang.sch.id', 'https://www.sdn05tekarang.sch.id', 'https://sdn05-esurat.pages.dev', 'https://surat.sdn05tekarang.sch.id', 'https://bmd.sdn05tekarang.sch.id', 'https://sdn05-bmd.pages.dev', 'https://sdn05tekarang-site.pages.dev', 'https://sdn05tekarang.pages.dev']);
     if (origin && !allowed.has(origin) && ['POST', 'PUT', 'OPTIONS'].includes(req.method)) return new Response(null, { status: 403 });
     if (req.method === 'OPTIONS') return new Response(null, { headers: H });
     try {
@@ -535,7 +545,7 @@ export default {
           }
           if (!e.TURNSTILE_SECRET || typeof b.turnstile !== 'string' || !b.turnstile) return out(gagal('Verifikasi keamanan diperlukan.'));
           const check = await (await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify',{method:'POST',body:new URLSearchParams({secret:e.TURNSTILE_SECRET,response:b.turnstile,remoteip:req.headers.get('CF-Connecting-IP')||''})})).json();
-          const hosts = scope === 'esurat' ? ['sdn05-esurat.pages.dev','esurat.sdn05tekarang.sch.id','surat.sdn05tekarang.sch.id'] : ['bmd.sdn05tekarang.sch.id','sdn05-bmd.pages.dev'];
+          const hosts = scope === 'esurat' ? ['sdn05-esurat.pages.dev','surat.sdn05tekarang.sch.id'] : ['bmd.sdn05tekarang.sch.id','sdn05-bmd.pages.dev'];
           if (!check.success || !hosts.includes(check.hostname) || check.action !== a) return out(gagal('Verifikasi keamanan gagal.'));
           const ip = await sha(scope + ':' + (req.headers.get('CF-Connecting-IP') || 'unknown'));
           const now = Date.now();

@@ -141,9 +141,7 @@ sessionStorage.removeItem('esurat_pin_sdn05tekarang');
           STATE = res;
 
           document.getElementById('badge-nomor-berikutnya').textContent = `Urutan: #${STATE.nomorUrutBerikutnya}`;
-          if (STATE.pengaturan && STATE.pengaturan.NAMA_KEPSEK) {
-            document.getElementById('info-kepsek').textContent = STATE.pengaturan.NAMA_KEPSEK;
-          }
+          document.getElementById('info-kepsek').textContent = STATE.pengaturan?.NAMA_KEPSEK || 'Belum ditetapkan di Belutmetik';
 
           isiDropdownKamus();
           isiDropdownPegawai();
@@ -154,7 +152,7 @@ sessionStorage.removeItem('esurat_pin_sdn05tekarang');
         })
         .withFailureHandler(err => {
           tampilLoading(false);
-          tampilAlert('Gagal memuat data Google Sheets: ' + err.message, 'error');
+          tampilAlert('Gagal memuat data sekolah: ' + err.message, 'error');
         })
         .getInitialData(PIN_AKTIF);
     }
