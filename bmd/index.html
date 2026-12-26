@@ -328,16 +328,21 @@ function isi(doc,sel,ref,v,rumus){const c=sel[ref];if(!c)return;
  else{c.setAttribute('t','inlineStr');const s=el('is');s.append(el('t',v));c.append(s)}}
 $('#unduh').onclick=async()=>{try{
  if(!buf)return info('Pilih file template dulu.');
+ // Pertahankan pilihan dan data yang sama selama kedua lembar dibuat.
+ const p0=$('#smt').value,th=$('#thn').value,template=buf;
+ const {skpd,namaSkpd}=data;
+ const periode=data.barang.filter(b=>b.tgl.startsWith(th)&&(p0==='0'||(+b.tgl.slice(5,7)>6?'2':'1')===p0))
+  .map(b=>({...b})).sort((a,b)=>a.tgl.localeCompare(b.tgl));
+ if(!periode.length)return info('Tidak ada barang pada periode itu.');
  const t=await segarTtd();if(!t.kepala||!t.bend)return info(t.pesan||'Lengkapi penandatangan dari master personel.');
- const z=await JSZip.loadAsync(buf);
- const p0=$('#smt').value,th=$('#thn').value;
- if(!data.barang.some(b=>b.tgl.startsWith(th)&&(p0==='0'||(+b.tgl.slice(5,7)>6?'2':'1')===p0)))return info('Tidak ada barang pada periode itu.');
+ const z=await JSZip.loadAsync(template);
  for(const j of'BE'){const s=SH[j],p=`xl/worksheets/${s.f}.xml`,doc=await xml(z,p),sel={};tag(doc,'c').forEach(c=>sel[c.getAttribute('r')]=c);
-  const thn=$('#thn').value,smt=+$('#smt').value,list=data.barang.filter(b=>b.j===j&&b.tgl.startsWith(thn)&&(!smt||(+b.tgl.slice(5,7)>6?2:1)===smt)).sort((a,b)=>a.tgl.localeCompare(b.tgl));if(list.length>s.akhir-s.awal+1)return info('Baris template KIB '+j+' tidak cukup.');
+  const list=periode.filter(b=>b.j===j);
+  if(list.length>s.akhir-s.awal+1)return info('Baris template KIB '+j+' tidak cukup.');
   const kolom=KOL[j].split(' ');
-  list.forEach((b,n)=>{const r=s.awal+n,v={...b,pemilik:'PEMERINTAH KABUPATEN/KOTA',skpd:data.skpd,tahun:+b.tgl.slice(0,4),jumlah:+b.jumlah,harga:+b.harga,nilai:b.jumlah*b.harga,kecamatan:'Tekarang'};
+  list.forEach((b,n)=>{const r=s.awal+n,v={...b,pemilik:'PEMERINTAH KABUPATEN/KOTA',skpd,tahun:+b.tgl.slice(0,4),jumlah:+b.jumlah,harga:+b.harga,nilai:b.jumlah*b.harga,kecamatan:'Tekarang'};
    kolom.forEach((k,i)=>{const col=(i>25?'A':'')+String.fromCharCode(65+i%26);
-    if(col==='C')return isi(doc,sel,col+r,data.namaSkpd,1);if(col==='E')return isi(doc,sel,col+r,b.nama,1);
+    if(col==='C')return isi(doc,sel,col+r,namaSkpd,1);if(col==='E')return isi(doc,sel,col+r,b.nama,1);
     let x=v[k];if(/^tgl/.test(k)&&x){const fmtTanggal=(j==='B'?['F','Y','AC']:['V','X','Z']).includes(col);x=fmtTanggal?Date.parse(x)/864e5+25569:x.split('-').reverse().join('-')}
     isi(doc,sel,col+r,x)})});
   const o=s.ttd-194,set=(ref,x)=>x&&isi(doc,sel,ref.replace(/\d+/,m=>+m+o),x);

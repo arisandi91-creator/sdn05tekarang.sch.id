@@ -20,3 +20,15 @@ Setelah mengubah kelas Tailwind Surat, jalankan dari direktori esurat dan sertak
 ```sh
 npx --yes tailwindcss@3.4.17 -c tailwind.config.cjs -i tailwind.input.css -o tailwind-esurat.css --minify
 ```
+
+## Ekspor KIB
+
+Gunakan Chromium, Playwright Python, openpyxl dan JSZip 3.10.1. Dari akar repositori jalankan perintah berikut. Instalasi JSZip menggunakan jaringan npm. Tes selanjutnya memakai template lokal dan data tiruan.
+
+```sh
+alat=$(mktemp -d)
+npm install --prefix "$alat" --ignore-scripts jszip@3.10.1
+python3 -B tests/kib.py "$alat/node_modules/jszip/dist/jszip.min.js"
+```
+
+Tes membaca kembali berkas Excel untuk kedua semester dan setahun penuh. Nama berkas dan isi harus tetap mengikuti periode saat tombol diklik meskipun pilihan berubah setelahnya. Periksa juga pesan periode kosong dan kapasitas baris KIB B.
