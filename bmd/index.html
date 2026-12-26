@@ -109,7 +109,7 @@ body.pn-admin aside.pn-sisi nav.pn-menu .pn-kategori{color:#f6dca3!important}
 <section id="dokumen"><h2>Template KIB dinas</h2><p id="stat">Memuat template...</p><input type="file" id="tpl" accept=".xlsx"><div class="r"><label>Tahun<select id="thn"><option>2026</option><option>2027</option><option>2025</option><option>2024</option><option>2023</option></select></label><label>Periode<select id="smt"><option value="0">Setahun penuh</option><option value="1">Semester 1 (Januari sampai Juni)</option><option value="2">Semester 2 (Juli sampai Desember)</option></select></label></div><button class="a" id="unduh">Unduh template terisi</button><h2>Tanda tangan</h2><p class="ttd-hint">Nama dan NIP mengikuti personel aktif di <a href="https://sdn05tekarang.sch.id/belutmetik.html" target="_blank" rel="noopener">Belutmetik</a>. Pilih bendahara bila diperlukan.</p><p id="ttd-pesan" role="status"></p><div class="r" id="ttd"></div></section>
 <section id="atur"><h2>Database</h2><div id="hub"><button class="k" id="keluar">Keluar dan bersihkan perangkat ini</button><p id="sync-detail" role="status">Data tersinkron otomatis dengan database.</p></div>
 <h2>Cadangan</h2><button class="k" id="cadang">Unduh cadangan data</button><label>Pulihkan dari cadangan<input type="file" id="pulih" accept=".json"></label></section>
-</main><p id="pesan" role="status"></p><div id="kertas"></div><div id="kunci" hidden><div><div>Akses Internal Sekolah</div><h1>Kelola BMD SDN 05 Tekarang</h1><p>Masukkan kunci akses untuk mengelola barang.</p><label for="login-nip">Username / NIP / NUPTK</label><input id="login-nip" autocapitalize="none" maxlength="30" autocomplete="username" placeholder="Kosongkan untuk kunci akses bersama"><label for="kpin">Kata sandi</label><input id="kpin" type="password" autocomplete="current-password" placeholder="••••••••"><div id="bmd-turnstile"></div><button class="a" id="buka">Buka Aplikasi →</button><p id="kmsg" role="status"></p></div></div>
+</main><p id="pesan" role="status"></p><div id="kertas"></div><div id="kunci" hidden><div><div>Akses Internal Sekolah</div><h1>Kelola BMD SDN 05 Tekarang</h1><p>Masuk dengan akun pegawai untuk mengelola barang.</p><label for="login-nip">Username / NIP / NUPTK</label><input id="login-nip" autocapitalize="none" maxlength="30" autocomplete="username" placeholder="Masukkan username, NIP atau NUPTK"><label for="kpin">Kata sandi</label><input id="kpin" type="password" autocomplete="current-password" placeholder="••••••••"><div id="bmd-turnstile"></div><button class="a" id="buka">Buka Aplikasi →</button><p id="kmsg" role="status"></p></div></div>
 <script>
 const $=s=>document.querySelector(s),NS='http://schemas.openxmlformats.org/spreadsheetml/2006/main';
 const KOL={B:'pemilik skpd . aset . tgl tahun nilai jumlah asal satuan pengguna ket kondisi merek ukuran bahan warna pabrik rangka polisi bpkb mesin kontrak tglKontrak bast tglBast bap tglBap kecamatan harga toko direktur npwp rekening bank alamat',
@@ -125,6 +125,7 @@ async function aksesWidget(scope, target, api) {
  return turnstile.render(target,{sitekey:config.sitekey,size:'flexible', language:'id', action:scope+'_login'});
 }
 async function aksesMasuk(scope,pin,widget,api){
+ if(!sessionStorage.getItem('pn_kode_pindah')&&!document.getElementById('login-nip')?.value.trim())throw Error('Masukkan Username/NIP/NUPTK akun pribadi.');
  if(!pin)throw Error('Masukkan kata sandi.');
  if(widget===undefined||!window.turnstile||!turnstile.getResponse(widget))throw Error('Verifikasi keamanan belum selesai. Coba kembali setelah verifikasi berhasil.');
  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),20000);
@@ -365,5 +366,5 @@ $('#kpin').onkeydown=e=>{if(e.key==='Enter')$('#buka').click()};
 $('#keluar').onclick=async()=>{if(data.kotor)return info('Masih ada data yang belum tersimpan di database.');await fetch(API_URL,{method:'POST',body:JSON.stringify({action:'bmd_logout',pin:sessionStorage.bmd_session})}).catch(()=>{});sessionStorage.removeItem('bmd_session');location.reload()};
 aksesWidget('bmd','#bmd-turnstile',API_URL).then(w=>widgetBmd=w).catch(e=>$('#kmsg').textContent=e.message);
 if(!sessionStorage.bmd_session)$('#kunci').hidden=false;else sinkron();
-</script><script src="https://sdn05tekarang.sch.id/panel.js?v=20"></script>
+</script><script src="https://sdn05tekarang.sch.id/panel.js?v=21"></script>
 </body></html>

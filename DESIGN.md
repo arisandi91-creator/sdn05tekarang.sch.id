@@ -61,7 +61,7 @@ Berlaku untuk Belutmetik, Kelola Surat dan Kelola BMD. Sumber CSS utama: `web/pa
 
 - Running text portal di bawah header publik, sumber `pengumuman_list` (seluruh pengumuman aktif). Tampilkan judul dan batas waktu, tautkan langsung ke pengumuman terkait melalui ID. Sembunyikan jika kosong; sediakan jeda, dukungan reduced motion dan navigasi keyboard. Jangan tampilkan pada panel internal.
 
-- Akun pegawai: username opsional jika NIP/NUPTK tersedia, unik tanpa membedakan huruf besar/kecil, 3–30 karakter diawali huruf. Admin menentukan password secara manual (hash, minimal 6 karakter untuk akun pegawai; 8 untuk admin dan akses bersama); profil memungkinkan perubahan username dan password sendiri. Pemilih aplikasi di samping profil hanya untuk pemilik beberapa hak akses. Pindah aplikasi membuka URL tujuan dengan autentikasi masing-masing, tanpa menaruh token pada URL. Login menampilkan petunjuk lupa password hubungi admin.
+- Akun pegawai: username opsional jika NIP/NUPTK tersedia, unik tanpa membedakan huruf besar/kecil, 3–30 karakter diawali huruf. Admin menentukan password secara manual (hash, minimal 6 karakter untuk akun pegawai; 8 untuk admin); profil memungkinkan perubahan username dan password sendiri. Pemilih aplikasi di samping profil hanya untuk pemilik beberapa hak akses. Pindah aplikasi membuka URL tujuan dengan autentikasi masing-masing, tanpa menaruh token pada URL. Login menampilkan petunjuk lupa password hubungi admin.
 
 - Pindah aplikasi: simpan perubahan BMD dahulu, server mencabut sesi pribadi lama (termasuk sesi tujuan yang masih aktif), menerbitkan kode acak satu kali berlaku 5 menit, dan tujuan wajib meminta kata sandi serta Turnstile. Kode dibawa melalui fragmen URL, segera dihapus dari URL, tidak mengandung identitas maupun kata sandi. Sesi tidak diteruskan. Akun lain tetap dapat dipilih.
 
@@ -78,3 +78,5 @@ Berlaku untuk Belutmetik, Kelola Surat dan Kelola BMD. Sumber CSS utama: `web/pa
 - Token utama berada pada `web/tema-bersama.css`: `--warna-utama`, `--warna-gelap`, `--warna-pekat`, `--warna-lembut`, `--warna-garis`, `--font-tema`. Nilai awal mempertahankan identitas merah dan Inter.
 - Token diterapkan pada CSS portal, formulir dan panel bersama; CSS lokal Surat/BMD dan utilitas Tailwind masih memerlukan audit lanjutan. Pertahankan warna semantik status dan format cetak.
 - Font baru harus dimuat atau tersedia sebagai font sistem. Naikkan versi referensi aset saat penerbitan tema.
+
+- Login Surat dan BMD wajib memakai akun pegawai dengan hak akses aplikasi, atau kode pindah satu kali disertai kata sandi dan Turnstile. Kunci akses bersama dinonaktifkan pada server termasuk sesi lamanya. Belutmetik tetap memakai autentikasi admin terpisah. Kelola akun dari Belutmetik; kode pindah bukan kunci bersama.

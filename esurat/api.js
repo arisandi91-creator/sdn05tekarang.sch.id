@@ -33,12 +33,12 @@ window.google = { script: { get run() {
   return run;
 } } };
 document.addEventListener('DOMContentLoaded', () => {
-  for (const src of ['manual.js?v=4', 'pengaturan.js?v=7', 'https://sdn05tekarang.sch.id/panel.js?v=20']) document.body.appendChild(Object.assign(document.createElement('script'), { src, async: false }));
+  for (const src of ['manual.js?v=4', 'pengaturan.js?v=7', 'https://sdn05tekarang.sch.id/panel.js?v=21']) document.body.appendChild(Object.assign(document.createElement('script'), { src, async: false }));
   document.head.insertAdjacentHTML('beforeend', '<link rel="stylesheet" href="https://sdn05tekarang.sch.id/tema-bersama.css?v=7">');
   const label = document.querySelector('label[for="input-pin-sekolah"]');
-  if (label) label.textContent = 'Kunci Akses Sekolah';
+  if (label) label.textContent = 'Kata sandi';
   const ket = document.querySelector('#layar-kunci-pin h1 + p');
-  if (ket) ket.textContent = 'Masukkan kunci akses untuk membuka surat dan buku agenda.';
+  if (ket) ket.textContent = 'Masuk dengan akun pegawai untuk mengelola surat.';
   document.getElementById('input-pin-sekolah').removeAttribute('inputmode');
   const header = document.querySelector('header .justify-between > div:last-child');
   header?.insertAdjacentHTML('afterbegin', '<a href="https://sdn05tekarang.sch.id" class="px-3 py-1.5 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700">Portal sekolah</a>');

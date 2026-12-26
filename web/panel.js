@@ -186,13 +186,13 @@
   const judul = f.querySelector('h1'), label = f.querySelector('label');
   judul.previousElementSibling?.classList.add('pn-label');
   judul.nextElementSibling.classList.add('pn-ket');
-  if(dash)label.textContent='Kunci Akses Sekolah';else{const pass=f.querySelector('label[for="'+(aset?'kpin':'input-pin-sekolah')+'"]');if(pass)pass.textContent='Kata sandi / kunci akses';}
+  if(dash)label.textContent='Kunci Akses Sekolah';else{const pass=f.querySelector('label[for="'+(aset?'kpin':'input-pin-sekolah')+'"]');if(pass)pass.textContent='Kata sandi';}
   const bmd = !!aset;
   let nota = dash || bmd ? null : f.lastElementChild;
   if (dash || bmd) f.append(nota = buat('div', ''));
   nota.classList.add('pn-nota');
   nota.textContent = bmd ? 'Halaman ini khusus untuk pengelola barang.' : dash ? 'Halaman ini khusus untuk pengelola website.' : 'Surat ber-QR tetap bisa dicek publik tanpa kunci.';
-  f.querySelector('.pn-ket').textContent = bmd ? 'Masukkan kunci akses untuk mengelola barang.' : dash ? 'Masukkan kunci akses untuk mengelola website.' : 'Masukkan kunci akses untuk membuka Kelola Surat.';
+  f.querySelector('.pn-ket').textContent = bmd ? 'Masuk dengan akun pegawai untuk mengelola barang.' : dash ? 'Masukkan kunci akses untuk mengelola website.' : 'Masuk dengan akun pegawai untuk mengelola surat.';
   document.head.appendChild(buat('style', '', `
   body:has(.pn-masuk:not([hidden]):not(.hidden)){overflow:hidden}
   .pn-masuk .pn-form{width:min(360px,88%)!important;max-width:none!important;padding:24px 0!important;margin:0!important;background:none!important}
