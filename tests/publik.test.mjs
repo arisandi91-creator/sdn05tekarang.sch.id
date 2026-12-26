@@ -76,3 +76,16 @@ test('berita beranda dan daftar lengkap memiliki cache terpisah', async () => {
   }
   assert.deepEqual(limits,['3',null]);
 });
+
+test('cache pengumuman tidak melewati tengah malam WIB', async () => {
+  let calls = 0;
+  const p = portal(async () => {
+    calls++;
+    return Response.json({ok:true,data:[]});
+  });
+  p.advance(Date.parse('2026-12-31T16:59:59Z'));
+  await p.load('pengumuman_list');
+  p.advance(1000);
+  await p.load('pengumuman_list');
+  assert.equal(calls,2);
+});

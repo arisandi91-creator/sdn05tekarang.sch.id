@@ -126,6 +126,10 @@ window.cobaGambarLain = function (img, daftarNama, saatGagalSemua) {
   }
 };
 
+// Gunakan tanggal sekolah untuk perhitungan kalender dengan getter lokal.
+const tanggalWIB = new Intl.DateTimeFormat('sv-SE', {timeZone:'Asia/Pontianak'});
+window.hariIniSekolah = () => new Date(tanggalWIB.format(Date.now()) + 'T12:00:00');
+
 // Cache hanya data publik; tidak menyimpan sesi, token, atau respons admin.
 window.ambilDataPublik = (() => {
   const aktif = new Map();
@@ -142,7 +146,10 @@ window.ambilDataPublik = (() => {
     if (aktif.has(key)) return aktif.get(key);
     try {
       const c = !paksaSegar && JSON.parse(sessionStorage.getItem(key) || 'null');
-      if (c && Number.isFinite(c.waktu) && Date.now() >= c.waktu && Date.now() - c.waktu < durasi[jenis] && valid(c.data)) return Promise.resolve(c.data);
+      const kini = Date.now();
+      if (c && Number.isFinite(c.waktu) && kini >= c.waktu && kini - c.waktu < durasi[jenis] &&
+          (jenis !== 'pengumuman_list' || tanggalWIB.format(c.waktu) === tanggalWIB.format(kini)) &&
+          valid(c.data)) return Promise.resolve(c.data);
     } catch {}
     const task = (async () => {
       const controller = new AbortController();

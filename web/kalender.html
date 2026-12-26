@@ -24,8 +24,8 @@
   <link rel="stylesheet" href="tailwind-portal.css">
   <link rel="stylesheet" href="tema.css?v=10">
 
-  <script src="data-sekolah.js?v=7"></script>
-  <script src="layout.js?v=9" defer></script>
+  <script src="data-sekolah.js?v=8"></script>
+  <script src="layout.js?v=10" defer></script>
   <script src="app.js?v=5" defer></script>
 
   <style>
@@ -188,7 +188,8 @@
       ];
       const NAMA_HARI = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
 
-      const sekarang = new Date();
+      let sekarang = window.hariIniSekolah();
+      let statusAgenda = 'memuat';
       let tahunTampil = sekarang.getFullYear();
       let bulanTampil = sekarang.getMonth();
       let tanggalDipilihISO = keISO(sekarang.getFullYear(), sekarang.getMonth(), sekarang.getDate());
@@ -442,6 +443,21 @@
         renderDaftarBulan();
       }
 
+      function tampilStatus(wadah) {
+        if (statusAgenda === 'siap') return false;
+        wadah.setAttribute('role', 'status');
+        wadah.textContent = statusAgenda === 'memuat' ? 'Memuat agenda…' : 'Agenda gagal dimuat. ';
+        if (statusAgenda === 'gagal') {
+          const ulang = document.createElement('button');
+          ulang.type = 'button';
+          ulang.className = 'text-tema font-bold underline';
+          ulang.textContent = 'Coba lagi';
+          ulang.onclick = mulai;
+          wadah.append(ulang);
+        }
+        return true;
+      }
+
       function renderDetailTanggal() {
         const d = dariISO(tanggalDipilihISO);
         document.getElementById('detail-tgl-masehi').textContent =
@@ -451,6 +467,7 @@
 
         const daftar = agendaPadaTanggal(tanggalDipilihISO);
         const wadah = document.getElementById('daftar-agenda-tanggal');
+        if (tampilStatus(wadah)) return;
 
         if (!daftar.length) {
           wadah.innerHTML = '<div class="p-3.5 rounded-xl bg-slate-50 border border-slate-100 text-xs text-slate-500">Tidak ada agenda khusus pada tanggal ini.</div>';
@@ -486,8 +503,9 @@
           return mulai <= akhirISO && selesai >= awalISO;
         });
 
-        document.getElementById('jumlah-agenda-bulan').textContent = daftarBulan.length + ' Agenda';
+        document.getElementById('jumlah-agenda-bulan').textContent = statusAgenda === 'siap' ? daftarBulan.length + ' Agenda' : '—';
         const wadah = document.getElementById('daftar-agenda-bulan');
+        if (tampilStatus(wadah)) return;
 
         if (!daftarBulan.length) {
           wadah.innerHTML = '<div class="p-5 rounded-xl bg-slate-50 border border-slate-100 text-xs text-slate-500 text-center">Belum ada agenda terjadwal pada bulan ' + namaBulanTahun + '.</div>';
@@ -542,7 +560,9 @@
       });
 
       document.getElementById('btn-hari-ini').addEventListener('click', () => {
-        const kini = new Date();
+        sekarang = window.hariIniSekolah();
+        perbaruiHeaderHariIni();
+        const kini = sekarang;
         tahunTampil = kini.getFullYear();
         bulanTampil = kini.getMonth();
         tanggalDipilihISO = keISO(tahunTampil, bulanTampil, kini.getDate());
@@ -561,17 +581,19 @@
       });
 
       async function mulai() {
+        statusAgenda = 'memuat';
         perbaruiHeaderHariIni();
         renderKalender();
         try {
           const res = await ambilKalenderPendidikan(false);
+          statusAgenda = 'siap';
           semuaAgenda = res.data || [];
           koreksiHijriah = Number(res.koreksi_hijriah || 0);
           perbaruiHeaderHariIni();
           renderKalender();
         } catch (err) {
-          document.getElementById('daftar-agenda-bulan').innerHTML =
-            '<div class="p-4 rounded-xl bg-rose-50 border border-rose-200 text-xs font-semibold text-rose-800">Gagal memuat jadwal dari server: ' + escapeHtml(err.message) + '</div>';
+          statusAgenda = 'gagal';
+          renderKalender();
         }
       }
 
