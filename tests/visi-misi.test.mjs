@@ -39,3 +39,26 @@ test('visi misi: izin, draf, publikasi, retry, konflik dan audit terpisah dari R
   assert.equal((await call('visi_misi')).data.visi, 'Draf baru.');
   assert.equal(sql.prepare("SELECT count(*) n FROM audit_log WHERE aksi IN ('terbit_visi_misi','simpan_draf_visi_misi')").get().n, 3);
 });
+
+test('pencabutan izin atau sesi tepat sebelum transaksi menolak publikasi', async t => {
+  const {call,login,sql,env}=await sekolah(t);
+  const pin=await login('mutu');
+  const b={action:'visi_misi_simpan',scope:'mutu',pin,versi:0,permintaan:crypto.randomUUID(),konfirmasi:true,terbit:true,data:{visi:'Visi uji',misi:['Misi uji']}};
+  const batch=env.DB.batch.bind(env.DB);
+  let revoke=true;
+  env.DB.batch=async stmts=>{
+    if(revoke){revoke=false;sql.exec('UPDATE akun_pegawai SET mutu=2');}
+    return batch(stmts);
+  };
+  assert.equal((await call(b)).ok,false);
+  assert.equal((await call('visi_misi')).versi,0);
+  sql.exec('UPDATE akun_pegawai SET mutu=1');
+  assert.equal((await call(b)).ok,true);
+  env.DB.batch=async stmts=>{
+    sql.exec("DELETE FROM akun_sesi WHERE scope='mutu'");
+    return batch(stmts);
+  };
+  assert.equal((await call({...b,versi:1,permintaan:crypto.randomUUID()})).ok,false);
+  assert.equal((await call('visi_misi')).versi,1);
+  assert.equal(sql.prepare("SELECT count(*) n FROM audit_log WHERE aksi='terbit_visi_misi'").get().n,1);
+});
