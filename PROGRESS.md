@@ -220,3 +220,7 @@ HEAD awal c757196; run 51973896659 job syntax sukses. Workflow Validate internal
 
 ## Perbaikan runner browser — dfab61b
 Run 51974490092, job browser 160696635889, gagal saat pemasangan Chromium: ubuntu-latest telah menjadi Ubuntu 26.04, tidak didukung Playwright 1.56.0. Runner browser dipatok ubuntu-24.04; tidak mengubah assertion. Uji browser belum sempat berjalan pada run gagal; hasil run perbaikan belum terverifikasi. Tanpa akses produksi atau perubahan Cloudflare.
+
+
+## Audit tanggal Humas — 65e93cb, 39bcdde
+Tanggal berita default sebelumnya memakai waktu() berformat DD/MM/YYYY, berbeda dari kontrak tanggal ISO. Default kini YYYY-MM-DD dalam WIB dan tanggal masukan tidak sah ditolak. Regresi Node ditambah untuk tanggal default dan 30 Februari. Hasil tes commit baru belum diverifikasi. Run browser 51974603709 sebelumnya masih memasang dependensi. Audit Worker menunjukkan binding D1 dan header CORS dibentuk per permintaan; audit revokasi atomik pada mutasi redaksi dan transaksi eksternal masih diperlukan. Tidak ada akses produksi atau merge.
