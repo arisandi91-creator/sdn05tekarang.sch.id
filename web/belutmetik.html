@@ -361,6 +361,24 @@
       padding: 11px 14px;
       font-size: 0.88rem;
     }
+    .data-sekolah-admin .data-heading{margin:0 0 18px}
+    .data-sekolah-admin .data-heading h2{font-size:1.35rem;margin:0 0 4px}
+    .data-sekolah-admin .data-heading p,.data-hint{color:#64748b;font-size:.86rem;margin:6px 0 12px}
+    .data-sekolah-admin .box-form-berita{background:#fff;margin:12px 0 18px}
+    .data-sekolah-admin [hidden]{display:none!important}
+    .data-sekolah-admin .data-actions{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:12px 0}
+    .data-sekolah-admin .data-actions .btn{margin:0;width:auto}
+    .data-sekolah-admin .data-actions .btn-ubah{padding:10px 14px;font-size:.85rem}
+    .data-sekolah-admin .data-check{display:flex;align-items:center;gap:8px;margin:8px 0;font-size:.85rem}
+    .data-sekolah-admin .data-check input{width:auto;margin:0;accent-color:var(--merah)}
+    .data-sekolah-admin .data-name-grid{display:grid;grid-template-columns:minmax(100px,1fr) minmax(180px,2fr) minmax(100px,1fr);gap:12px}
+    .data-sekolah-admin .data-upload{border:1px dashed #cbd5e1;border-radius:12px;padding:12px;margin:0;background:#f8fafc}
+    .data-sekolah-admin .data-upload input{background:white;font-size:.82rem;margin-bottom:0}
+    .data-sekolah-admin .data-stat{font-weight:700;color:#334155;font-size:.95rem}
+    .data-sekolah-admin #dp-result{white-space:pre-wrap;overflow-wrap:anywhere;background:#f8fafc;padding:12px;border:1px solid var(--garis);border-radius:10px;font:inherit;font-size:.85rem}
+    .data-sekolah-admin .toolbar-admin input,.data-sekolah-admin .toolbar-admin select{flex:1 1 180px;width:auto;margin:0;min-width:0}
+    .data-sekolah-admin .tabel-admin td:first-child{font-weight:700;min-width:160px}
+    @media(max-width:640px){.data-sekolah-admin .data-name-grid{grid-template-columns:1fr}.data-sekolah-admin .grid-2{grid-template-columns:1fr}.data-sekolah-admin .toolbar-admin{padding:10px}}
   </style>
 <style>
   .btn, .btn.kecil { box-sizing: border-box; min-height: 44px; margin: 8px 8px 0 0; padding: 10px 18px; font-size: .9rem; border-radius: 10px; align-self: center; }
@@ -409,7 +427,8 @@
       <button type="button" class="tab-btn" data-tab="tab-kalender">Kalender Pendidikan</button>
       <button type="button" class="tab-btn" data-tab="tab-layanan">Rekap Data Layanan</button>
       <button type="button" class="tab-btn" data-tab="tab-link">Link Aplikasi</button>
-      <button type="button" class="tab-btn" data-tab="tab-personel">Personel</button>
+      <button type="button" class="tab-btn" data-tab="tab-dapodik">Impor Dapodik</button>
+      <button type="button" class="tab-btn" data-tab="tab-personel">Personel Sekolah</button>
       <button type="button" class="tab-btn" data-tab="tab-slider">Slider Beranda</button>
       <button type="button" class="tab-btn" data-tab="tab-sandi">Pengaturan</button>
       <button type="button" class="tab-btn keluar-tab" id="keluar">Keluar</button>
@@ -600,18 +619,55 @@
     </div>
 
     <!-- TAB 4: GANTI KATA SANDI -->
-    <div class="panel-tab" id="tab-personel" hidden>
-      <h2>Personel Sekolah</h2><p>Kelola data bersama portal dan E-Surat.</p>
-      <details><summary>Impor Dapodik</summary><p>Pilih empat Excel asli sekaligus. Hanya data personel terpilih dan statistik siswa yang dikirim.</p><input type="file" id="dp-files" accept=".xlsx" multiple><button type="button" id="dp-preview">Pratinjau</button><pre id="dp-result" style="white-space:pre-wrap"></pre><label><input type="checkbox" id="dp-reset"> Ganti master lama yang belum dikelola Belutmetik</label><button type="button" id="dp-save" disabled>Simpan impor</button></details>
-      <details><summary>Statistik siswa aktual</summary><p id="dp-current"></p><label>Tambahan laki-laki<input type="number" min="0" id="dp-l" value="0"></label><label>Tambahan perempuan<input type="number" min="0" id="dp-p" value="0"></label><button type="button" id="dp-adjust">Simpan penyesuaian</button></details>
-      <form id="p-form"><input type="hidden" id="p-id">
-      <label>Gelar depan<input id="p-gelar_depan" placeholder="Contoh: Dr."></label><label>Nama lengkap (tanpa gelar)<input id="p-Nama_Lengkap" required></label><label>Gelar belakang<input id="p-gelar_belakang" placeholder="Contoh: S.Pd."></label><label>NIP / NUPTK<input id="p-NIP_NUPTK" ></label><label>Pangkat / golongan<input id="p-Pangkat_Golongan" ></label><label>Jabatan<input id="p-Jabatan" ></label><label>Tugas tambahan<input id="p-tugas" ></label><label>Urutan<input id="p-urutan" type="number" value="99"></label>
-      <label>Kelompok<select id="p-kelompok"><option value="pimpinan">Kepala sekolah</option><option value="guru">Guru</option><option value="tendik">Tendik</option><option value="komite">Komite</option><option value="ekstra">Ekstrakurikuler</option></select></label>
-      <label>Sumber<select id="p-sumber"><option>Manual</option><option>Dapodik</option></select></label>
-      <label>Foto<input type="file" id="p-foto" accept="image/*"></label>
-      <label><input type="checkbox" id="p-aktif" checked> Aktif</label><label><input type="checkbox" id="p-publik" checked> Tampilkan di portal</label>
-      <button type="submit">Simpan</button><button type="button" id="p-baru">Tambah baru</button></form>
-      <button type="button" id="p-terbit">Aktifkan data dinamis portal</button><p id="p-pesan" aria-live="polite"></p><div id="p-list"></div>
+    <div class="panel-tab data-sekolah-admin" id="tab-dapodik" hidden>
+      <header class="data-heading"><h2>Impor Dapodik</h2><p>Perbarui data personel dan statistik sekolah dari Excel asli Dapodik.</p></header>
+      <section class="box-form-berita">
+        <h2>1. Pilih file Excel</h2><p class="data-hint">Gunakan empat file dari periode yang sama. Identitas pribadi siswa tidak dikirim ke server.</p>
+        <div class="grid-2">
+          <label class="data-upload">Daftar guru<input type="file" id="dp-guru" accept=".xlsx"></label>
+          <label class="data-upload">Daftar tendik<input type="file" id="dp-tendik" accept=".xlsx"></label>
+          <label class="data-upload">Daftar peserta didik<input type="file" id="dp-siswa" accept=".xlsx"></label>
+          <label class="data-upload">Profil sekolah<input type="file" id="dp-profil" accept=".xlsx"></label>
+        </div>
+        <button type="button" class="btn kecil" id="dp-preview">Periksa &amp; pratinjau</button>
+      </section>
+      <section class="box-form-berita" id="dp-review" hidden>
+        <h2>2. Tinjau hasil impor</h2>
+        <pre id="dp-result" aria-live="polite"></pre>
+        <label class="data-check"><input type="checkbox" id="dp-reset"> Ganti master pegawai lama yang belum dikelola Belutmetik</label>
+        <p class="data-hint">Gelar, foto, personel manual dan arsip E-Surat tidak dihapus.</p>
+        <button type="button" class="btn kecil" id="dp-save" disabled>Simpan impor</button>
+      </section>
+      <section class="box-form-berita">
+        <h2>Statistik siswa aktual</h2><p id="dp-current" class="data-stat">Memuat data...</p>
+        <p class="data-hint">Tambahkan jumlah siswa yang belum terdaftar di Dapodik. Periksa ulang setelah setiap impor.</p>
+        <div class="grid-2"><label>Tambahan laki-laki<input type="number" min="0" id="dp-l" value="0"></label><label>Tambahan perempuan<input type="number" min="0" id="dp-p" value="0"></label></div>
+        <button type="button" class="btn kecil" id="dp-adjust">Simpan penyesuaian</button>
+        <p id="dp-pesan" class="pesan-info" aria-live="polite"></p>
+      </section>
+    </div>
+    <div class="panel-tab data-sekolah-admin" id="tab-personel" hidden>
+      <header class="data-heading"><h2>Personel Sekolah</h2><p>Master personel untuk portal sekolah dan E-Surat.</p></header>
+      <div class="data-actions"><button type="button" class="btn kecil" id="p-baru">+ Tambah personel</button><button type="button" class="btn-ubah" id="p-terbit">Aktifkan data portal</button></div>
+      <p id="p-pesan" class="pesan-info" aria-live="polite"></p>
+      <form id="p-form" class="box-form-berita" hidden>
+        <h2 id="p-form-title">Tambah personel</h2><input type="hidden" id="p-id">
+        <div class="data-name-grid">
+          <label>Gelar depan<input id="p-gelar_depan" placeholder="Dr."></label><label>Nama lengkap (tanpa gelar)<input id="p-Nama_Lengkap" required></label><label>Gelar belakang<input id="p-gelar_belakang" placeholder="S.Pd."></label>
+        </div>
+        <div class="grid-2">
+          <label>NIP / NUPTK<input id="p-NIP_NUPTK"></label><label>Pangkat / golongan<input id="p-Pangkat_Golongan"></label>
+          <label>Kelompok<select id="p-kelompok"><option value="pimpinan">Kepala sekolah</option><option value="guru">Guru</option><option value="tendik">Tendik</option><option value="komite">Komite</option><option value="ekstra">Ekstrakurikuler</option></select></label>
+          <label>Jabatan<input id="p-Jabatan"></label><label>Tugas tambahan<input id="p-tugas"></label><label>Urutan<input id="p-urutan" type="number" min="1" value="99"></label>
+          <label>Sumber<select id="p-sumber"><option>Manual</option><option>Dapodik</option></select></label>
+          <label>Foto<input type="file" id="p-foto" accept="image/*"></label>
+        </div>
+        <div class="data-actions"><label class="data-check"><input type="checkbox" id="p-aktif" checked> Aktif</label><label class="data-check"><input type="checkbox" id="p-publik" checked> Tampilkan di portal</label></div>
+        <div class="data-actions"><button type="submit" class="btn kecil">Simpan</button><button type="button" class="btn-ubah" id="p-batal">Batal</button></div>
+      </form>
+      <div class="toolbar-admin"><input type="search" id="p-cari" placeholder="Cari nama atau jabatan..." aria-label="Cari personel"><select id="p-filter" aria-label="Filter kelompok"><option value="">Semua kelompok</option><option value="pimpinan">Kepala sekolah</option><option value="guru">Guru</option><option value="tendik">Tendik</option><option value="komite">Komite</option><option value="ekstra">Ekstrakurikuler</option><option value="lama">Master lama</option></select></div>
+      <p id="p-count" class="data-hint"></p>
+      <div class="sc"><table class="tabel-admin"><thead><tr><th>Nama</th><th>Jabatan</th><th>Kelompok</th><th>Sumber</th><th>Status</th><th>Aksi</th></tr></thead><tbody id="p-list"></tbody></table></div>
     </div>
     <div class="panel-tab" id="tab-slider" hidden>
       <div class="box-form-berita">
@@ -730,6 +786,7 @@
         });
 
         if (target === 'tab-personel') muatPersonel();
+        if (target === 'tab-dapodik') muatStatDapodik().catch(e=>{$('dp-pesan').textContent=e.message;});
         if (target === 'tab-slider') muatSlider();
         if (target === 'tab-berita') muatBerita();
         if (target === 'tab-kalender') muatKalender();
@@ -1640,31 +1697,43 @@ function olahDapodik(sheets){
 }
 
     let dpPayload=null;
-    $('dp-files').onchange=()=>{dpPayload=null;$('dp-save').disabled=true;$('dp-result').textContent='';};
+    const dpInputs=['dp-guru','dp-tendik','dp-siswa','dp-profil'];
+    for(const id of dpInputs)$(id).onchange=()=>{dpPayload=null;$('dp-save').disabled=true;$('dp-review').hidden=true;$('dp-result').textContent='';};
     $('dp-preview').onclick=async()=>{try{
-      $('dp-save').disabled=true;dpPayload=null;const sheets={};const files=$('dp-files').files;if(files.length!==4)throw Error('Pilih tepat empat file.');
+      $('dp-review').hidden=false;$('dp-result').textContent='Memeriksa file...';$('dp-save').disabled=true;dpPayload=null;const sheets={};const files=dpInputs.map(id=>$(id).files[0]);if(files.some(f=>!f))throw Error('Lengkapi keempat file Excel.');
       for(const f of files){const a=await bacaDapodik(f);for(const [k,v] of Object.entries(a)){if(sheets[k])throw Error('Sheet ganda: '+k);sheets[k]=v;}}
       const data=olahDapodik(sheets),r=await adminApi('admin_dapodik_preview',{password:getPassword(),data});dpPayload=data;
       $('dp-result').textContent=data.people.length+' personel · '+(data.stats.l+data.stats.p)+' siswa · '+data.stats.rombel+' rombel\n'+r.preview.map(x=>x.status+' — '+x.nama+' · '+x.jabatan).join('\n')+'\nMaster lama tanpa metadata: '+r.legacy;
       $('dp-save').disabled=false;
     }catch(e){$('dp-result').textContent=e.message;}};
-    $('dp-save').onclick=async()=>{if(!dpPayload||!confirm('Simpan impor? Data manual dan gelar dipertahankan.'))return;$('dp-save').disabled=true;try{const r=await adminApi('admin_dapodik_simpan',{password:getPassword(),data:dpPayload,reset:$('dp-reset').checked});$('dp-result').textContent='Impor tersimpan: '+r.jumlah+' personel. Tinjau penyesuaian siswa dan aktifkan data portal.';dpPayload=null;await muatPersonel();}catch(e){$('dp-result').textContent=e.message;$('dp-save').disabled=false;}};
+    $('dp-save').onclick=async()=>{if(!dpPayload||!confirm('Simpan impor? Data manual dan gelar dipertahankan.'))return;$('dp-save').disabled=true;try{const r=await adminApi('admin_dapodik_simpan',{password:getPassword(),data:dpPayload,reset:$('dp-reset').checked});$('dp-result').textContent='Impor tersimpan: '+r.jumlah+' personel. Tinjau penyesuaian siswa dan aktifkan data portal.';dpPayload=null;await muatStatDapodik();}catch(e){$('dp-result').textContent=e.message;$('dp-save').disabled=false;}};
     async function muatStatDapodik(){const r=await adminApi('admin_dapodik_stat',{password:getPassword()});const s=r.stats;$('dp-current').textContent=s?'Dapodik: '+s.l+' L + '+s.p+' P · '+s.rombel+' rombel':'Belum ada impor statistik.';$('dp-l').value=s?.tambahanL||0;$('dp-p').value=s?.tambahanP||0;}
-    $('dp-adjust').onclick=async()=>{try{await adminApi('admin_dapodik_tambahan',{password:getPassword(),l:Number($('dp-l').value),p:Number($('dp-p').value)});await muatStatDapodik();$('p-pesan').textContent='Penyesuaian tersimpan.';}catch(e){$('p-pesan').textContent=e.message;}};
+    $('dp-adjust').onclick=async()=>{try{await adminApi('admin_dapodik_tambahan',{password:getPassword(),l:Number($('dp-l').value),p:Number($('dp-p').value)});await muatStatDapodik();$('dp-pesan').textContent='Penyesuaian tersimpan.';}catch(e){$('dp-pesan').textContent=e.message;}};
     const pFields=['gelar_depan','gelar_belakang','Nama_Lengkap','NIP_NUPTK','Pangkat_Golongan','Jabatan','tugas','urutan','kelompok','sumber'];
-    $('p-baru').onclick=()=>{$('p-form').reset();$('p-id').value='';};
-    async function muatPersonel(){
-      try{
-        await muatStatDapodik();const r=await adminApi('admin_personel_list',{password:getPassword()});$('p-list').replaceChildren();
-        for(const d of r.data){
-          const row=document.createElement('div');row.style.cssText='display:flex;gap:12px;align-items:center;padding:10px;border-bottom:1px solid #ddd';
-          const label=document.createElement('span');label.textContent=d.Nama_Lengkap+' · '+d.Jabatan+' · '+(d.Status_Aktif==='TIDAK'?'Nonaktif':'Aktif');
-          const edit=document.createElement('button');edit.type='button';edit.textContent='Edit';edit.onclick=()=>{$('p-id').value=d.id;for(const k of pFields)$('p-'+k).value=(k==='Nama_Lengkap'?(d.nama_asli??d.Nama_Lengkap):d[k])??({kelompok:'guru',sumber:'Manual',urutan:99}[k]||'');$('p-aktif').checked=d.Status_Aktif!=='TIDAK';$('p-publik').checked=!!d.publik;$('p-foto').value='';$('p-form').scrollIntoView({block:'nearest'});};
-          row.append(label,edit);$('p-list').append(row);
-        }
-      }catch(e){$('p-pesan').textContent=e.message;}
+    let pRows=[];
+    const kelompokNama={pimpinan:'Kepala sekolah',guru:'Guru',tendik:'Tendik',komite:'Komite',ekstra:'Ekstrakurikuler'};
+    function tutupPersonel(){$('p-form').reset();$('p-id').value='';$('p-form').hidden=true;}
+    function bukaPersonel(d){
+      $('p-form').reset();$('p-id').value=d?.id||'';$('p-form-title').textContent=d?'Edit personel':'Tambah personel';
+      if(d){for(const k of pFields)$('p-'+k).value=(k==='Nama_Lengkap'?(d.nama_asli??d.Nama_Lengkap):d[k])??({kelompok:'guru',sumber:'Manual',urutan:99}[k]||'');$('p-aktif').checked=d.Status_Aktif!=='TIDAK';$('p-publik').checked=!!d.publik;}else{$('p-kelompok').value='guru';}
+      $('p-form').hidden=false;$('p-form').scrollIntoView({block:'nearest'});$('p-Nama_Lengkap').focus({preventScroll:true});
     }
-    $('p-form').onsubmit=async e=>{e.preventDefault();const btn=e.target.querySelector('[type=submit]');btn.disabled=true;try{const data=Object.fromEntries(pFields.map(k=>[k,$('p-'+k).value]));Object.assign(data,{id:$('p-id').value,aktif:$('p-aktif').checked,publik:$('p-publik').checked,fotoBaru:$('p-foto').files[0]?await optimasiSlider($('p-foto').files[0]):''});await adminApi('admin_personel_simpan',{password:getPassword(),data});$('p-baru').click();await muatPersonel();$('p-pesan').textContent='Tersimpan.';}catch(e){$('p-pesan').textContent=e.message;}finally{btn.disabled=false;}};
+    $('p-baru').onclick=()=>bukaPersonel(null);$('p-batal').onclick=tutupPersonel;
+    function renderPersonel(){
+      const q=$('p-cari').value.trim().toLowerCase(),k=$('p-filter').value;
+      const rows=pRows.filter(d=>(!k||(d.kelompok||'lama')===k)&&[d.Nama_Lengkap,d.Jabatan].some(x=>String(x||'').toLowerCase().includes(q)));
+      $('p-count').textContent=rows.length+' dari '+pRows.length+' personel';$('p-list').replaceChildren();
+      for(const d of rows){
+        const tr=document.createElement('tr');for(const v of [d.Nama_Lengkap,d.Jabatan,kelompokNama[d.kelompok]||'Master lama',d.sumber||'Master lama',d.Status_Aktif==='TIDAK'?'Nonaktif':d.publik?'Aktif · Portal':'Aktif']){
+          const td=document.createElement('td');td.textContent=v||'—';tr.append(td);
+        }
+        const td=document.createElement('td'),edit=document.createElement('button');edit.type='button';edit.className='btn-ubah';edit.textContent='Edit';edit.onclick=()=>bukaPersonel(d);td.append(edit);tr.append(td);$('p-list').append(tr);
+      }
+      if(!rows.length){const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=6;td.textContent='Belum ada personel yang sesuai.';tr.append(td);$('p-list').append(tr);}
+    }
+    $('p-cari').oninput=renderPersonel;$('p-filter').onchange=renderPersonel;
+    async function muatPersonel(){try{const r=await adminApi('admin_personel_list',{password:getPassword()});pRows=r.data;renderPersonel();}catch(e){$('p-pesan').textContent=e.message;}}
+    $('p-form').onsubmit=async e=>{e.preventDefault();const btn=e.target.querySelector('[type=submit]');btn.disabled=true;try{const data=Object.fromEntries(pFields.map(k=>[k,$('p-'+k).value]));Object.assign(data,{id:$('p-id').value,aktif:$('p-aktif').checked,publik:$('p-publik').checked,fotoBaru:$('p-foto').files[0]?await optimasiSlider($('p-foto').files[0]):''});await adminApi('admin_personel_simpan',{password:getPassword(),data});tutupPersonel();await muatPersonel();$('p-pesan').textContent='Tersimpan.';}catch(e){$('p-pesan').textContent=e.message;}finally{btn.disabled=false;}};
     $('p-terbit').onclick=async()=>{if(!confirm('Gunakan data personel dinamis di portal?'))return;try{await adminApi('admin_personel_aktifkan',{password:getPassword()});$('p-pesan').textContent='Data dinamis aktif.';}catch(e){$('p-pesan').textContent=e.message;}};
     let widgetLogin;
     async function siapkanTurnstile() {
