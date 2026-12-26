@@ -32,3 +32,7 @@ python3 -B tests/kib.py "$alat/node_modules/jszip/dist/jszip.min.js"
 ```
 
 Tes membaca kembali berkas Excel untuk kedua semester dan setahun penuh. Nama berkas dan isi harus tetap mengikuti periode saat tombol diklik meskipun pilihan berubah setelahnya. Periksa juga pesan periode kosong dan kapasitas baris KIB B.
+
+## Pencarian dan penerbitan Surat
+
+Jalankan `python3 -B tests/surat.py` dengan Chromium dan Playwright Python. Pengujian mengisi data tiruan untuk pencarian agenda dan arsip, memeriksa permintaan undangan, serta meniru respons sukses, gagal dan tidak lengkap. Dokumen Google Docs dan PDF asli tidak dibuat.
