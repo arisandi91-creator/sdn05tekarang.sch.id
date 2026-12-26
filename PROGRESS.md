@@ -224,3 +224,7 @@ Run 51974490092, job browser 160696635889, gagal saat pemasangan Chromium: ubunt
 
 ## Audit tanggal Humas — 65e93cb, 39bcdde
 Tanggal berita default sebelumnya memakai waktu() berformat DD/MM/YYYY, berbeda dari kontrak tanggal ISO. Default kini YYYY-MM-DD dalam WIB dan tanggal masukan tidak sah ditolak. Regresi Node ditambah untuk tanggal default dan 30 Februari. Hasil tes commit baru belum diverifikasi. Run browser 51974603709 sebelumnya masih memasang dependensi. Audit Worker menunjukkan binding D1 dan header CORS dibentuk per permintaan; audit revokasi atomik pada mutasi redaksi dan transaksi eksternal masih diperlukan. Tidak ada akses produksi atau merge.
+
+
+## Regresi browser aktual — e66a045, 9e4bdbf, 03b3b47
+Run 51974603709 berhasil memasang Chromium dan menjalankan suite. Empat kegagalan: ekspektasi teks lama Mutu, Beranda, KIB; dan raster cetak BMD berbeda dari 8698e06. Tiga ekspektasi teks diselaraskan tanpa melemahkan assertion. PDF sintetis, pusat, perpindahan, SKM, Transparansi, kalender, Surat dan simpan berjalan tanpa kegagalan pada log tersebut; tiga ekspor KIB berhasil sebelum assertion kapasitas. Run 51974760897 job syntax sukses termasuk regresi Node dan build lima aplikasi. Raster cetak masih terbuka, jangan mengganti baseline atau mengabaikan perbedaan. Hasil koreksi terbaru belum diverifikasi. Tanpa produksi atau merge.
