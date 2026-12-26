@@ -171,3 +171,19 @@ test('unggahan jalur admin lama menolak sesi dicabut dan mempertahankan media ya
   }
   assert.equal(removed.length,3);
 });
+
+test('edit konten admin lama yang sudah dihapus tidak membuat entri baru',async t=>{
+  const {call,verify,env,sql}=await sekolah(t);
+  env.ADMIN_KEY=crypto.randomUUID();verify('sdn05','admin_login');
+  const {token:password}=await call({action:'admin_login',password:env.ADMIN_KEY,turnstile:'uji'});
+  assert.ok(password);
+  for(const [action,table,data] of [
+    ['admin_simpan_berita','berita',{judul:'Uji',isi:'Isi'}],
+    ['admin_simpan_pengumuman','pengumuman',{judul:'Uji',isi:'Isi'}],
+    ['admin_simpan_kalender','kalender',{judul:'Uji',tanggal_mulai:'2026-12-26'}]
+  ]){
+    const before=sql.prepare('SELECT count(*) n FROM '+table).get().n;
+    assert.equal((await call({action,password,data:{...data,id:'sudah-dihapus'}})).ok,false);
+    assert.equal(sql.prepare('SELECT count(*) n FROM '+table).get().n,before);
+  }
+});
