@@ -96,7 +96,15 @@ export async function laporan(db, actor, b) {
     return gagal('Periksa izin dan versi.');
   let ringkasan;
   try {
-    ringkasan = siapkan(b);
+    if (scope === 'bos' && b.data?.hanyaPenerimaan === true) {
+      const prior = await db
+        .prepare("SELECT isi FROM versi_data WHERE scope='bos' AND objek=? AND versi=?")
+        .bind(objek, versi)
+        .first();
+      const lama = prior ? JSON.parse(prior.isi).ringkasan : { tahun, sumber: b.sumber };
+      if (b.terbit && lama.pagu == null) return gagal('Lengkapi RKAS sebelum publikasi.');
+      ringkasan = { ...lama, penerimaan: penerimaanAktual(b.data.penerimaan, tahun) };
+    } else ringkasan = siapkan(b);
   } catch {
     return gagal('Validasi laporan gagal. Periksa identitas, periode, angka dan kelengkapan.');
   }

@@ -50,3 +50,28 @@ test('publikasi Mutu atomik, ulang, konflik, draf dan Pemantau', async (t) => {
   assert.equal((await call({ ...b, action: 'laporan_baca' })).versi, 2);
   assert.equal((await call({ ...b, versi: 2, permintaan: 'permintaan-04' })).ok, false);
 });
+test('penerimaan BOS bisa dicatat sebelum RKAS dan koreksi tidak menghapus riwayat', async (t) => {
+  const { login, call, sql } = await sekolah(t);
+  const pin = await login('bos');
+  const penerimaan = [{ tanggal: '2026-01-31', tahap: 1, nominal: 100 }];
+  const b = {
+    pin,
+    scope: 'bos',
+    action: 'laporan_simpan',
+    tahun: 2026,
+    sumber: 'BOS Reguler',
+    permintaan: crypto.randomUUID(),
+    terbit: false,
+    versi: 0,
+    data: { hanyaPenerimaan: true, penerimaan },
+  };
+  assert.equal((await call(b)).versi, 1);
+  assert.equal((await call(b)).versi, 1);
+  b.versi = 1;
+  b.permintaan = crypto.randomUUID();
+  penerimaan[0].nominal = 150;
+  assert.equal((await call({ ...b, terbit: true })).ok, false);
+  assert.equal((await call(b)).ringkasan.penerimaan.total, 150);
+  assert.equal(sql.prepare('SELECT count(*) n FROM versi_data').get().n, 2);
+  assert.deepEqual((await call('transparansi')).data, []);
+});

@@ -1,3 +1,4 @@
+import {redaksi} from './redaksi.mjs';
 import {pusat} from './pusat.mjs';
 import {laporan,publik} from './laporan.mjs';
 import {schema,permissions,labels,audit,admin,adminOrigin,logs,faktor,pindahAdmin,terbitAdmin,ambilAdmin} from './kendali.mjs';
@@ -754,6 +755,7 @@ return {
         const a = String(b.action || '');
         if(b.scope==='surat')b.scope=scopeSesi(b.scope);
         if(b.tujuan==='surat')b.tujuan=scopeSesi(b.tujuan);
+        if(a==='operasi_baca'||a==='operasi_simpan')return out(await redaksi(db,await akunPribadi(b.pin,b.scope),b,{K,sha,waktu,foto:(data,t)=>fotoR2(data,u.origin,t)}));
         if(a==='laporan_baca'||a==='laporan_simpan')return out(await laporan(db,await akunPribadi(b.pin,b.scope),b));
         if(a==='super_tukar'){
           const scope=b.scope;

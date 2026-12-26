@@ -3,7 +3,7 @@ import { Script } from 'node:vm';
 import { execFileSync } from 'node:child_process';
 
 let count = 0;
-for (const dir of ['web','surat','bmd','worker','bos','mutu','belutmetik','humas','layanan']) {
+for (const dir of ['web','surat','bmd','worker','bos','mutu','belutmetik','humas','layanan','operasional']) {
   if (!existsSync(dir)) continue;
   for (const file of readdirSync(dir)) {
     const filename = dir + '/' + file;
