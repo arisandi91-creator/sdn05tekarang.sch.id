@@ -16,6 +16,8 @@ test('Humas menyimpan dan mendeteksi konflik pada konten lama', async (t) => {
   assert.equal((await call(b)).ok, false);
   const r = await call({ ...b, action: 'operasi_baca' });
   assert.equal(r.n, 1);
+  assert.equal(r.rows[0].tanggal, new Date(Date.now() + 7 * 3600000).toISOString().slice(0, 10));
+  assert.equal((await call({ ...b, data: { ...b.data, id: 'tanggal-tidak-valid', tanggal: '2026-02-30' } })).ok, false);
   b.versi = r.rows[0].versi;
   b.data.status = 'Terbit';
   assert.equal((await call(b)).ok, true);
