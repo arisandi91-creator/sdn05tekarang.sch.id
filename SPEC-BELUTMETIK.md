@@ -26,3 +26,6 @@ Super Admin dapat membuka dan berpindah ke keenam aplikasi tanpa membuat akun ta
 
 ## Data induk dan migrasi
 Profil sekolah, personel, impor Dapodik, periode administrasi; tahun pelajaran berbeda dari tahun anggaran BOS dan tahun Rapor. Jangan menambah data pribadi siswa yang tidak diperlukan. Aplikasi Sekolah mengatur direktori publik secara terpisah dari hak akses. Pertahankan seluruh fungsi lama sampai modul pengganti lulus uji. Humas mengambil pengelolaan berita/pengumuman/kalender/slider; Pelayanan Publik mengambil rekap tamu/pengaduan/SKM. Belutmetik hanya memantau dan mengatur, tidak menjadi editor operasional utama. Migrasi web/belutmetik.html dan domain dilakukan setelah pengujian, kuota dan persetujuan deployment.
+
+## Pengaturan — Tampilan
+Super Admin mengelola satu tema global untuk portal utama dan seluruh enam aplikasi beserta Belutmetik. Pratinjau lokal sebelum simpan, konfirmasi penerbitan, versi/konflik dan audit, pemulihan tema awal. Warna dan font tervalidasi, tidak menerima CSS/URL bebas. Format cetak resmi dan warna semantik tetap. Publik hanya menerima CSS token, bukan data admin. Tidak ada polling atau pengaturan tema mandiri pada anak aplikasi.

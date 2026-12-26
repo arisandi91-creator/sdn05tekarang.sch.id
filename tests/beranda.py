@@ -17,6 +17,8 @@ def respond(route):
         if path.is_relative_to(WEB) and path.is_file():
             return route.fulfill(path=path)
     if url.hostname == "sdn05-api.arisandi91.workers.dev":
+        if parse_qs(url.query).get("action") == ["tema_css"]:
+            return route.fulfill(content_type="text/css", body="/* tema bawaan */")
         action = parse_qs(url.query).get("action", [""])[0]
         assert route.request.method == "GET"
         calls[action] += 1

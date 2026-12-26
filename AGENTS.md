@@ -43,3 +43,6 @@ Pemilik memutuskan Super Admin Belutmetik login dan pindah ke seluruh aplikasi/k
 
 ## Satu sumber CSS panel
 Pemilik menghendaki pengaturan tema dan desain seluruh Belutmetik serta enam aplikasi dari satu sumber, web/tema-bersama.css dan aturan komponen web/panel-ui.css. Gunakan URL CSS pusat stabil dan fallback build dari sumber yang sama; tidak ada file tema per aplikasi yang diedit manual. Jangan hardcode warna identitas baru, bedakan warna status dan cetak. Perubahan desain pusat tidak memerlukan migrasi D1 atau Worker; jangan menambah request Worker untuk tema. Verifikasi seluruh panel dan format cetak sebelum deployment.
+
+## Pengaturan tema melalui Belutmetik
+Pemilik meminta tema website utama serta seluruh panel dapat diatur di Belutmetik. Gunakan satu konfigurasi global berversi, akses tulis hanya Super Admin, whitelist nilai (bukan CSS bebas), pratinjau lokal, konfirmasi dan audit. Pengecualian aturan tanpa request Worker untuk tema statis: konfigurasi dinamis membutuhkan stylesheet publik kecil dengan cache browser 300 detik, tanpa polling; tidak memuat data pribadi. Tema CSS bawaan tetap jika API gagal. Ukur kuota dan uji browser/cetak sebelum produksi. Jangan membuat konfigurasi per aplikasi.
