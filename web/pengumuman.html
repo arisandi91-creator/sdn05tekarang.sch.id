@@ -22,43 +22,36 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
   <link rel="stylesheet" href="tailwind-portal.css">
-  <link rel="stylesheet" href="tema.css?v=8">
+  <link rel="stylesheet" href="tema.css?v=9">
 
   <script src="data-sekolah.js?v=4"></script>
-  <script src="layout.js?v=7" defer></script>
+  <script src="layout.js?v=8" defer></script>
 </head>
 <body data-halaman="pengumuman" class="min-h-screen flex flex-col">
   <div id="slot-header"></div>
-  <main class="flex-1 w-full max-w-3xl mx-auto px-4 py-10 space-y-4">
+  <main class="flex-1 w-full max-w-3xl mx-auto px-4 py-6 space-y-4">
     <h1 class="text-2xl font-extrabold">Pengumuman</h1>
-    <div id="daftar" class="space-y-4" role="status">Memuat pengumuman...</div>
+    <div id="daftar" aria-live="polite">Memuat pengumuman...</div>
+    <nav id="navigasi-pengumuman" aria-label="Navigasi pengumuman" hidden><button type="button" id="umum-prev">‹ Sebelumnya</button><span id="umum-pos" role="status"></span><button type="button" id="umum-next">Berikutnya ›</button></nav>
   </main>
   <div id="slot-footer"></div>
   <script>
-    (async () => {
-      const wadah = document.getElementById('daftar');
-      try {
-        const h = await (await fetch(window.DATA_SEKOLAH.apiLink + '?action=pengumuman_list')).json();
-        if (!h.ok) throw new Error();
-        wadah.replaceChildren(...h.data.slice(0,3).map(x => {
-          const a = document.createElement('article');
-          a.style.cssText = 'background:#fff;border-radius:16px;padding:20px;border-left:5px solid var(--tema)';
-          [['h2', x.judul, 'font-weight:800;font-size:18px'], ['small', 'Diposting '+new Date(x.tanggal+'T12:00:00Z').toLocaleDateString('id-ID',{dateStyle:'long'})+(x.batas?' · Batas '+new Date(x.batas+'T12:00:00Z').toLocaleDateString('id-ID',{dateStyle:'long'}):''), 'color:#64748b'], ['p', x.isi, 'margin-top:8px;white-space:pre-wrap;overflow-wrap:anywhere']].forEach(([tag, teks, gaya]) => {
-            const el = document.createElement(tag);
-            el.textContent = teks;
-            el.style.cssText = gaya;
-            a.append(el);
-          });
-          if (x.sifat && x.sifat !== 'Biasa') {
-            const tanda = document.createElement('span');
-            tanda.textContent = x.sifat;
-            tanda.style.cssText = 'display:inline-block;margin-bottom:8px;padding:3px 10px;border-radius:99px;font-size:12px;font-weight:700;' + (x.sifat === 'Segera' ? 'background:#991b1b;color:#fff' : 'background:#fef3c7;color:#92400e');
-            a.prepend(tanda, document.createElement('br'));
-          }
-          return a;
-        }));
-        if (!h.data.length) wadah.textContent = 'Tidak ada pengumuman aktif.';
-      } catch (e) { wadah.textContent = 'Pengumuman gagal dimuat. Coba muat ulang halaman.'; }
+    (async()=>{
+      const q=id=>document.getElementById(id),wadah=q('daftar'),nav=q('navigasi-pengumuman'),prev=q('umum-prev'),next=q('umum-next');
+      let rows=[],pos=0;
+      const tanggal=v=>new Date(v+'T12:00:00Z').toLocaleDateString('id-ID',{dateStyle:'long'});
+      const el=(tag,t,cls)=>{const n=document.createElement(tag);n.textContent=t;if(cls)n.className=cls;return n;};
+      function render(){
+        if(!rows.length){wadah.textContent='Tidak ada pengumuman aktif.';nav.hidden=true;return;}
+        const x=rows[pos],card=el('article','','umum-card');
+        if(x.sifat&&x.sifat!=='Biasa')card.append(el('span',x.sifat,'umum-sifat '+(x.sifat==='Segera'?'segera':'')));
+        card.append(el('h2',x.judul),el('p','Diposting '+tanggal(x.tanggal)+(x.batas?' · Batas '+tanggal(x.batas):''),'umum-meta'),el('p',x.isi,'umum-isi'));
+        wadah.replaceChildren(card);nav.hidden=rows.length<=1;prev.disabled=pos===0;next.disabled=pos===rows.length-1;q('umum-pos').textContent=(pos+1)+' dari '+rows.length;
+      }
+      function pindah(n){pos=Math.max(0,Math.min(rows.length-1,n));render();const url=new URL(location.href);url.searchParams.set('id',rows[pos].id);history.replaceState(null,'',url);}
+      prev.onclick=()=>pindah(pos-1);next.onclick=()=>pindah(pos+1);
+      try{const r=await fetch(window.DATA_SEKOLAH.apiLink+'?action=pengumuman_list',{cache:'no-store'}),j=await r.json();if(!r.ok||!j.ok||!Array.isArray(j.data))throw Error();rows=j.data;pos=Math.max(0,rows.findIndex(x=>x.id===new URLSearchParams(location.search).get('id')));render();}
+      catch(e){wadah.textContent='Pengumuman gagal dimuat. Coba muat ulang halaman.';nav.hidden=true;}
     })();
   </script>
 </body>

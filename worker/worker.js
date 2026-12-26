@@ -215,7 +215,7 @@ async function aksi(b, asal) {
   }
   if (a === 'pengumuman_list') {
     const kini=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Pontianak',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
-    return {ok:true,data:(await baris('pengumuman')).filter(r=>r.status==='Terbit'&&r.tanggal<=kini&&(!r.batas||r.batas>=kini)).sort((x,y)=>y.tanggal.localeCompare(x.tanggal)).slice(0,3)};
+    return {ok:true,data:(await baris('pengumuman')).filter(r=>r.status==='Terbit'&&r.tanggal<=kini&&(!r.batas||r.batas>=kini)).sort((x,y)=>y.tanggal.localeCompare(x.tanggal))};
   }
   if (a === 'kalender_list') return { ok: true, data: urutTanggal(await baris('kalender')), koreksi_hijriah: koreksi };
 

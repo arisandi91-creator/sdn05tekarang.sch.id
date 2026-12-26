@@ -169,3 +169,17 @@ body[data-halaman="berita"] #wadah-daftar-berita>article,body[data-halaman="laya
 @keyframes portal-teks{to{transform:translateX(calc(-1 * var(--jarak-teks)))}}
 @media(max-width:480px){.portal-pengumuman-inner{gap:8px;padding:0 10px}.portal-pengumuman-label{font-size:11px}}
 @media(prefers-reduced-motion:reduce){.portal-pengumuman-track{animation:none!important}.portal-pengumuman-window{overflow:auto!important}}
+
+body[data-halaman="pengumuman"] main{padding-block:24px}
+body[data-halaman="pengumuman"] main h1{font-size:clamp(26px,4vw,36px)}
+.umum-card{background:#fff;border:1px solid #e2e8f0;border-left:4px solid #b91c1c;border-radius:12px;padding:20px;overflow-wrap:anywhere}
+.umum-card h2{font-size:clamp(19px,2.5vw,24px);line-height:1.35}
+.umum-sifat{display:inline-block;background:#fef3c7;color:#92400e;border-radius:6px;padding:4px 10px;margin-bottom:8px;font-size:12px;font-weight:700}
+.umum-sifat.segera{background:#991b1b;color:#fff}
+.umum-meta{font-size:13px;color:#64748b;margin:8px 0 16px}
+.umum-isi{white-space:pre-wrap;line-height:1.65}
+#navigasi-pengumuman{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px;color:#475569}
+#navigasi-pengumuman[hidden]{display:none}
+#navigasi-pengumuman button{min-height:44px;padding:8px 12px;border:1px solid #cbd5e1;border-radius:10px;background:white;color:#991b1b;font-weight:600}
+#navigasi-pengumuman button:disabled{opacity:.4;cursor:not-allowed}
+@media(max-width:480px){.umum-card{padding:16px}#navigasi-pengumuman button{padding:8px;font-size:12px}}

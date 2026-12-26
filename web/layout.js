@@ -213,13 +213,13 @@
       const res=await fetch(d.apiLink+'?action=pengumuman_list',{cache:'no-store'});
       if(!res.ok)return;
       const j=await res.json();
-      const rows=Array.isArray(j.data)&&j.ok?j.data.slice(0,3):[];
+      const rows=Array.isArray(j.data)&&j.ok?j.data:[];
       if(!rows.length)return;
       const bar=document.createElement('div');bar.className='portal-pengumuman';
       bar.innerHTML='<div class="portal-pengumuman-inner"><a class="portal-pengumuman-label" href="pengumuman.html"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m3 11 18-5v12L3 14zM7 15l2 6h3l-2-5"/></svg><span>Pengumuman</span></a><div class="portal-pengumuman-window"><div class="portal-pengumuman-track"></div></div><button type="button" class="portal-pengumuman-pause" aria-label="Jeda teks berjalan">Ⅱ</button></div>';
       const track=bar.querySelector('.portal-pengumuman-track'),view=bar.querySelector('.portal-pengumuman-window'),btn=bar.querySelector('button');
       const group=document.createElement('div');group.className='portal-pengumuman-group';
-      for(const x of rows){const a=document.createElement('a');a.href='pengumuman.html';a.textContent=(x.sifat&&x.sifat!=='Biasa'?x.sifat+' · ':'')+x.judul+(x.batas?' — Batas '+new Date(x.batas+'T12:00:00Z').toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'}):'');group.append(a);}
+      for(const x of rows){const a=document.createElement('a');a.href='pengumuman.html?id='+encodeURIComponent(x.id);a.textContent=(x.sifat&&x.sifat!=='Biasa'?x.sifat+' · ':'')+x.judul+(x.batas?' — Batas '+new Date(x.batas+'T12:00:00Z').toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'}):'');group.append(a);}
       const copy=group.cloneNode(true);copy.setAttribute('aria-hidden','true');copy.querySelectorAll('a').forEach(a=>a.tabIndex=-1);
       track.append(group,copy);header.after(bar);
       const motion=matchMedia('(prefers-reduced-motion: reduce)');
