@@ -112,7 +112,7 @@ export async function redaksi(db, actor, b, { K, sha, waktu, foto }) {
     } else fields = { keterangan: txt('keterangan') };
   } else {
     const judul = txt('judul', 180);
-    if (!judul) return gagal('Judul wajib.');
+    if (!judul) return gagal('Judul wajib diisi.');
     if (t === 'slider') {
       const urutan = Number(d.urutan);
       if (!Number.isInteger(urutan) || urutan < 1 || urutan > 99 || (!old && !d.foto))
