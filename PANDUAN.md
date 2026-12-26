@@ -40,7 +40,7 @@ Panduan ini berlaku untuk versi uji. Domain baru belum dinyatakan aktif. Jangan 
 
 ### Akses dan perpindahan
 
-- Belutmetik hanya untuk Super Admin. Pada versi mandiri, masukkan username, sandi, kode autentikator dan verifikasi keamanan. Administrator tidak memerlukan akun pegawai kedua.
+- Belutmetik hanya untuk Super Admin. Pada versi mandiri yang ditargetkan, masukkan kata sandi Super Admin dan verifikasi Turnstile saja. Identitas Super Admin ditampilkan otomatis saat pindah aplikasi dan kembali; tidak perlu mengetik username atau kode autentikator. Administrator tidak memerlukan akun pegawai kedua.
 - Di menu akun dan hak akses, atur setiap aplikasi sendiri. **Tidak Ada** menutup akses. **Pemantau** memberikan laporan baca saja. **Pengelola** mengizinkan perubahan sesuai tugas. Hak kepala sekolah mengikuti akun pribadi.
 - Tunggu penyimpanan selesai sebelum memilih **Pindah Aplikasi**. Kode berlaku lima menit. Super Admin menjalani verifikasi ulang melalui Belutmetik. Jika waktu habis, masuk kembali. Jangan membagikan URL perpindahan.
 - Menu **Keamanan dan Sesi** menghitung sesi yang belum kedaluwarsa. Pilihan cabut seluruh sesi pegawai berlaku untuk semua perangkat milik akun tersebut. Pencabutan dicatat di log.
