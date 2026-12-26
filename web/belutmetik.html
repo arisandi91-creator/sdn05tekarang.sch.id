@@ -505,6 +505,7 @@
       <button type="button" class="tab-btn" data-tab="tab-slider"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 6M16 9h.01"/></svg><span>Slider Beranda</span></button>
       <button type="button" class="tab-btn" data-tab="tab-kalender"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18v15H3zM7 3v6m10-6v6M3 11h18"/></svg><span>Kalender Pendidikan</span></button>
       <div class="pn-kategori">Data Sekolah</div>
+      <button type="button" class="tab-btn" data-tab="tab-profil"><span>Profil Sekolah</span></button>
       <button type="button" class="tab-btn" data-tab="tab-dapodik"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4M12 3v12m-5-5 5 5 5-5"/></svg><span>Impor Dapodik</span></button>
       <button type="button" class="tab-btn" data-tab="tab-personel"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8m13 10v-2a4 4 0 0 0-3-4m-2-12a4 4 0 0 1 0 8"/></svg><span>Personel Sekolah</span></button>
       <div class="pn-kategori">Aplikasi dan Akses</div>
@@ -695,6 +696,10 @@
     </div>
 
     <!-- TAB 4: GANTI KATA SANDI -->
+    <div class="panel-tab data-sekolah-admin" id="tab-profil" hidden>
+      <header class="data-heading"><h2>Profil Sekolah</h2><p>Kelola identitas, alamat, media sosial, dan sarana prasarana yang ditampilkan di website.</p></header>
+      <section class="box-form-berita"><button type="button" class="btn kecil" id="profil-muat">Muat profil sekolah</button><p id="profil-pesan" role="status"></p><div id="profil-editor" hidden></div></section>
+    </div>
     <div class="panel-tab data-sekolah-admin" id="tab-dapodik" hidden>
       <header class="data-heading"><h2>Impor Dapodik</h2><p>Perbarui data personel dan statistik sekolah dari Excel asli Dapodik.</p></header>
       <section class="box-form-berita">
@@ -1898,7 +1903,8 @@ function olahDapodik(sheets){
   document.querySelector('[data-tab="tab-umum"]').addEventListener('click',muat);
 })();
 </script>
-<script src="panel.js?v=31"></script>
+<script src="panel.js?v=32"></script>
 <script src="tema-admin.js?v=2"></script>
+<script src="profil-admin.js?v=1"></script>
 </body>
 </html>
