@@ -446,7 +446,7 @@
   #tb button { display: none; }
   @page { size: A4 landscape; margin: 10mm; }
 </style>
-  <link rel="stylesheet" href="panel-ui.css?v=1">
+  <link rel="stylesheet" href="panel-ui.css?v=2">
 </head>
 <body class="admin">
 
@@ -499,25 +499,26 @@
       <p id="pesan-link" role="status"></p><div class="box-form-berita"><h2>Daftar aplikasi</h2><div class="sc"><table class="tabel-admin"><thead><tr><th>Nama aplikasi</th><th>Alamat</th><th>Portal</th><th>Aksi</th></tr></thead><tbody id="daftar-link"></tbody></table></div></div>
     </div>
 
-    <div class="panel-tab" id="tab-umum" hidden>
-      <h2>Pengumuman / Broadcast</h2>
-      <form id="form-umum">
+    <div class="panel-tab data-sekolah-admin" id="tab-umum" hidden>
+      <header class="data-heading"><h2>Pengumuman</h2><p>Informasi atau instruksi yang perlu ditindaklanjuti, misalnya pengumpulan berkas siswa. Maksimal tiga pengumuman aktif tampil di portal.</p></header>
+      <form id="form-umum" class="box-form-berita">
+        <h2 id="umum-judul-form">Tambah pengumuman</h2>
         <input type="hidden" name="id">
         <label>Judul<input type="text" name="judul" required></label>
-        <label>Isi pengumuman<textarea name="isi" rows="5" required></textarea></label>
-        <div class="grid-2"><label>Sifat<select name="sifat"><option>Biasa</option><option>Penting</option><option>Segera</option></select></label>
-        <label>Status<select name="status"><option>Terbit</option><option>Draf</option></select></label></div>
-        <button class="btn">Simpan pengumuman</button>
-        <button type="reset" class="btn kecil">Batal</button>
+        <label>Isi pengumuman<textarea name="isi" rows="4" required></textarea></label>
+        <div class="grid-2"><label>Tanggal posting<input type="date" name="tanggal" required></label><label>Batas waktu (opsional)<input type="date" name="batas"></label></div>
+        <div class="grid-2"><label>Sifat<select name="sifat"><option>Biasa</option><option>Penting</option><option>Segera</option></select></label><label>Status<select name="status"><option>Terbit</option><option>Draf</option><option>Selesai</option></select></label></div>
+        <p class="data-hint">Pengumuman selesai, draf, belum waktunya atau melewati batas tidak tampil di portal. Riwayat tetap tersimpan di sini.</p>
+        <div class="data-actions"><button type="submit" class="btn">Simpan pengumuman</button><button type="reset" class="btn kecil">Batal</button></div>
       </form>
-      <p id="pesan-umum" role="status"></p>
-      <div class="sc"><table class="tabel-admin" id="tb-umum"></table></div>
+      <p id="pesan-umum" role="status" class="pesan-info"></p>
+      <div class="box-form-berita"><h2>Daftar pengumuman</h2><div class="toolbar-admin"><input type="search" id="umum-cari" placeholder="Cari pengumuman" aria-label="Cari pengumuman"><select id="umum-status" aria-label="Filter status"><option value="">Semua status</option><option>Terbit</option><option>Draf</option><option>Selesai</option><option>Terjadwal</option><option>Kedaluwarsa</option></select><button type="button" class="btn kecil" id="umum-muat">Muat ulang</button></div><div class="sc"><table class="tabel-admin" id="tb-umum"><thead><tr><th>No</th><th>Judul</th><th>Posting</th><th>Batas</th><th>Sifat</th><th>Status</th><th>Aksi</th></tr></thead><tbody></tbody></table></div></div>
     </div>
 
     <!-- TAB 1: KELOLA BERITA SEKOLAH -->
     <div class="panel-tab" id="tab-berita">
       <div class="box-form-berita">
-        <h2 id="judul-form-berita">Tulis Berita / Pengumuman Baru</h2>
+        <h2 id="judul-form-berita">Tulis Berita Baru</h2>
         <p style="font-size:0.84rem;color:#64748b;margin:0 0 12px;">Berita yang diterbitkan akan langsung muncul di halaman Beranda dan Berita website sekolah.</p>
 
         <input type="hidden" id="b-id">
@@ -733,7 +734,7 @@
         <label><input id="s-aktif" type="checkbox" checked> Tampilkan di beranda</label>
         <button class="btn" type="button" id="s-simpan">Simpan</button>
         <button class="btn kecil" type="button" id="s-baru">Tambah baru</button>
-        <p id="s-pesan" aria-live="polite"></p><div id="s-list"></div>
+        <p id="s-pesan" aria-live="polite"></p><div class="sc"><table class="tabel-admin"><thead><tr><th>No</th><th>Foto</th><th>Judul</th><th>Status</th><th>Aksi</th></tr></thead><tbody id="s-list"></tbody></table></div>
       </div>
     </div>
     <div class="panel-tab data-sekolah-admin" id="tab-akun" hidden>
@@ -889,7 +890,7 @@
       $('b-status').value = 'Terbit';
       $('b-isi').value = '';
       $('btn-hapus-foto').click();
-      $('judul-form-berita').textContent = 'Tulis Berita / Pengumuman Baru';
+      $('judul-form-berita').textContent = 'Tulis Berita Baru';
       $('btn-terbit-berita').textContent = 'Simpan & Terbitkan Berita';
       $('btn-reset-berita').hidden = true;
     }
@@ -1616,12 +1617,12 @@
         const r=await adminApi('admin_slider_list',{password:getPassword()});
         $('s-list').replaceChildren();
         for(const d of r.data){
-          const row=document.createElement('div');row.style.cssText='display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 0;border-bottom:1px solid #ddd';
+          const row=document.createElement('tr');row.insertCell().textContent=d.urutan;
           const img=document.createElement('img');img.src=d.gambar;img.alt='';img.width=100;img.loading='lazy';
-          const label=document.createElement('span');label.textContent=d.urutan+' · '+d.judul+' · '+(d.aktif?'Aktif':'Nonaktif');
+          row.insertCell().append(img);row.insertCell().textContent=d.judul;row.insertCell().textContent=d.aktif?'Aktif':'Nonaktif';
           const edit=document.createElement('button');edit.type='button';edit.className='btn-ubah';edit.textContent='Edit';edit.onclick=()=>{$('s-id').value=d.id;$('s-judul').value=d.judul;$('s-urutan').value=d.urutan;$('s-aktif').checked=!!d.aktif;$('s-foto').value='';};
           const del=document.createElement('button');del.type='button';del.className='btn-hapus';del.textContent='Hapus';del.onclick=async()=>{if(!confirm('Hapus slide?'))return;try{await adminApi('admin_slider_hapus',{password:getPassword(),id:d.id});await muatSlider();}catch(e){$('s-pesan').textContent=e.message;}};
-          row.append(img,label,edit,del);$('s-list').append(row);
+          row.insertCell().append(edit,del);$('s-list').append(row);
         }
       }catch(e){$('s-pesan').textContent=e.message;}
     }
@@ -1810,46 +1811,28 @@ function olahDapodik(sheets){
 <script>
 (() => {
   const q = id => document.getElementById(id);
-  const form = q('form-umum');
-  const pesan = t => q('pesan-umum').textContent = t;
-  q('cetak').onclick = () => window.print();
-  async function kirim(data) {
-    const h = await (await fetch(window.DATA_SEKOLAH.apiLink, { method: 'POST', body: JSON.stringify({ ...data, password: sessionStorage.getItem('sdn05_admin_session') }) })).json();
-    if (!h.ok) throw new Error(h.error);
-    return h;
+  const form=q('form-umum'),pesan=t=>q('pesan-umum').textContent=t;
+  const hari=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Pontianak',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+  const tanggal=v=>v?new Date(v+'T12:00:00Z').toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'}):'—';
+  let daftar=[];
+  q('cetak').onclick=()=>window.print();
+  form.elements.tanggal.value=hari();
+  form.elements.batas.min=hari();
+  form.elements.tanggal.onchange=()=>{form.elements.batas.min=form.elements.tanggal.value;};
+  async function kirim(data){const r=await fetch(window.DATA_SEKOLAH.apiLink,{method:'POST',body:JSON.stringify({...data,password:sessionStorage.getItem('sdn05_admin_session')})}),j=await r.json();if(!r.ok||!j.ok)throw Error(j.error||'Permintaan gagal.');return j;}
+  function status(x){return x.status!=='Terbit'?x.status:x.tanggal>hari()?'Terjadwal':x.batas&&x.batas<hari()?'Kedaluwarsa':'Terbit';}
+  function edit(x){for(const k of ['id','judul','isi','status','tanggal','batas','sifat'])form.elements[k].value=x[k]||'';form.elements.batas.min=form.elements.tanggal.value;q('umum-judul-form').textContent='Edit pengumuman';form.scrollIntoView({block:'start'});}
+  function render(){const qtext=q('umum-cari').value.trim().toLowerCase(),st=q('umum-status').value,rows=daftar.filter(x=>(!st||status(x)===st)&&[x.judul,x.isi].join(' ').toLowerCase().includes(qtext));const tb=q('tb-umum').tBodies[0];tb.replaceChildren();
+    for(const [i,x] of rows.entries()){const tr=tb.insertRow();for(const v of [i+1,x.judul,tanggal(x.tanggal),tanggal(x.batas),x.sifat||'Biasa',status(x)])tr.insertCell().textContent=v;const sel=tr.insertCell();const aksi=[['Edit','btn-ubah',()=>edit(x)]];if(x.status!=='Selesai')aksi.push(['Selesai','btn-ubah',async()=>{if(!confirm('Tandai pengumuman ini selesai?'))return;try{await kirim({action:'admin_simpan_pengumuman',data:{...x,status:'Selesai'}});await muat();pesan('Pengumuman selesai.');}catch(e){pesan(e.message);}}]);aksi.push(['Hapus','btn-hapus',async()=>{if(!confirm('Hapus pengumuman ini?'))return;try{await kirim({action:'admin_hapus_pengumuman',id:x.id});await muat();pesan('Pengumuman dihapus.');}catch(e){pesan(e.message);}}]);for(const [nama,kelas,fn] of aksi){const btn=document.createElement('button');btn.type='button';btn.className=kelas;btn.textContent=nama;btn.onclick=fn;sel.append(btn);}}
+    if(!rows.length){const td=tb.insertRow().insertCell();td.colSpan=7;td.textContent='Belum ada pengumuman yang sesuai.';}
   }
-  async function muat() {
-    try {
-      const h = await kirim({ action: 'admin_list', tabel: 'pengumuman' });
-      q('tb-umum').replaceChildren(...h.data.map(x => {
-        const tr = document.createElement('tr');
-        [x.tanggal, x.judul, x.sifat || 'Biasa', x.status].forEach(t => tr.insertCell().textContent = t);
-        const sel = tr.insertCell();
-        [['Edit', () => { for (const k of ['id', 'judul', 'isi', 'status']) form.elements[k].value = x[k]; form.elements.sifat.value = x.sifat || 'Biasa'; form.scrollIntoView(); }],
-         ['Hapus', async () => {
-           if (!confirm('Hapus pengumuman "' + x.judul + '"?')) return;
-           try { await kirim({ action: 'admin_hapus_pengumuman', id: x.id }); muat(); } catch (e) { pesan(e.message); }
-         }]].forEach(([teks, kerja]) => {
-          const t = document.createElement('button');
-          t.type = 'button'; t.className = 'btn kecil'; t.textContent = teks; t.onclick = kerja;
-          sel.append(t);
-        });
-        return tr;
-      }));
-    } catch (e) { pesan(e.message); }
-  }
-  form.onreset = () => { form.elements.id.value = ''; };
-  form.onsubmit = async e => {
-    e.preventDefault();
-    pesan('Menyimpan...');
-    try {
-      await kirim({ action: 'admin_simpan_pengumuman', data: Object.fromEntries(new FormData(form)) });
-      form.reset(); pesan('Pengumuman tersimpan.'); muat();
-    } catch (err) { pesan(err.message); }
-  };
-  document.querySelector('[data-tab="tab-umum"]').addEventListener('click', muat);
+  async function muat(){try{daftar=(await kirim({action:'admin_list',tabel:'pengumuman'})).data;render();}catch(e){pesan(e.message);}}
+  form.onreset=()=>queueMicrotask(()=>{form.elements.id.value='';form.elements.tanggal.value=hari();form.elements.batas.min=hari();q('umum-judul-form').textContent='Tambah pengumuman';});
+  form.onsubmit=async e=>{e.preventDefault();const btn=form.querySelector('[type=submit]');btn.disabled=true;try{await kirim({action:'admin_simpan_pengumuman',data:Object.fromEntries(new FormData(form))});form.reset();await muat();pesan('Pengumuman tersimpan.');}catch(err){pesan(err.message);}finally{btn.disabled=false;}};
+  q('umum-cari').oninput=render;q('umum-status').onchange=render;q('umum-muat').onclick=muat;
+  document.querySelector('[data-tab="tab-umum"]').addEventListener('click',muat);
 })();
 </script>
-<script src="panel.js?v=12"></script>
+<script src="panel.js?v=13"></script>
 </body>
 </html>

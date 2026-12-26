@@ -5,7 +5,7 @@ const K = {
   pengaduan: 'tiket kategori nama kontak isi anonim status tanggapan updated_at',
   survei: 'triwulan tahun jenis_kelamin pendidikan pekerjaan jenis_layanan u1 u2 u3 u4 u5 u6 u7 u8 u9 saran',
   berita: 'tanggal judul kategori ringkasan isi gambar penulis status',
-  pengumuman: 'judul isi tanggal status sifat',
+  pengumuman: 'judul isi tanggal batas status sifat',
   kalender: 'judul tanggal_mulai tanggal_selesai kategori keterangan'
 };
 const NAMA = { es_pegawai: 'master_pegawai', es_kamus: 'kamus_kode', es_atur: 'pengaturan_sistem', es_keluar: 'agenda_surat_keluar', es_masuk: 'agenda_surat_masuk', es_arsip: 'arsip_digital' };
@@ -46,6 +46,7 @@ async function siapkan() {
   ].map(q => db.prepare(q)));
   // kolom baru untuk tabel yang sudah terlanjur dibuat
   await run('ALTER TABLE pengumuman ADD COLUMN sifat TEXT').catch(() => {});
+  await run('ALTER TABLE pengumuman ADD COLUMN batas TEXT').catch(() => {});
   await run('ALTER TABLE link ADD COLUMN publik INTEGER NOT NULL DEFAULT 1').catch(() => {});
   if (!(await semua("SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'data'")).length) return;
   const lama = await semua('SELECT tabel, id, isi FROM data ORDER BY urut');
@@ -212,7 +213,10 @@ async function aksi(b, asal) {
     const l = (await baris('berita')).filter(r => (r.status || 'Terbit').toLowerCase() === 'terbit');
     return { ok: true, data: Number(b.limit) > 0 ? l.slice(0, Number(b.limit)) : l };
   }
-  if (a === 'pengumuman_list') return { ok: true, data: (await baris('pengumuman')).filter(r => r.status !== 'Draf') };
+  if (a === 'pengumuman_list') {
+    const kini=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Pontianak',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+    return {ok:true,data:(await baris('pengumuman')).filter(r=>r.status==='Terbit'&&r.tanggal<=kini&&(!r.batas||r.batas>=kini)).sort((x,y)=>y.tanggal.localeCompare(x.tanggal)).slice(0,3)};
+  }
   if (a === 'kalender_list') return { ok: true, data: urutTanggal(await baris('kalender')), koreksi_hijriah: koreksi };
 
   if (a === 'personel_list') {
@@ -343,8 +347,12 @@ async function aksi(b, asal) {
       r.tanggal ||= new Date().toLocaleDateString('id-ID', { dateStyle: 'long', timeZone: 'Asia/Pontianak' });
     } else if (t === 'pengumuman') {
       if (!r.judul.trim() || !r.isi.trim()) return gagal('Judul dan isi pengumuman wajib diisi.');
-      r.status ||= 'Terbit';
-      r.tanggal ||= new Date().toLocaleDateString('id-ID', { dateStyle: 'long', timeZone: 'Asia/Pontianak' });
+      const kini=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Pontianak',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+      const valid=v=>/^\d{4}-\d{2}-\d{2}$/.test(v)&&!isNaN(Date.parse(v+'T12:00:00Z'))&&new Date(v+'T12:00:00Z').toISOString().slice(0,10)===v;
+      r.tanggal ||= kini;
+      r.status ||= 'Terbit';r.sifat ||= 'Biasa';
+      if(!['Terbit','Draf','Selesai'].includes(r.status)||!['Biasa','Penting','Segera'].includes(r.sifat))return gagal('Status atau sifat tidak valid.');
+      if(!valid(r.tanggal)||(r.batas&&(!valid(r.batas)||r.batas<r.tanggal)))return gagal('Tanggal posting dan batas harus valid; batas tidak boleh mendahului posting.');
     } else {
       r.tanggal_selesai ||= r.tanggal_mulai;
       if (!r.judul.trim() || !r.tanggal_mulai) return gagal('Nama kegiatan dan tanggal mulai wajib diisi.');

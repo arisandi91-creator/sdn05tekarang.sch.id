@@ -266,6 +266,41 @@
     f.querySelector('.pn-ket')?.after(notice);
   }
 
+  const daftarTabel=new Map();
+  function buatPager(tabel){
+    if(tabel.id==='kt'||tabel.closest('#kertas')||tabel.dataset.noPager!==undefined)return;
+    const wrap=tabel.closest('.sc,.tb,.overflow-x-auto')||tabel, key=wrap===tabel?tabel:wrap;
+    const lama=daftarTabel.get(key);
+    if(lama){lama.tabel=tabel;lama.update();return;}
+    const bar=buat('div','pn-pager','<label>Tampilkan <select aria-label="Jumlah baris per halaman"><option>5</option><option selected>10</option><option>50</option><option>100</option><option value="all">Semua</option></select></label><span class="pn-page-info" role="status"></span><div class="pn-page-nav"><button type="button" aria-label="Halaman sebelumnya">‹</button><span></span><button type="button" aria-label="Halaman berikutnya">›</button></div>');
+    wrap.before(bar);const sel=bar.querySelector('select'),info=bar.querySelector('.pn-page-info'),[prev,next]=bar.querySelectorAll('button'),pos=bar.querySelector('.pn-page-nav span');
+    let page=0,signature=[];
+    const state={tabel,bar,update(){
+      const all=Array.from(state.tabel.rows),header=all.find(r=>r.cells.length&&Array.from(r.cells).every(c=>c.tagName==='TH'));
+      const cols=header?.cells.length||Math.max(0,...all.map(r=>r.cells.length));
+      const no=header?Array.from(header.cells).findIndex(c=>/^no\.?$/i.test(c.textContent.trim())):-1;
+      if(no>=0){header.cells[no].classList.add('pn-no');all.forEach(r=>{if(r.cells.length===cols)r.cells[no].classList.add('pn-no');});}
+      const rows=all.filter(r=>r!==header&&r.parentElement.tagName!=='THEAD'&&r.parentElement.tagName!=='TFOOT'&&r.cells.length>1&&!r.hidden&&r.style.display!=='none'&&!r.classList.contains('hidden'));
+      if(rows.length!==signature.length||rows.some((r,i)=>r!==signature[i])){if(rows.length!==signature.length)page=0;signature=rows;}
+      const size=sel.value==='all'?Math.max(1,rows.length):Number(sel.value),pages=Math.max(1,Math.ceil(rows.length/size));page=Math.min(page,pages-1);
+      const visible=new Set(rows.slice(page*size,(page+1)*size));const eligible=new Set(rows);
+      for(const row of all)row.classList.toggle('pn-page-hidden',eligible.has(row)&&!visible.has(row));
+      info.textContent=rows.length?(page*size+1)+'–'+Math.min((page+1)*size,rows.length)+' dari '+rows.length:'0 data';
+      pos.textContent=(page+1)+' / '+pages;prev.disabled=page===0;next.disabled=page>=pages-1;bar.hidden=!header&&!rows.length;
+    }};
+    sel.onchange=()=>{page=0;state.update();};prev.onclick=()=>{page=Math.max(0,page-1);state.update();};next.onclick=()=>{page++;state.update();};
+    daftarTabel.set(key,state);state.update();
+  }
+  const area=document.querySelector('.pn-isi');
+  if(area){
+    let dijadwal=false;
+    const scan=()=>{dijadwal=false;for(const [key,state] of daftarTabel){if(!key.isConnected||!state.tabel.isConnected){state.bar.remove();daftarTabel.delete(key);}}
+      area.querySelectorAll('table').forEach(buatPager);};
+    const jadwal=()=>{if(!dijadwal){dijadwal=true;requestAnimationFrame(scan);}};
+    new MutationObserver(records=>{if(records.some(m=>m.type==='attributes'?m.target.matches('tr'):m.target.closest?.('table')||[...m.addedNodes,...m.removedNodes].some(n=>n.nodeType===1&&(n.matches('table,tbody,tr')||n.querySelector('table')))))jadwal();}).observe(area,{subtree:true,childList:true,attributes:true,attributeFilter:['hidden','style']});
+    scan();
+  }
+
   // tombol < > pada pilihan bulan di panel kalender
   const bulan = document.getElementById('saring-bulan');
   if (bulan) [['‹', -1, 'beforebegin', 'Bulan sebelumnya'], ['›', 1, 'afterend', 'Bulan berikutnya']].forEach(([tanda, arah, letak, nama]) => {

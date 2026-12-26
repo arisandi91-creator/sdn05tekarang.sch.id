@@ -216,3 +216,18 @@
     }
   }
 }
+
+@media screen {
+  body.pn-admin .pn-page-hidden { display:none!important; }
+  body.pn-admin .pn-pager { display:flex;align-items:center;flex-wrap:wrap;gap:8px 16px;margin:16px 0 8px;padding:0;min-width:0;font-size:.85rem;color:#475569; }
+  body.pn-admin .pn-pager[hidden] { display:none!important; }
+  body.pn-admin .pn-pager label { display:flex!important;align-items:center;gap:8px;margin:0!important;white-space:nowrap;font-size:.85rem;font-weight:600; }
+  body.pn-admin .pn-isi .pn-pager select { width:auto;min-width:82px;min-height:36px;padding:6px 8px;margin:0!important;font-size:.85rem; }
+  body.pn-admin .pn-page-info { flex:1 1 auto; }
+  body.pn-admin .pn-page-nav { display:flex;align-items:center;gap:8px;white-space:nowrap; }
+  body.pn-admin .pn-page-nav button { display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;width:36px;min-height:36px;border:1px solid #cbd5e1;border-radius:8px;background:#fff;color:#991b1b;padding:0;font:700 18px/1 Inter,system-ui,sans-serif;cursor:pointer; }
+  body.pn-admin .pn-page-nav button:disabled { opacity:.4;cursor:not-allowed; }
+  body.pn-admin .pn-isi table :is(th,td).pn-no { width:1%;min-width:0!important;max-width:none;text-align:center;white-space:nowrap;padding-inline:10px; }
+  body.pn-admin .pn-pager+.sc,body.pn-admin .pn-pager+.tb { margin-top:0; }
+}
+@media print { .pn-pager { display:none!important; } }

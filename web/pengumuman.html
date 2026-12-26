@@ -40,10 +40,10 @@
       try {
         const h = await (await fetch(window.DATA_SEKOLAH.apiLink + '?action=pengumuman_list')).json();
         if (!h.ok) throw new Error();
-        wadah.replaceChildren(...h.data.map(x => {
+        wadah.replaceChildren(...h.data.slice(0,3).map(x => {
           const a = document.createElement('article');
           a.style.cssText = 'background:#fff;border-radius:16px;padding:20px;border-left:5px solid var(--tema)';
-          [['h2', x.judul, 'font-weight:800;font-size:18px'], ['small', x.tanggal, 'color:#64748b'], ['p', x.isi, 'margin-top:8px;white-space:pre-wrap;overflow-wrap:anywhere']].forEach(([tag, teks, gaya]) => {
+          [['h2', x.judul, 'font-weight:800;font-size:18px'], ['small', 'Diposting '+new Date(x.tanggal+'T12:00:00Z').toLocaleDateString('id-ID',{dateStyle:'long'})+(x.batas?' · Batas '+new Date(x.batas+'T12:00:00Z').toLocaleDateString('id-ID',{dateStyle:'long'}):''), 'color:#64748b'], ['p', x.isi, 'margin-top:8px;white-space:pre-wrap;overflow-wrap:anywhere']].forEach(([tag, teks, gaya]) => {
             const el = document.createElement(tag);
             el.textContent = teks;
             el.style.cssText = gaya;
@@ -57,7 +57,7 @@
           }
           return a;
         }));
-        if (!h.data.length) wadah.textContent = 'Belum ada pengumuman.';
+        if (!h.data.length) wadah.textContent = 'Tidak ada pengumuman aktif.';
       } catch (e) { wadah.textContent = 'Pengumuman gagal dimuat. Coba muat ulang halaman.'; }
     })();
   </script>

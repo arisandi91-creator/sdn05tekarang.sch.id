@@ -90,11 +90,11 @@ body.pn-admin aside.pn-sisi nav.pn-menu .pn-kategori{color:#f6dca3!important}
 @media(max-width:540px){#angka{gap:10px}#angka .aset-kartu{padding:12px;min-height:128px}#angka .aset-kartu b{font-size:1.15rem}#angka .aset-kartu .aset-label{font-size:.78rem}#angka .aset-kartu .aset-ikon{width:27px;height:27px;flex-basis:27px}}
 }
 @media screen{.ttd-hint{font-size:.85rem;color:#64748b;margin:0 0 10px}.ttd-hint a{color:#991b1b;font-weight:700}#ttd-pesan,#sandi-pesan{font-size:.85rem;color:#991b1b}#ttd-pesan:empty,#sandi-pesan:empty{display:none}#ttd input[readonly]{background:#f1f5f9;color:#475569}#ttd{grid-template-columns:repeat(2,minmax(0,1fr))}@media(max-width:640px){#ttd{grid-template-columns:1fr}}}
-</style><link rel="stylesheet" href="https://sdn05tekarang.sch.id/panel-ui.css?v=1"></head><body class="pn-bmd"><div class="pita"><div class="isi">Desa Tekarang, Kec. Tekarang, Kab. Sambas</div></div><header class="kepala"><div class="isi"><img src="https://sdn05tekarang.sch.id/img/logo.webp" alt="" onerror="this.remove()"><div class="merek"><b>SDN 05 Tekarang</b><span>Pendataan aset sekolah</span><p id="sync" role="status"></p></div><a class="balik" href="https://sdn05tekarang.sch.id">Portal sekolah</a></div></header>
+</style><link rel="stylesheet" href="https://sdn05tekarang.sch.id/panel-ui.css?v=2"></head><body class="pn-bmd"><div class="pita"><div class="isi">Desa Tekarang, Kec. Tekarang, Kab. Sambas</div></div><header class="kepala"><div class="isi"><img src="https://sdn05tekarang.sch.id/img/logo.webp" alt="" onerror="this.remove()"><div class="merek"><b>SDN 05 Tekarang</b><span>Pendataan aset sekolah</span><p id="sync" role="status"></p></div><a class="balik" href="https://sdn05tekarang.sch.id">Portal sekolah</a></div></header>
 <nav></nav><main>
 <section id="ringkas"><div class="ringkas-head"><div><h2>Ringkasan aset</h2><p>Inventaris SDN 05 Tekarang</p></div><span id="ringkas-status" role="status">Memuat data…</span></div><div id="angka" aria-busy="true"></div></section>
 <section id="kode"><h2>Daftar kode aset</h2><div class="r"><label>Cari nama atau kode<input id="kq" placeholder="misal: meja, 1.3.2.05" autocomplete="off"></label><label>Jenis<select id="kj"><option value="">Semua</option><option value="B">KIB B (peralatan dan mesin)</option><option value="E">KIB E (buku, seni, aset lainnya)</option></select></label></div>
-<p id="kn"></p><div class="tb"><table id="kt"></table></div><button class="k" id="kmore">Tampilkan lebih banyak</button></section>
+<p id="kn"></p><div class="pn-pager"><label>Tampilkan <select id="kode-limit" aria-label="Jumlah kode per halaman"><option>5</option><option selected>10</option><option>50</option><option>100</option><option value="all">Semua</option></select></label><span id="kode-info" class="pn-page-info" role="status"></span><div class="pn-page-nav"><button type="button" id="kode-prev" aria-label="Halaman sebelumnya">‹</button><span id="kode-page"></span><button type="button" id="kode-next" aria-label="Halaman berikutnya">›</button></div></div><div class="tb"><table id="kt"></table></div></section>
 <section id="kw"><h2>Input per kwitansi</h2><p>Isi data kwitansi sekali, lalu tambahkan semua barangnya.</p><div class="r" id="kwh"></div>
 <h2>Barang di kwitansi ini</h2><div id="kwb"></div><button class="k" id="kwtambah">+ Tambah baris barang</button><p id="kwtotal"></p>
 <button class="a" id="kwsimpan">Simpan semua barang</button><button class="k" id="kwkosong">Kosongkan kwitansi</button></section>
@@ -265,13 +265,15 @@ $('#cstiker').onclick=()=>{const r=$('#pr').value;let no=0;const s=diRuang().fla
  if(!s.length)return info('Belum ada barang di ruangan ini.');$('#kertas').replaceChildren(...s);print()};
 const hitung=()=>{const v=ambil();$('#total').textContent=v.jumlah>0&&v.harga>0?'Total '+rp(v.jumlah*v.harga):''};
 $('#utama').oninput=hitung;
-let kbatas=50;
+let kpage=0;
 function kodeCari(){const q=$('#kq').value.toLowerCase().trim(),j=$('#kj').value,
  semua=(j?[j]:['B','E']).flatMap(x=>aset[x].map(a=>[x,...a])).filter(([,k,n])=>!q||(n+' '+k).toLowerCase().includes(q));
- $('#kn').textContent=buf?`${semua.length.toLocaleString('id-ID')} kode ditemukan`+(semua.length>kbatas?`, menampilkan ${kbatas} pertama.`:'.'):'Template belum termuat.';
- tabel($('#kt'),['KIB','Kode aset','Nama aset',''],semua.slice(0,kbatas).map(([x,k,n])=>[x,k.trim(),n,tombol('Salin kode',()=>navigator.clipboard.writeText(k.trim()).then(()=>info('Kode '+k.trim()+' disalin.'),()=>info('Gagal menyalin. Salin manual dari tabel.')))]));
- $('#kmore').hidden=semua.length<=kbatas}
-$('#kq').oninput=()=>{kbatas=50;kodeCari()};$('#kj').onchange=()=>{kbatas=50;kodeCari()};$('#kmore').onclick=()=>{kbatas+=100;kodeCari()};
+ const size=$('#kode-limit').value==='all'?Math.max(1,semua.length):Number($('#kode-limit').value),pages=Math.max(1,Math.ceil(semua.length/size));kpage=Math.min(kpage,pages-1);
+ $('#kn').textContent=buf?semua.length.toLocaleString('id-ID')+' kode ditemukan.':'Template belum termuat.';
+ $('#kode-info').textContent=semua.length?(kpage*size+1)+'–'+Math.min((kpage+1)*size,semua.length)+' dari '+semua.length:'0 data';$('#kode-page').textContent=(kpage+1)+' / '+pages;$('#kode-prev').disabled=kpage===0;$('#kode-next').disabled=kpage>=pages-1;
+ tabel($('#kt'),['KIB','Kode aset','Nama aset','Aksi'],semua.slice(kpage*size,(kpage+1)*size).map(([x,k,n])=>[x,k.trim(),n,tombol('Salin kode',()=>navigator.clipboard.writeText(k.trim()).then(()=>info('Kode '+k.trim()+' disalin.'),()=>info('Gagal menyalin. Salin manual dari tabel.')))]));
+}
+$('#kq').oninput=$('#kj').onchange=$('#kode-limit').onchange=()=>{kpage=0;kodeCari()};$('#kode-prev').onclick=()=>{kpage=Math.max(0,kpage-1);kodeCari()};$('#kode-next').onclick=()=>{kpage++;kodeCari()};
 let kw=[];
 const kwHead=()=>Object.fromEntries([...document.querySelectorAll('#kwh [data-k]')].map(i=>[i.dataset.k,i.value]));
 function kwForm(){$('#kwh').replaceChildren(...['tgl','asal',...DOK.split(' ')].map(k=>input(k)))}
@@ -361,5 +363,5 @@ $('#kpin').onkeydown=e=>{if(e.key==='Enter')$('#buka').click()};
 $('#keluar').onclick=async()=>{if(data.kotor)return info('Masih ada data yang belum tersimpan di database.');await fetch(API_URL,{method:'POST',body:JSON.stringify({action:'bmd_logout',pin:sessionStorage.bmd_session})}).catch(()=>{});sessionStorage.removeItem('bmd_session');location.reload()};
 aksesWidget('bmd','#bmd-turnstile',API_URL).then(w=>widgetBmd=w).catch(e=>$('#kmsg').textContent=e.message);
 if(!sessionStorage.bmd_session)$('#kunci').hidden=false;else sinkron();
-</script><script src="https://sdn05tekarang.sch.id/panel.js?v=12"></script>
+</script><script src="https://sdn05tekarang.sch.id/panel.js?v=13"></script>
 </body></html>

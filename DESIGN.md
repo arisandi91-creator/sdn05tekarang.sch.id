@@ -54,3 +54,7 @@ Berlaku untuk Belutmetik, Kelola Surat dan Kelola BMD. Sumber CSS utama: `web/pa
 - Uji semua tab: Berita, Pengumuman, Kalender, Impor Dapodik, Personel, Slider, Aplikasi, Rekap Layanan, Akun dan Pengaturan; Surat keluar/masuk, Agenda, Arsip, Manual, Master, Pengaturan; Ringkasan BMD, Kode, Barang, Kwitansi, Satu barang, Ruangan, Dokumen, Pengaturan; juga login dan profil.
 - Verifikasi minimal pada lebar 1366 px, 768 px, 390 px, zoom 125%, fokus keyboard, label panjang, input tanggal, file, dropdown, validasi, loading dan error. Pemeriksaan sintaks tidak menggantikan uji browser.
 - Naikkan versi URL CSS/JS bersama saat mengubahnya. Pastikan aset pusat tersedia dan ketiga Pages selesai deploy sebelum menyatakan perubahan aktif.
+
+### Daftar data dan pengumuman
+- Semua tabel data panel menggunakan pilihan 5, 10 (bawaan), 50, 100, Semua, dengan jumlah hasil dan navigasi halaman. Filter pencarian/bulan/status diterapkan sebelum paginasi. Kolom No sempit mengikuti isi, tidak diberi min-width 90 px. Paginasi hanya tampilan; ekspor dan cetak tetap berdasarkan seluruh data yang sesuai filter. Daftar kode aset besar dipaginasi sebelum render DOM.
+- Pengumuman berbeda dari berita: judul, isi, tanggal posting, batas opsional, sifat, status Terbit/Draf/Selesai. Terjadwal dan kedaluwarsa dihitung otomatis berdasarkan tanggal WIB. Publik hanya menampilkan maksimal tiga pengumuman aktif terbaru; admin tetap menyimpan riwayat dan dapat menandai selesai.
