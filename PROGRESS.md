@@ -236,3 +236,7 @@ CSS acuan 8698e06 menerapkan latar tema pada body dengan !important di seluruh m
 
 ## Otorisasi atomik redaksi — f70fd07, bdcac9d
 Mutasi tambah/ubah/hapus Humas dan Layanan kini menggunakan syarat sesi, scope, kedaluwarsa, versi akun, status personel dan izin Pengelola dalam SQL mutasi; sesi Super Admin diperiksa pada scope terkait. Tambah regresi pencabutan izin/sesi sebelum batch, tanpa mutasi atau audit sukses palsu. Hasil CI kode baru belum diverifikasi. R2 masih perlu audit objek yatim apabila unggahan berhasil tetapi transaksi ditolak. Run 51975102920: syntax lulus; raster berbeda pada KIR dan stiker untuk 1 dan 60 barang; artefak 17922890581 tersedia. Tidak ada akses produksi, merge atau deployment.
+
+
+## Diagnosis final cetak BMD — 74343bd
+Artefak 17922890581 diunduh dan diperiksa: seluruh pasangan PDF 1/60 barang KIR/stiker memiliki jumlah halaman, teks dan struktur/posisi teks serta seluruh objek gambar vektor selain latar identik. Latar acuan #f1f5f9, aktual putih. CSS cetak BMD dikembalikan ke warna acuan tetap, tanpa bergantung tema layar. Baseline dan assertion raster tidak diubah. CI 51975375704 job syntax sukses termasuk regresi otorisasi atomik redaksi; browser pada saat pemeriksaan masih berjalan. Verifikasi raster setelah 74343bd masih diperlukan; audit R2 belum selesai. Tidak ada akses produksi atau merge.
