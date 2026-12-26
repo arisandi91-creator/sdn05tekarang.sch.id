@@ -120,12 +120,14 @@
   };
   addEventListener('pageshow',e=>{if(e.persisted)location.reload();});
 
+  const tugas=document.body.dataset.tugas;
+  const namaTugas={humas:'Kelola Humas',layanan:'Pelayanan Publik',bos:'Kelola BOS',mutu:'Kelola Mutu'}[tugas];
   const aset = document.getElementById('kunci');
   if (aset) {
     const form = aset.firstElementChild;
     form.className = 'pn-form';
     aset.classList.add('pn-masuk');
-    aset.prepend(merek('Kelola BMD', 'SDN 05 Tekarang · Barang Milik Daerah, KIB, dan KIR'));
+    aset.prepend(merek(namaTugas||'Kelola BMD', namaTugas?'SDN 05 Tekarang':'SDN 05 Tekarang · Barang Milik Daerah, KIB, dan KIR'));
     document.body.classList.add('pn-admin');
     document.head.appendChild(buat('style', '', '#kunci[hidden]{display:none!important}body.pn-admin main{max-width:none;margin:0}.pn-menu button.on{background:var(--tema,#991b1b)!important;color:#fff!important}.pn-atas #sync{margin:0;font-size:11px;color:#64748b}'));
     const keluar = document.getElementById('keluar');
@@ -136,7 +138,7 @@
     const { badan, ikon } = sisi(nav);
     main.classList.add('pn-isi');
     badan.append(main);
-    const atas = kepala(ikon, 'Kelola BMD', 'SDN 05 Tekarang · Barang Milik Daerah', [keluar]);
+    const atas = kepala(ikon, namaTugas||'Kelola BMD', namaTugas?'SDN 05 Tekarang':'SDN 05 Tekarang · Barang Milik Daerah', [keluar]);
     atas.querySelector('.pn-judul').append(document.getElementById('sync'));
     document.querySelector('.pita')?.remove();
     document.querySelector('header').replaceWith(buat('div', 'pn-pita', '<span>Sistem Pengelolaan Barang Milik Daerah · SDN 05 Tekarang</span>'), atas, badan);
@@ -191,8 +193,8 @@
   let nota = dash || bmd ? null : f.lastElementChild;
   if (dash || bmd) f.append(nota = buat('div', ''));
   nota.classList.add('pn-nota');
-  nota.textContent = bmd ? 'Halaman ini khusus untuk pengelola barang.' : dash ? 'Halaman ini khusus untuk pengelola website.' : 'Surat ber-QR tetap bisa dicek publik tanpa kunci.';
-  f.querySelector('.pn-ket').textContent = bmd ? 'Masuk dengan akun pegawai untuk mengelola barang.' : dash ? 'Masukkan kunci akses untuk mengelola website.' : 'Masuk dengan akun pegawai untuk mengelola surat.';
+  nota.textContent = namaTugas ? 'Khusus pegawai berizin.' : bmd ? 'Halaman ini khusus untuk pengelola barang.' : dash ? 'Halaman ini khusus untuk pengelola website.' : 'Surat ber-QR tetap bisa dicek publik tanpa kunci.';
+  f.querySelector('.pn-ket').textContent = namaTugas ? 'Masuk dengan akun pegawai.' : bmd ? 'Masuk dengan akun pegawai untuk mengelola barang.' : dash ? 'Masukkan kunci akses untuk mengelola website.' : 'Masuk dengan akun pegawai untuk mengelola surat.';
   document.head.appendChild(buat('style', '', `
   body:has(.pn-masuk:not([hidden]):not(.hidden)){overflow:hidden}
   .pn-masuk .pn-form{width:min(360px,88%)!important;max-width:none!important;padding:24px 0!important;margin:0!important;background:none!important}
@@ -211,7 +213,7 @@
 
   const lupa=buat('p','pn-lupa','Lupa kata sandi? Hubungi admin sekolah.');
   if(!dash)nota.before(lupa);
-  const scope=dash?'admin':aset?'bmd':'surat',sessionKey=dash?'sdn05_admin_session':aset?'bmd_session':'esurat_session_sdn05tekarang';
+  const scope=tugas|| (dash?'admin':aset?'bmd':'surat'),sessionKey=tugas?tugas+'_session':dash?'sdn05_admin_session':aset?'bmd_session':'esurat_session_sdn05tekarang';
   const apiProfil=async(action,d={})=>{const r=await fetch('https://sdn05-api.arisandi91.workers.dev/',{method:'POST',cache:'no-store',signal:AbortSignal.timeout(15000),body:JSON.stringify({action,scope,pin:sessionStorage.getItem(sessionKey),...d})});if(!r.ok)throw Error('Layanan tidak tersedia (HTTP '+r.status+').');const j=await r.json();if(!j.ok)throw Error(j.error||'Permintaan gagal.');return j;};
   document.head.appendChild(buat('style','',`
     .pn-lupa{font:500 13px/1.5 var(--font-tema,Inter,system-ui,sans-serif);color:#64748b;margin:16px 0 0!important;text-align:center}
@@ -261,7 +263,8 @@
   const usernameForm=dialog.querySelector('.pn-username-form'),sandiForm=dialog.querySelector('.pn-sandi-form');
   usernameForm.onsubmit=async e=>{e.preventDefault();const btn=usernameForm.querySelector('button'),msg=usernameForm.querySelector('.pn-msg');btn.disabled=true;try{await apiProfil('akun_username',{username:usernameForm.elements.username.value});await muatProfil();msg.textContent='Username tersimpan.';}catch(x){msg.textContent=x.message;}finally{btn.disabled=false;}};
   const setFoto=(node,url)=>{node.innerHTML=svgUser;if(!url||!/^https:\/\//.test(url))return;const img=document.createElement('img');img.src=url;img.alt='';img.onerror=()=>{node.innerHTML=svgUser;};node.replaceChildren(img);};
-  async function muatProfil(){const j=await apiProfil('akun_profil'),x=j.profil;dialog.querySelector('.pn-nama').textContent=x.nama;dialog.querySelector('.pn-jabatan').textContent=x.jabatan;dialog.querySelector('.pn-identitas').textContent=[x.login,x.username?'@'+x.username:''].filter(Boolean).join(' · ');usernameForm.hidden=!x.pribadi;const min=x.pribadi?6:8;sandiForm.elements.password_baru.minLength=min;sandiForm.elements.konfirmasi.minLength=min;dialog.querySelector('.pn-min-sandi').textContent='Minimal '+min+' karakter. Setelah diubah, masuk kembali dengan kata sandi baru.';usernameForm.elements.username.value=x.username||'';const apps=x.aplikasi||[],menu=pindah.querySelector('.pn-pindah-menu');menu.replaceChildren();for(const app of apps){if(app.kode===scope)continue;const link=buat('a','');link.textContent=app.nama;link.href=app.url;link.onclick=async ev=>{ev.preventDefault();if(pindah.dataset.busy)return;pindah.dataset.busy='1';try{if(window.siapGantiSandi)await window.siapGantiSandi();const r=await apiProfil('akun_pindah',{tujuan:app.kode});sessionStorage.removeItem(sessionKey);const u=new URL(app.url);u.hash='pindah='+r.kode;location.replace(u.href);}catch(e){alert(e.message);delete pindah.dataset.busy;}};menu.append(link);}pindah.hidden=apps.length<2||!menu.children.length;dialog.querySelector('.pn-peran').textContent=x.peran.join(' · ');setFoto(dialog.querySelector('.pn-avatar'),x.foto);setFoto(profileButton,x.foto);}
+  async function muatProfil(){const j=await apiProfil('akun_profil'),x=j.profil;dialog.querySelector('.pn-nama').textContent=x.nama;dialog.querySelector('.pn-jabatan').textContent=x.jabatan;dialog.querySelector('.pn-identitas').textContent=[x.login,x.username?'@'+x.username:''].filter(Boolean).join(' · ');usernameForm.hidden=!x.pribadi;sandiForm.hidden=!!x.superAdmin&&scope!=='admin';
+    if(!dash){const badge=document.getElementById('pn-peran-aktif')||buat('span','');badge.id='pn-peran-aktif';badge.textContent=x.superAdmin?'Super Admin':x.izin===2?'Pemantau':'Pengelola';document.querySelector('.pn-judul')?.append(badge);}const min=x.pribadi?6:8;sandiForm.elements.password_baru.minLength=min;sandiForm.elements.konfirmasi.minLength=min;dialog.querySelector('.pn-min-sandi').textContent='Minimal '+min+' karakter. Setelah diubah, masuk kembali dengan kata sandi baru.';usernameForm.elements.username.value=x.username||'';const apps=x.aplikasi||[],menu=pindah.querySelector('.pn-pindah-menu');menu.replaceChildren();for(const app of apps){if(app.kode===scope)continue;const link=buat('a','');link.textContent=app.nama;link.href=app.url;link.onclick=async ev=>{ev.preventDefault();if(pindah.dataset.busy)return;pindah.dataset.busy='1';try{if(window.siapGantiSandi)await window.siapGantiSandi();const r=await apiProfil('akun_pindah',{tujuan:app.kode});sessionStorage.removeItem(sessionKey);const u=new URL(r.verifikasi||app.url);u.hash=(r.verifikasi?'verifikasi=':'pindah=')+r.kode;location.replace(u.href);}catch(e){alert(e.message);delete pindah.dataset.busy;}};menu.append(link);}pindah.hidden=apps.length<2||!menu.children.length;dialog.querySelector('.pn-peran').textContent=x.peran.join(' · ');setFoto(dialog.querySelector('.pn-avatar'),x.foto);setFoto(profileButton,x.foto);}
   profileButton.onclick=()=>{if(!akunMenu.hidden){tutupMenuAkun();return;}pindah.open=false;akunMenu.hidden=false;profileButton.setAttribute('aria-expanded','true');};
   profilItem.onclick=()=>{tutupMenuAkun();dialog.showModal();const token=sessionStorage.getItem(sessionKey);if(token!==profilTerakhir||!profilTerakhir){muatProfil().catch(e=>{dialog.querySelector('.pn-nama').textContent=e.message;});}};
   dialog.querySelector('.pn-tutup-profil').onclick=()=>dialog.close();
@@ -274,7 +277,7 @@
     const ident=buat('div','pn-konfirmasi-ident','<span class="pn-konfirmasi-avatar">'+svgUser+'</span><b>Memeriksa akun…</b><span class="pn-konfirmasi-user"></span>');
     const other=buat('a','pn-konfirmasi-lain','Gunakan akun lain');other.href='#';
     const error=buat('p','pn-konfirmasi-error','');error.setAttribute('role','status');
-    layar.classList.add('pn-konfirmasi');field.hidden=true;fieldLabel.hidden=true;field.readOnly=true;passLabel.before(ident);submit.after(other,error);tag.textContent='PINDAH APLIKASI';judul.textContent=bmd?'Kelola BMD':'Kelola Surat';ket.textContent='SDN 05 Tekarang';passLabel.textContent='Kata sandi';submit.textContent='Lanjutkan';submit.disabled=true;
+    layar.classList.add('pn-konfirmasi');field.hidden=true;fieldLabel.hidden=true;field.readOnly=true;passLabel.before(ident);submit.after(other,error);tag.textContent='PINDAH APLIKASI';judul.textContent=namaTugas||(bmd?'Kelola BMD':'Kelola Surat');ket.textContent='SDN 05 Tekarang';passLabel.textContent='Kata sandi';submit.textContent='Lanjutkan';submit.disabled=true;
     let selesai=false;
     const reset=()=>{if(selesai)return;selesai=true;sessionStorage.removeItem('pn_kode_pindah');layar.classList.remove('pn-konfirmasi');field.hidden=false;fieldLabel.hidden=false;field.readOnly=false;field.value='';pass.value='';ident.remove();other.remove();error.remove();tag.textContent=old.tag;judul.textContent=old.judul;ket.textContent=old.ket;submit.textContent=old.submit;passLabel.textContent=old.pass;submit.disabled=false;};
     other.onclick=ev=>{ev.preventDefault();reset();field.focus();};

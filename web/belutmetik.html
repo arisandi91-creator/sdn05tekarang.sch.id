@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
+  <script src="jembatan.js?v=1" data-scope="admin"></script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
@@ -457,6 +458,8 @@
     <p class="pn-ket">Masukkan kunci akses untuk mengelola website sekolah.</p>
 
     <label for="pw">Kunci Akses Sekolah</label>
+    <input id="admin-username" autocomplete="username" aria-label="Username Super Admin" placeholder="Username Super Admin" hidden>
+    <input id="admin-otp" inputmode="numeric" autocomplete="one-time-code" maxlength="6" aria-label="Kode autentikator" placeholder="Kode autentikator" hidden>
     <input id="pw" type="password" placeholder="••••••••" autocomplete="current-password">
 
     <div id="turnstile-login"></div>
@@ -1723,10 +1726,12 @@ function olahDapodik(sheets){
     async function muatStatDapodik(){const r=await adminApi('admin_dapodik_stat',{password:getPassword()});const s=r.stats;$('dp-current').textContent=s?'Dapodik: '+s.l+' L + '+s.p+' P · '+s.rombel+' rombel':'Belum ada impor statistik.';$('dp-l').value=s?.tambahanL||0;$('dp-p').value=s?.tambahanP||0;}
     $('dp-adjust').onclick=async()=>{try{await adminApi('admin_dapodik_tambahan',{password:getPassword(),l:Number($('dp-l').value),p:Number($('dp-p').value)});await muatStatDapodik();$('dp-pesan').textContent='Penyesuaian tersimpan.';}catch(e){$('dp-pesan').textContent=e.message;}};
     let aplikasiAkses=[];
-    async function muatAkun(){try{const r=await adminApi('admin_akun_list',{password:getPassword()});aplikasiAkses=r.aplikasi||[];$('akun-list').replaceChildren();for(const d of r.data){const tr=el('tr');for(const v of [d.nama,d.login||'—',d.akun?.username||'—',aplikasiAkses.filter(x=>d.akun?.[x.kode]).map(x=>x.nama).join(', ')||'—'])tr.append(el('td',v));const td=el('td'),btn=el('button','Atur akun');btn.type='button';btn.className='btn-ubah';btn.onclick=()=>{$('akun-form').reset();$('akun-id').value=d.id;$('akun-form').dataset.versi=JSON.stringify(d.versiData);$('akun-nama').textContent=d.nama;$('akun-username').value=d.akun?.username||'';$('akun-pw').type='password';$('akun-pilihan').replaceChildren(...aplikasiAkses.map(x=>{const l=el('label'),i=el('input');l.className='data-check';i.type='checkbox';i.dataset.kode=x.kode;i.checked=!!d.akun?.[x.kode];l.append(i,document.createTextNode(' '+x.nama));return l;}));$('akun-form').hidden=false;$('akun-form').scrollIntoView({block:'nearest'});};td.append(btn);tr.append(td);$('akun-list').append(tr);}if(!r.data.length){const tr=el('tr'),td=el('td','Belum ada pegawai aktif. Impor Dapodik terlebih dahulu.');td.colSpan=5;tr.append(td);$('akun-list').append(tr);}}catch(e){$('akun-pesan').textContent=e.message;}}
+    async function muatAkun(){try{const r=await adminApi('admin_akun_list',{password:getPassword()});aplikasiAkses=r.aplikasi||[];$('akun-list').replaceChildren();for(const d of r.data){const tr=el('tr');for(const v of [d.nama,d.login||'—',d.akun?.username||'—',aplikasiAkses.filter(x=>d.akun?.[x.kode]).map(x=>x.nama+(d.akun[x.kode]===2?' (Pemantau)':' (Pengelola)')).join(', ')||'—'])tr.append(el('td',v));const td=el('td'),btn=el('button','Atur akun');btn.type='button';btn.className='btn-ubah';btn.onclick=()=>{$('akun-form').reset();$('akun-id').value=d.id;$('akun-form').dataset.versi=JSON.stringify(d.versiData);$('akun-nama').textContent=d.nama;$('akun-username').value=d.akun?.username||'';$('akun-pw').type='password';$('akun-pilihan').replaceChildren(...aplikasiAkses.map(x=>{const l=el('label'),i=el('select');i.dataset.kode=x.kode;
+        for(const [v,t] of [[0,'Tidak Ada'],[2,'Pemantau'],[1,'Pengelola']])i.add(new Option(t,v));
+        i.value=String(d.akun?.[x.kode]||0);l.append(document.createTextNode(x.nama),i);return l;}));$('akun-form').hidden=false;$('akun-form').scrollIntoView({block:'nearest'});};td.append(btn);tr.append(td);$('akun-list').append(tr);}if(!r.data.length){const tr=el('tr'),td=el('td','Belum ada pegawai aktif. Impor Dapodik terlebih dahulu.');td.colSpan=5;tr.append(td);$('akun-list').append(tr);}}catch(e){$('akun-pesan').textContent=e.message;}}
     $('akun-lihat').onchange=()=>{$('akun-pw').type=$('akun-lihat').checked?'text':'password';};
     $('akun-batal').onclick=()=>{$('akun-form').reset();$('akun-pw').type='password';$('akun-form').hidden=true;};
-    $('akun-form').onsubmit=async e=>{e.preventDefault();const btn=e.target.querySelector('[type=submit]'),roles=Object.fromEntries([...$('akun-pilihan').querySelectorAll('input')].map(i=>[i.dataset.kode,i.checked]));if(!Object.values(roles).some(Boolean)&&!confirm('Cabut seluruh akses akun ini?'))return;btn.disabled=true;try{await adminApi('admin_akun_simpan',{password:getPassword(),id:$('akun-id').value,versiData:JSON.parse($('akun-form').dataset.versi),...roles,username:$('akun-username').value,sandi:$('akun-pw').value});$('akun-batal').click();await muatAkun();$('akun-pesan').textContent='Akun dan hak akses tersimpan.';}catch(x){$('akun-pesan').textContent=x.message;}finally{btn.disabled=false;}};
+    $('akun-form').onsubmit=async e=>{e.preventDefault();const btn=e.target.querySelector('[type=submit]'),roles=Object.fromEntries([...$('akun-pilihan').querySelectorAll('select')].map(i=>[i.dataset.kode,Number(i.value)]));if(!Object.values(roles).some(Boolean)&&!confirm('Cabut seluruh akses akun ini?'))return;btn.disabled=true;try{await adminApi('admin_akun_simpan',{password:getPassword(),id:$('akun-id').value,versiData:JSON.parse($('akun-form').dataset.versi),...roles,username:$('akun-username').value,sandi:$('akun-pw').value});$('akun-batal').click();await muatAkun();$('akun-pesan').textContent='Akun dan hak akses tersimpan.';}catch(x){$('akun-pesan').textContent=x.message;}finally{btn.disabled=false;}};
     const pFields=['gelar_depan','gelar_belakang','Nama_Lengkap','NIP_NUPTK','Pangkat_Golongan','Jabatan','tugas','urutan','kelompok','sumber'];
     let pRows=[];
     const kelompokNama={pimpinan:'Kepala sekolah',guru:'Guru',tendik:'Tendik',komite:'Komite',ekstra:'Ekstrakurikuler'};
@@ -1756,6 +1761,7 @@ function olahDapodik(sheets){
     let widgetLogin;
     async function siapkanTurnstile() {
       const config = await (await fetch(WEB_APP_URL + '?action=turnstile_config')).json();
+      if(config.faktorAdmin)$('admin-username').hidden=$('admin-otp').hidden=false;
       if (!config.sitekey) throw new Error('Konfigurasi keamanan belum tersedia.');
       await new Promise((resolve, reject) => {
         const script = document.createElement('script');
@@ -1793,6 +1799,11 @@ function olahDapodik(sheets){
       }catch(e){msg.textContent=e.message;if(/Sesi pemulihan berakhir/.test(e.message)){resetToken='';sessionStorage.removeItem('sdn05_admin_reset_session');msg.textContent+=' Muat ulang halaman setelah kunci baru disimpan.';}}
       finally{btn.disabled=false;}
     };
+    const verifikasi=sessionStorage.getItem('pn_verifikasi');
+    if(verifikasi || location.hostname==='belutmetik.sdn05tekarang.sch.id' || document.body.hasAttribute('data-pusat')){
+      $('admin-username').hidden=$('admin-otp').hidden=false;
+      if(verifikasi){sessionStorage.removeItem('sdn05_admin_session');$('pl').textContent='Verifikasi ulang untuk berpindah aplikasi.';}
+    }
     $('masuk').onclick = async () => {
       const pw = $('pw').value.trim();
       const pl = $('pl');
@@ -1807,7 +1818,12 @@ function olahDapodik(sheets){
       $('masuk').textContent = 'Memeriksa...';
 
       try {
-        const hasilLogin = await adminApi('admin_login', { password: pw, turnstile: widgetLogin === undefined ? '' : turnstile.getResponse(widgetLogin) });
+        const hasilLogin = await adminApi('admin_login', { password: pw, username:$('admin-username').value, otp:$('admin-otp').value, verifikasi, turnstile: widgetLogin === undefined ? '' : turnstile.getResponse(widgetLogin) });
+        $('pw').value=$('admin-otp').value='';
+        if(hasilLogin.kode&&hasilLogin.url){
+          sessionStorage.removeItem('pn_verifikasi');
+          location.replace(hasilLogin.url+'#tukar='+hasilLogin.kode);return;
+        }
         if(hasilLogin.reset_required===true&&hasilLogin.reset_token){tampilReset(hasilLogin.reset_token);return;}
         sessionStorage.removeItem('sdn05_admin_reset_session');
         sessionStorage.setItem('sdn05_admin_session', hasilLogin.token);
@@ -1879,6 +1895,6 @@ function olahDapodik(sheets){
   document.querySelector('[data-tab="tab-umum"]').addEventListener('click',muat);
 })();
 </script>
-<script src="panel.js?v=26"></script>
+<script src="panel.js?v=27"></script>
 </body>
 </html>

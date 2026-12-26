@@ -1,6 +1,6 @@
 <!doctype html>
 <link rel="stylesheet" href="https://sdn05tekarang.sch.id/tema-bersama.css?v=7">
-<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="id"><head><script src="https://sdn05tekarang.sch.id/jembatan.js?v=1" data-scope="bmd"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <script>(()=>{const k=new URLSearchParams(location.hash.slice(1)).get('pindah');if(k&&/^[a-f0-9]{64}$/.test(k)){sessionStorage.removeItem('bmd_session');sessionStorage.setItem('pn_kode_pindah',k);history.replaceState(null,'',location.pathname+location.search);}})();</script><title>Kelola BMD — SDN 05 Tekarang</title>
 <link rel="icon" href="https://sdn05tekarang.sch.id/img/logo.webp">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
@@ -188,6 +188,7 @@ function sinkron(paksa=false){
   try{
    if(!siapData){$('#angka').setAttribute('aria-busy','true');status('Mengambil data dari database...');}
    const j=await api({aksi:'muat'});
+   if(j.pemantau){mulaiSinkron=false;$('main').inert=false;$('#kunci').hidden=true;window.dispatchEvent(new Event('pn-login-ok'));return window.tampilPemantau(j.ringkasan)}
    if(!Array.isArray(j.barang)||!Number.isInteger(j.rev))throw Error('Respons database tidak valid.');
    if(data.kotor||!amanTarik())return;
    if(!siapData||data.rev!==j.rev||JSON.stringify(data.ttd)!==JSON.stringify(j.ttd)){
@@ -385,5 +386,5 @@ $('#kpin').onkeydown=e=>{if(e.key==='Enter')$('#buka').click()};
 $('#keluar').onclick=async()=>{if(data.kotor)return info('Masih ada data yang belum tersimpan di database.');await fetch(API_URL,{method:'POST',body:JSON.stringify({action:'bmd_logout',pin:sessionStorage.bmd_session})}).catch(()=>{});sessionStorage.removeItem('bmd_session');location.reload()};
 aksesWidget('bmd','#bmd-turnstile',API_URL).then(w=>widgetBmd=w).catch(e=>$('#kmsg').textContent=e.message);
 if(!sessionStorage.bmd_session)$('#kunci').hidden=false;else sinkron();
-</script><script src="https://sdn05tekarang.sch.id/panel.js?v=26"></script>
+</script><script src="https://sdn05tekarang.sch.id/panel.js?v=27"></script>
 </body></html>

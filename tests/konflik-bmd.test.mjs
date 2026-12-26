@@ -1,3 +1,4 @@
+import {audit} from '../worker/kendali.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {DatabaseSync} from 'node:sqlite';
@@ -7,11 +8,11 @@ const source=readFileSync(new URL('../worker/worker.js',import.meta.url),'utf8')
 const start=source.indexOf('const guard =',source.indexOf('async function bmd(b)'));
 const end=source.indexOf('if(!hasil[hasil.length-1]',start);
 assert.ok(start>=0&&end>start);
-const execute=vm.runInNewContext('(async (db,rev,barang,b)=>{'+source.slice(start,end)+'return hasil;})');
+const execute=vm.runInNewContext('(async (db,rev,barang,b)=>{'+source.slice(start,end)+'return hasil;})',{audit,actor:{id:'uji',jenis:'pegawai'},fingerprint:'uji'});
 test('BMD atomic revision guard rejects an entire stale write',async()=>{
  const d=new DatabaseSync(':memory:');
  try{
- d.exec("CREATE TABLE setelan(k TEXT PRIMARY KEY,v TEXT); CREATE TABLE bmd_barang(urut INTEGER PRIMARY KEY,kib TEXT,kode TEXT,nama TEXT,jumlah TEXT,harga TEXT,tanggal TEXT,isi TEXT); INSERT INTO setelan VALUES('bmd_rev','2'); INSERT INTO bmd_barang(isi) VALUES('{\"nama\":\"Awal\"}')");
+ d.exec("CREATE TABLE audit_log(ms,jenis,aktor,scope,aksi,objek,hasil); CREATE TABLE setelan(k TEXT PRIMARY KEY,v TEXT); CREATE TABLE bmd_barang(urut INTEGER PRIMARY KEY,kib TEXT,kode TEXT,nama TEXT,jumlah TEXT,harga TEXT,tanggal TEXT,isi TEXT); INSERT INTO setelan VALUES('bmd_rev','2'); INSERT INTO bmd_barang(isi) VALUES('{\"nama\":\"Awal\"}')");
  const db={prepare(sql){return {bind(...args){return {sql,args}}}},async batch(items){d.exec('BEGIN');try{const r=items.map(x=>({meta:{changes:d.prepare(x.sql).run(...x.args).changes}}));d.exec('COMMIT');return r}catch(e){d.exec('ROLLBACK');throw e}}};
  const awal=[{nama:'Awal'}];
  const a=await execute(db,2,awal,{barang:[{nama:'A'}],ttd:{tempat:'A'}});
