@@ -23,10 +23,10 @@ Daftar ini hanya memuat pekerjaan yang masih terbuka. Bukti pekerjaan selesai di
 
 ## 4. Infrastruktur, kuota dan cadangan
 - [ ] Alihkan konfigurasi root/build tiga Pages lama pada rilis yang sesuai; pastikan versi Worker aktif dan kandidat rollback tetap kompatibel.
-- [ ] Verifikasi CORS pada paket Worker baru dan aktifkan deployment Pages saat rilis; lima proyek, DNS, Turnstile dan validasi domain sudah selesai.
+- [ ] Aktifkan deployment Pages secara terkoordinasi saat rilis; CORS domain resmi telah lulus CI 51983431239.
 - [ ] Verifikasi kuota aktual dan status biaya; API subscriptions saat diperiksa menolak izin billing:read. Paket zona Free Website bukan bukti kuota Worker atau tagihan akun. Jangan menaikkan paket.
 - [ ] Cadangkan D1/R2/Google secara privat dan verifikasi pemulihan terpisah sesuai PANDUAN-CADANGAN.md. Tes sintetis BMD dan kompensasi R2 bukan bukti cadangan produksi.
-- [ ] Verifikasi konfigurasi rollback dan kompatibilitas rilis backend/frontend, termasuk jalur lama.
+- [ ] Tinjau kompatibilitas rollback backend/frontend dan data terkini sebelum rilis; titik rollback dan urutan rilis tercatat di operasional/PANDUAN-RILIS.md, belum diuji di produksi.
 
 ## 5. Gerbang rilis
 - [ ] Selesaikan temuan konkret di atas dan catat bukti penerimaan yang masih kurang. Jangan mengulang CI yang sudah lulus pada kode tak berubah.
