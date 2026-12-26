@@ -4,7 +4,7 @@ export const menu = {
   dokumentasi: 'Dokumentasi',
   pengumuman: 'Pengumuman',
   kalender: 'Kalender',
-  slider: 'Slider',
+  slider: 'Tayangan Foto',
 };
 export function render({ f, field, row, tabel }) {
   const kolom = {
