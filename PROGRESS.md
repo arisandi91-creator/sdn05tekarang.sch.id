@@ -128,3 +128,6 @@ D1 lokal dan Turnstile simulasi. 45 uji Node lulus. Suite lokal meliputi CSS, po
 
 ## PR 9 • Transparansi (3cb0cf4)
 47 uji Node lulus. Chromium lokal dengan CSS hasil build lulus pada 390/768/1024/1366, filter tahun dan pembeda nihil/belum tersedia. API menyimpan versi ringkasan per tahun/sumber dengan audit atomik. Draf tidak menimpa publikasi. Baru kontrak matriks Mutu dan objek BOS, belum pembacaan PDF utuh atau penyimpanan bukti. Sumber sementara BOS Reguler dan BOS Kinerja. Tanpa deployment.
+
+## PR 9 • Pusat kendali (6bff4de)
+node belutmetik/bangun.mjs menghasilkan dist/belutmetik. 48 tes Node dan navigasi delapan menu Chromium lokal lulus. Sesi dihitung tanpa membagikan token. Evaluasi per aplikasi memakai versi dan audit. Notifikasi berasal dari aduan diterima dan tindak lanjut. Pemulihan belum tersedia, status cadangan hanya memeriksa keberadaan entri BMD. Belum deploy.

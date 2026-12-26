@@ -81,3 +81,5 @@ Keputusan terbaru menggantikan rancangan lama yang melibatkan DASI SPJ atau pers
 - PR 9 • Fondasi izin 0/1/2 dan sesi terpisah diuji lokal. Lanjutkan uji browser Pemantau, pemulihan dan verifikasi lintas domain setelah konfigurasi disetujui.
 
 - PR 9 • Halaman Transparansi dan API ringkasan diuji lokal. Lanjutkan impor file, riwayat koreksi, kategori dan cakupan SKM.
+
+- PR 9 • Delapan menu pusat kendali diuji lokal. Perlu pemulihan teruji, ekspor, notifikasi lanjutan dan pemeriksaan infrastruktur setelah akses tersedia.
