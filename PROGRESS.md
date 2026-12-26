@@ -256,3 +256,7 @@ PANDUAN-CADANGAN memuat prosedur inventaris referensi aktif, draf, arsip, klasif
 
 ## Konflik versi Belutmetik–Humas
 Baseline cebbf50: CI 51976292448 lulus syntax dan browser termasuk cetak. Commit 9356ab1–3fb970a menyelaraskan digest baris D1 asli, versi yang ditangkap saat membuka formulir, guard sesi dan pembaruan/penghapusan bersyarat pada berita, pengumuman, kalender dan slider. Jalur admin_update untuk berita/pengumuman/kalender ditolak. Regresi lintas aplikasi ditambahkan pada 1a910c9, c549549 dan f760f0d. Hasil CI commit regresi terakhir masih perlu diverifikasi; audit arsip penghapusan dan konflik saat batch, serta browser draf lama masih terbuka. Tidak ada akses Worker produksi, merge atau perubahan Cloudflare.
+
+
+## Bukti CI konflik dan regresi draf browser
+CI 51978042681 lulus kedua job. CI 51978403667 pada 503276a selesai sukses, termasuk pengarsipan penghapusan, balapan transaksi dan kompensasi media R2 simulasi. Commit c17569c menambah skenario browser Humas yang mempertahankan judul, isi dan versi awal saat konflik; hasil CI baru belum diketahui. Regresi draf Belutmetik dan audit rilis masih terbuka. Tidak ada akses Worker produksi.
