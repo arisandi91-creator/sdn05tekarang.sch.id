@@ -72,6 +72,12 @@ export async function redaksi(db, actor, b, { K, sha, waktu, foto }) {
     return { ok: true, n, rows };
   }
   if (!edit || t === 'survei') return gagal('Izin Pengelola diperlukan.');
+  // Otorisasi ulang dalam pernyataan mutasi yang sama, bukan hanya sebelum batch.
+  const token = await sha('pegawai:' + scope + ':' + b.pin);
+  const guard = actor.superAdmin
+    ? "EXISTS(SELECT 1 FROM super_sesi WHERE token=? AND scope=? AND expires>?)"
+    : "EXISTS(SELECT 1 FROM akun_sesi s JOIN akun_pegawai a ON a.id=s.id AND a.versi=s.versi JOIN master_pegawai p ON p.id=a.id JOIN personel_meta m ON m.id=a.id WHERE s.token=? AND s.scope=? AND s.expires>? AND a.id=? AND a." + scope + "=1 AND UPPER(COALESCE(p.Status_Aktif,'YA'))='YA' AND m.kelompok IN ('pimpinan','guru','tendik'))";
+  const args = () => actor.superAdmin ? [token, scope, Date.now()] : [token, scope, Date.now(), actor.id];
   const d = b.data;
   if (!d || typeof d.id !== 'string' || !/^[-a-zA-Z0-9_]{1,100}$/.test(d.id))
     return gagal('Identitas tidak valid.');
@@ -91,9 +97,9 @@ export async function redaksi(db, actor, b, { K, sha, waktu, foto }) {
             ' WHERE ' +
             Object.keys(old)
               .map((k) => k + ' IS ?')
-              .join(' AND '),
+              .join(' AND ') + ' AND ' + guard,
         )
-        .bind(...Object.values(old)),
+        .bind(...Object.values(old), ...args()),
       db
         .prepare("INSERT INTO versi_data SELECT 'arsip_humas',?,1,?,?,?,? WHERE changes()=1")
         .bind(t + '/' + crypto.randomUUID(), Date.now(), actor.id, JSON.stringify(old), crypto.randomUUID()),
@@ -166,20 +172,20 @@ export async function redaksi(db, actor, b, { K, sha, waktu, foto }) {
             ' WHERE ' +
             Object.keys(old)
               .map((k) => k + ' IS ?')
-              .join(' AND '),
+              .join(' AND ') + ' AND ' + guard,
         )
-        .bind(...values, ...Object.values(old))
+        .bind(...values, ...Object.values(old), ...args())
     : db
         .prepare(
           'INSERT OR IGNORE INTO ' +
             t +
             '(id,' +
             cols.join(',') +
-            ') VALUES (?,' +
+            ') SELECT ?,' +
             cols.map(() => '?').join(',') +
-            ')',
+            ' WHERE ' + guard,
         )
-        .bind(d.id, ...values);
+        .bind(d.id, ...values, ...args());
   const [result] = await db.batch([
     stmt,
     audit(db, actor, scope, (old ? 'ubah_' : 'buat_') + t, d.id, 'berhasil', true),
