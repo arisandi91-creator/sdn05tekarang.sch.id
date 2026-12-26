@@ -126,3 +126,6 @@ Keputusan terbaru menggantikan rancangan lama yang melibatkan DASI SPJ atau pers
 - [x] Tambahkan job browser pada workflow PR dengan dependensi build rilis dan riwayat pembanding cetak.
 - [ ] Verifikasi eksekusi job browser, perbaiki skenario yang gagal, dan ulangi sampai lulus tanpa melemahkan assertion.
 - [ ] Lengkapi audit keamanan, bahasa, dokumen privat, kuota dan cadangan sebelum merge.
+
+- [x] Identifikasi kegagalan instalasi Playwright pada Ubuntu 26.04 dan patok runner browser Ubuntu 24.04 (dfab61b).
+- [ ] Konfirmasi instalasi dan semua skenario browser pada runner baru; gerbang rilis tetap terbuka.
