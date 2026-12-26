@@ -450,7 +450,6 @@
   <link rel="stylesheet" href="panel-ui.css?v=6">
   <style>
     #login [hidden]{display:none!important}
-    #login .pn-form #admin-username,#login .pn-form #admin-otp{width:100%;height:46px;border:1px solid #cbd5e1;border-radius:12px;font:inherit;box-sizing:border-box}
     #login .pn-form label:not([hidden]){display:block;margin:10px 0 4px!important}
     #login.pn-masuk{overflow:auto}
     @media(max-height:690px){#login .pn-form{align-self:start}}
@@ -462,14 +461,10 @@
   <div class="kartu" id="login">
     <div class="pn-label">Akses Internal Sekolah</div>
     <h1>Panel Pengelola SDN 05 Tekarang</h1>
-    <p class="pn-ket">Masukkan kunci akses untuk mengelola website sekolah.</p>
+    <p class="pn-ket">Super Admin — masukkan kata sandi untuk mengelola ekosistem sekolah.</p>
 
-    <label for="admin-username" hidden>Username Super Admin</label>
-    <input id="admin-username" autocomplete="username" placeholder="Username Super Admin" hidden>
-    <label for="pw">Kunci Akses Sekolah</label>
+    <label for="pw">Kata Sandi Super Admin</label>
     <input id="pw" type="password" placeholder="••••••••" autocomplete="current-password">
-    <label for="admin-otp" hidden>Kode autentikator</label>
-    <input id="admin-otp" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6 digit" hidden>
 
     <div id="turnstile-login"></div>
     <button class="btn" id="masuk">Buka Aplikasi →</button>
@@ -1767,16 +1762,9 @@ function olahDapodik(sheets){
     async function muatPersonel(){try{const r=await adminApi('admin_personel_list',{password:getPassword()});pRows=r.data;renderPersonel();}catch(e){$('p-pesan').textContent=e.message;}}
     $('p-form').onsubmit=async e=>{e.preventDefault();const btn=e.target.querySelector('[type=submit]');btn.disabled=true;try{const data=Object.fromEntries(pFields.map(k=>[k,$('p-'+k).value]));Object.assign(data,{id:$('p-id').value,aktif:$('p-aktif').checked,publik:$('p-publik').checked,fotoBaru:$('p-foto').files[0]?await optimasiSlider($('p-foto').files[0]):''});await adminApi('admin_personel_simpan',{password:getPassword(),data});tutupPersonel();await muatPersonel();$('p-pesan').textContent='Tersimpan.';}catch(e){$('p-pesan').textContent=e.message;}finally{btn.disabled=false;}};
     $('p-terbit').onclick=async()=>{if(!confirm('Gunakan data personel dinamis di portal?'))return;try{await adminApi('admin_personel_aktifkan',{password:getPassword()});$('p-pesan').textContent='Data dinamis aktif.';}catch(e){$('p-pesan').textContent=e.message;}};
-    function tampilFaktor(){
-      for(const key of ['admin-username','admin-otp']){
-        $(key).hidden=false;
-        document.querySelector('label[for="'+key+'"]').hidden=false;
-      }
-    }
     let widgetLogin;
     async function siapkanTurnstile() {
       const config = await (await fetch(WEB_APP_URL + '?action=turnstile_config')).json();
-      if(config.faktorAdmin)tampilFaktor();
       if (!config.sitekey) throw new Error('Konfigurasi keamanan belum tersedia.');
       await new Promise((resolve, reject) => {
         const script = document.createElement('script');
@@ -1816,8 +1804,7 @@ function olahDapodik(sheets){
     };
     const verifikasi=sessionStorage.getItem('pn_verifikasi');
     if(verifikasi || location.hostname==='belutmetik.sdn05tekarang.sch.id' || document.body.hasAttribute('data-pusat')){
-      tampilFaktor();
-      if(verifikasi){sessionStorage.removeItem('sdn05_admin_session');$('pl').textContent='Verifikasi ulang untuk berpindah aplikasi.';}
+      if(verifikasi){sessionStorage.removeItem('sdn05_admin_session');$('pl').textContent='Super Admin — konfirmasi kata sandi untuk berpindah aplikasi.';}
     }
     $('masuk').onclick = async () => {
       const pw = $('pw').value.trim();
@@ -1833,8 +1820,8 @@ function olahDapodik(sheets){
       $('masuk').textContent = 'Memeriksa...';
 
       try {
-        const hasilLogin = await adminApi('admin_login', { password: pw, username:$('admin-username').value, otp:$('admin-otp').value, verifikasi, turnstile: widgetLogin === undefined ? '' : turnstile.getResponse(widgetLogin) });
-        $('pw').value=$('admin-otp').value='';
+        const hasilLogin = await adminApi('admin_login', { password: pw, verifikasi, turnstile: widgetLogin === undefined ? '' : turnstile.getResponse(widgetLogin) });
+        $('pw').value='';
         if(hasilLogin.kode&&hasilLogin.url){
           sessionStorage.removeItem('pn_verifikasi');
           location.replace(hasilLogin.url+'#tukar='+hasilLogin.kode);return;

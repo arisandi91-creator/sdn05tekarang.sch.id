@@ -3,14 +3,13 @@ import {info,kirim,rekap} from './skm.mjs';
 import {redaksi} from './redaksi.mjs';
 import {pusat} from './pusat.mjs';
 import {laporan,publik} from './laporan.mjs';
-import {schema,permissions,labels,audit,admin,adminOrigin,logs,faktor,pindahAdmin,terbitAdmin,ambilAdmin} from './kendali.mjs';
+import {schema,permissions,labels,audit,admin,adminOrigin,logs,pindahAdmin,terbitAdmin,ambilAdmin} from './kendali.mjs';
 const kesiapanDB = new WeakMap();
 export default {fetch(req,env){return aplikasi(env).fetch(req,env)}};
 function aplikasi(env){
 const db=env.DB;
-const mfa=!!(env.ADMIN_USERNAME&&env.ADMIN_TOTP_SECRET);
 const tujuanURL=k=>k==='admin'?adminOrigin+'/':aplikasiTerpercaya[roleScope(k)]+(k==='layanan'?'petugas.html':'');
-const opsiSuper=()=>mfa?['admin',...Object.keys(scopePegawai)].map(k=>({kode:k==='admin'?k:roleScope(k),nama:k==='admin'?'Belutmetik':k==='esurat'?'Surat':k.toUpperCase(),url:tujuanURL(k)})):[];
+const opsiSuper=()=>['admin',...Object.keys(scopePegawai)].map(k=>({kode:k==='admin'?k:roleScope(k),nama:k==='admin'?'Belutmetik':k==='esurat'?'Surat':k.toUpperCase(),url:tujuanURL(k)}));
 const K = {
   buku_tamu: 'nama nip jabatan asal permasalahan saran tanda_tangan keterangan',
   btk: 'nama nip jabatan asal maksud temuan tindak_lanjut tanda_tangan keterangan',
@@ -130,7 +129,7 @@ async function akunPribadi(token,scope){
  if(!roleScope(scope)||typeof token!=='string'||!/^[a-f0-9]{64}$/.test(token))return null;
  const role=roleScope(scope);
  const digest=await sha('pegawai:'+scope+':'+token);
- if(mfa&&(await semua('SELECT 1 FROM super_sesi WHERE token=? AND scope=? AND expires>?',digest,scope,Date.now())).length)
+ if((await semua('SELECT 1 FROM super_sesi WHERE token=? AND scope=? AND expires>?',digest,scope,Date.now())).length)
    return {...admin,superAdmin:true,[role]:1,personel:{nama:'Super Admin'}};
  const a=(await semua("SELECT a.* FROM akun_sesi s JOIN akun_pegawai a ON a.id=s.id AND a.versi=s.versi WHERE s.token=? AND s.scope=? AND s.expires>? AND a."+role+" IN (1,2)",await sha('pegawai:'+scope+':'+token),scope,Date.now()))[0];
  if(!a)return null;
@@ -750,7 +749,7 @@ return {
         return new Response(obj.body,{headers:{'Content-Type':obj.httpMetadata.contentType,'Cache-Control':'public, max-age=86400','X-Content-Type-Options':'nosniff'}});
       }
       const u = new URL(req.url), q = Object.fromEntries(u.searchParams);
-      if (req.method === 'GET' && q.action === 'turnstile_config') return out({ ok: true, sitekey: e.TURNSTILE_SITEKEY || '', faktorAdmin:mfa });
+      if (req.method === 'GET' && q.action === 'turnstile_config') return out({ ok: true, sitekey: e.TURNSTILE_SITEKEY || '', faktorAdmin:false });
       await pastikanStruktur(e.DB);
       if(req.method==='GET'&&q.action==='transparansi'){
         const [reports,surveys]=await Promise.all([publik(db),info(e)]);
@@ -771,7 +770,7 @@ return {
         if(['laporan_baca','laporan_simpan','laporan_riwayat','laporan_pulihkan'].includes(a))return out(await laporan(db,await akunPribadi(b.pin,b.scope),b));
         if(a==='super_tukar'){
           const scope=b.scope;
-          if(!mfa||(!roleScope(scope)&&scope!=='admin')||origin!==new URL(tujuanURL(scope)).origin||!/^([a-f0-9]{64})$/.test(b.kode))return out(gagal('Tujuan tidak valid.'));
+          if((!roleScope(scope)&&scope!=='admin')||origin!==new URL(tujuanURL(scope)).origin||!/^([a-f0-9]{64})$/.test(b.kode))return out(gagal('Tujuan tidak valid.'));
           const token=hex(crypto.getRandomValues(new Uint8Array(32)));
           const digest=await sha(scope==='admin'?token:'pegawai:'+scope+':'+token);
           const ok=await ambilAdmin(db,scope,await sha('tukar:'+b.kode),digest);
@@ -779,7 +778,7 @@ return {
         }
         if(a==='akun_pindah'){
           const scope=b.scope,tujuan=b.tujuan;
-          if(mfa&&scope!==tujuan&&(tujuan==='admin'||roleScope(tujuan))&&(scope==='admin'||roleScope(scope))){
+          if(scope!==tujuan&&(tujuan==='admin'||roleScope(tujuan))&&(scope==='admin'||roleScope(scope))){
             const kode=hex(crypto.getRandomValues(new Uint8Array(32)));
             const digest=await sha(scope==='admin'?b.pin:'pegawai:'+scope+':'+b.pin);
             if(scope==='admin'||(await akunPribadi(b.pin,scope))?.superAdmin){
@@ -894,6 +893,7 @@ return {
           const attempt = (await semua('INSERT INTO admin_attempts (ip, count, expires) VALUES (?, 1, ?) ON CONFLICT(ip) DO UPDATE SET count = CASE WHEN expires <= ? THEN 1 ELSE count + 1 END, expires = CASE WHEN expires <= ? THEN excluded.expires ELSE expires END WHERE expires <= ? OR count < 5 RETURNING count', ip, now + 900000, now, now, now))[0];
           if (!attempt) return out(gagal('Terlalu banyak percobaan. Coba kembali dalam 15 menit.'));
           if(resetKeyAktif(e.ADMIN_RESET_KEY)&&b.password===e.ADMIN_RESET_KEY){
+            if(b.verifikasi)return out(gagal('Pemulihan tidak dapat digunakan untuk pindah aplikasi.'));
             let token;try{token=await resetAdminMulai(e.DB,e.ADMIN_RESET_KEY,b.password,ip);}catch{return out(gagal('Kunci pemulihan tidak tersedia. Buat kunci baru.'));}
             if(!token)return out(gagal('Kunci pemulihan tidak tersedia. Buat kunci baru.'));
             return out({ok:true,reset_required:true,reset_token:token});
@@ -902,10 +902,8 @@ return {
           if (!await cekSandi(b.password)) return out(gagal('Kunci akses salah.'));
           const stored = await setelan('pw');
           if(before!==stored)return out(gagal('Kata sandi berubah. Masuk kembali.'));
-          if((e.ADMIN_USERNAME||e.ADMIN_TOTP_SECRET||b.verifikasi||origin===adminOrigin)&&!await faktor(e,b,db))
-            return out(gagal('Verifikasi administrator diperlukan.'));
           if(b.verifikasi){
-            if(origin!==adminOrigin||check.hostname!==new URL(adminOrigin).hostname)return out(gagal('Asal verifikasi tidak valid.'));
+            if(origin!==adminOrigin||check.hostname!==new URL(adminOrigin).hostname||typeof b.verifikasi!=='string'||!/^[a-f0-9]{64}$/.test(b.verifikasi))return out(gagal('Asal atau kode verifikasi tidak valid.'));
             const kode=hex(crypto.getRandomValues(new Uint8Array(32)));
             const target=await terbitAdmin(db,await sha('verifikasi:'+b.verifikasi),await sha('tukar:'+kode),stored);
             if(!target)return out(gagal('Permintaan pindah berakhir.'));

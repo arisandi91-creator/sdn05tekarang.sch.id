@@ -19,7 +19,6 @@ test('enam aplikasi memakai akun pegawai dan profil bersama', async (t) => {
   assert.equal(sql.prepare('SELECT count(*) n FROM akun_sesi').get().n, 1);
 });
 
-import { createHmac } from 'node:crypto';
 import { adminOrigin, permissions } from '../worker/kendali.mjs';
 test('izin lama tetap berlaku dan Pemantau tidak menjadi Pengelola lewat checkbox lama', () => {
   assert.deepEqual(permissions({ surat: true }, { surat: 2, bmd: 1 }, ['surat', 'bmd', 'humas']), {
@@ -63,22 +62,14 @@ test('Super Admin berpindah melalui verifikasi ulang tanpa memakai akun pegawai'
   const { env, sql, call, verify, scopes } = await sekolah(t);
   t.mock.timers.enable({ apis: ['Date'], now: Date.UTC(2026, 2, 1) });
   env.ADMIN_KEY = crypto.randomUUID();
-  env.ADMIN_USERNAME = 'admin-uji';
-  env.ADMIN_TOTP_SECRET = 'A'.repeat(32);
   const login = async (verifikasi) => {
     t.mock.timers.tick(30000);
-    const counter = Buffer.alloc(8);
-    counter.writeBigUInt64BE(BigInt(Math.floor(Date.now() / 30000)));
-    const bytes = createHmac('sha1', Buffer.alloc(20)).update(counter).digest();
-    const otp = String((bytes.readUInt32BE(bytes[19] & 15) & 0x7fffffff) % 1000000).padStart(6, '0');
     verify('belutmetik', 'admin_login');
     const result = await call(
       {
         action: 'admin_login',
         password: env.ADMIN_KEY,
-        username: env.ADMIN_USERNAME,
         turnstile: 'uji',
-        otp,
         verifikasi,
       },
       adminOrigin,
@@ -86,12 +77,21 @@ test('Super Admin berpindah melalui verifikasi ulang tanpa memakai akun pegawai'
     assert.equal(result.ok, true, result.error);
     return result;
   };
+  const other = (await login()).token;
   let scope = 'admin',
     pin = (await login()).token;
+  assert.equal((await call({action:'akun_profil',scope:'admin',pin})).profil.aplikasi.length,7);
+  const pegawai = await (async()=>{verify('bmd','bmd_login');return call({action:'bmd_login',username:'superadmin',pin:env.ADMIN_KEY,turnstile:'uji'});})();
+  assert.equal(pegawai.ok,false);
   for (const tujuan of [...scopes, 'admin']) {
     const transfer = await call({ action: 'akun_pindah', scope, pin, tujuan });
     assert.equal(transfer.ok, true, transfer.error);
+    assert.equal((await call({action:'akun_profil',scope,pin})).ok,false);
+    verify('belutmetik','admin_login');
+    const invalid = await call({action:'admin_login',password:'salah',turnstile:'uji',verifikasi:transfer.kode},adminOrigin);
+    assert.equal(invalid.ok,false);
     const exchange = await login(transfer.kode);
+    assert.equal((await call({action:'admin_login',password:env.ADMIN_KEY,turnstile:'uji',verifikasi:transfer.kode},adminOrigin)).ok,false);
     const request = { action: 'super_tukar', scope: tujuan, kode: exchange.kode };
     const origin = new URL(exchange.url).origin;
     const session = await call(request, origin);
@@ -104,4 +104,10 @@ test('Super Admin berpindah melalui verifikasi ulang tanpa memakai akun pegawai'
     assert.equal((await call({ action: 'admin_log', password: pin })).ok, scope === 'admin');
   }
   assert.equal(sql.prepare('SELECT count(*) n FROM akun_pegawai').get().n, 1);
+  assert.equal((await call({action:'akun_profil',scope:'admin',pin:other})).ok,true);
+  const expired = await call({action:'akun_pindah',scope:'admin',pin,tujuan:'bos'});
+  assert.equal(expired.ok,true);
+  t.mock.timers.tick(300001);
+  verify('belutmetik','admin_login');
+  assert.equal((await call({action:'admin_login',password:env.ADMIN_KEY,turnstile:'uji',verifikasi:expired.kode},adminOrigin)).ok,false);
 });

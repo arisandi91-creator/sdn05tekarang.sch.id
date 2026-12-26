@@ -61,10 +61,9 @@ with sync_playwright() as p:
             for tujuan,label in [(bos,"BOS"),(admin,"Belutmetik")]:
                 page.locator(".pn-pindah summary").click()
                 page.locator(".pn-pindah-menu a",has_text=label).click()
-                expect(page.locator("#admin-otp")).to_be_visible()
+                expect(page.locator("#pw")).to_be_visible()
+                expect(page.locator("#admin-username,#admin-otp")).to_have_count(0)
                 page.wait_for_function("sessionStorage.pn_verifikasi && !location.hash && window.turnstile")
-                page.fill("#admin-username","uji")
-                page.fill("#admin-otp","123456")
                 page.fill("#pw","contoh-sintetis")
                 page.click("#masuk")
                 page.wait_for_url(tujuan)

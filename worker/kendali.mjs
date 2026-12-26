@@ -22,7 +22,6 @@ export const schema = [
   'CREATE INDEX IF NOT EXISTS audit_aktor ON audit_log(aktor,ms)',
   'CREATE TABLE IF NOT EXISTS super_sesi(token TEXT PRIMARY KEY,scope TEXT NOT NULL,expires INTEGER NOT NULL)',
   'CREATE TABLE IF NOT EXISTS super_pindah(kode TEXT PRIMARY KEY,asal TEXT NOT NULL,tujuan TEXT NOT NULL,fase TEXT NOT NULL,expires INTEGER NOT NULL)',
-  'CREATE TABLE IF NOT EXISTS admin_faktor(id INTEGER PRIMARY KEY CHECK(id=1),langkah INTEGER NOT NULL)',
   'CREATE TABLE IF NOT EXISTS versi_data(scope TEXT NOT NULL, objek TEXT NOT NULL, versi INTEGER NOT NULL, ms INTEGER NOT NULL, aktor TEXT NOT NULL, isi TEXT NOT NULL, permintaan TEXT NOT NULL, PRIMARY KEY(scope,objek,versi), UNIQUE(scope,permintaan))',
   'CREATE TABLE IF NOT EXISTS respons_skm(id TEXT PRIMARY KEY, ms INTEGER NOT NULL, periode TEXT NOT NULL, layanan INTEGER NOT NULL, nilai TEXT NOT NULL, saran TEXT NOT NULL, perangkat TEXT NOT NULL)',
   'CREATE INDEX IF NOT EXISTS skm_periode ON respons_skm(periode)',
@@ -77,35 +76,6 @@ export async function logs(db, b) {
   ).results;
 }
 
-// RFC 6238, HMAC-SHA1, interval 30 detik. Kunci dalam Base32, hanya di binding Worker.
-export async function faktor(env, b, db) {
-  if (
-    !env.ADMIN_TOTP_SECRET ||
-    !env.ADMIN_USERNAME ||
-    b.username !== env.ADMIN_USERNAME ||
-    !/^\d{6}$/.test(b.otp)
-  )
-    return false;
-  const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
-  const chars = env.ADMIN_TOTP_SECRET.toUpperCase().replace(/=+$/, '');
-  if (!/^[A-Z2-7]{32,}$/.test(chars)) return false;
-  const bits = [...chars].map((c) => alphabet.indexOf(c).toString(2).padStart(5, '0')).join('');
-  const raw = Uint8Array.from(bits.match(/.{8}/g), (s) => parseInt(s, 2));
-  const key = await crypto.subtle.importKey('raw', raw, { name: 'HMAC', hash: 'SHA-1' }, false, ['sign']);
-  const step = Math.floor(Date.now() / 30000);
-  const counter = new DataView(new ArrayBuffer(8));
-  counter.setBigUint64(0, BigInt(step));
-  const sig = new DataView(await crypto.subtle.sign('HMAC', key, counter));
-  const expected = String((sig.getUint32(sig.getUint8(19) & 15) & 0x7fffffff) % 1000000).padStart(6, '0');
-  if (expected !== b.otp) return false;
-  const used = await db
-    .prepare(
-      'INSERT INTO admin_faktor VALUES(1,?) ON CONFLICT(id) DO UPDATE SET langkah=excluded.langkah WHERE langkah<excluded.langkah',
-    )
-    .bind(step)
-    .run();
-  return used.meta.changes === 1;
-}
 export async function pindahAdmin(db, asal, tujuan, digest, hash) {
   const table = asal === 'admin' ? 'admin_sessions' : 'super_sesi';
   const guard = asal === 'admin' ? '' : ' AND scope=?';
