@@ -163,3 +163,6 @@ Keputusan terbaru menggantikan rancangan lama yang melibatkan DASI SPJ atau pers
 - [x] Terapkan versi data bersama, guard sesi dan mutasi bersyarat pada Berita, Pengumuman, Kalender dan Slider di Belutmetik dan Humas.
 - [x] Tambah regresi simpan/hapus lintas aplikasi dan penolakan jalur alternatif (f760f0d).
 - [ ] Verifikasi CI terbaru, balapan tepat sebelum batch, draf browser saat konflik dan kesetaraan arsip penghapusan; jangan merge sebelum semua gerbang rilis terpenuhi.
+
+- [x] CI 51978403667 lulus pada 503276a: arsip penghapusan, balapan simpan/hapus dan kompensasi R2 simulasi.
+- [ ] Verifikasi regresi draf browser Humas c17569c dan tambahkan pemeriksaan Belutmetik; verifikasi konfigurasi dan kuota sebelum rilis.
