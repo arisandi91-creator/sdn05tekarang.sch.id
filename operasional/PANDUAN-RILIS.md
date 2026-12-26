@@ -5,7 +5,7 @@ Panduan operasional, bukan persetujuan atau bukti deployment. Ikuti AGENTS.md, S
 ## Gerbang wajib
 - HEAD kandidat dan CI final sukses; tinjau diff PR #9, audit fitur/keamanan/bahasa yang masih terbuka.
 - Kuota Worker aktual aman; jangan mengakses endpoint produksi sebelum 27 Desember 2026 pukul 07.00 WIB. Tidak menaikkan paket.
-- Cadangan D1 dan Google privat serta uji pemulihan terpisah; inventaris R2 terbaru dan rekonsiliasi referensi. Bookmark bukan pengganti cadangan independen.
+- Pastikan titik pemulihan D1 masih berlaku, inventaris R2 terbaru dan dokumen Google asli tersedia. Sesuai keputusan pemilik 27 Desember 2026, cadangan independen dan uji pemulihan terpisah dijadwalkan setelah rilis; risiko residual tetap ada.
 - Persetujuan rilis pemilik. Jangan menyimpan secret, token, dokumen sekolah atau dump SQL ke Git.
 
 ## Artefak kandidat
