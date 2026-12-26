@@ -2,6 +2,10 @@
 # Bangun delapan proyek Pages tanpa mengakses Worker/D1 produksi.
 set -euo pipefail
 cd "$(dirname "$0")/.."
+# Bersihkan hanya output yang dikelola build ini agar artefak lama tidak ikut dirilis.
+for app in web surat bmd belutmetik humas bos mutu layanan worker; do
+  rm -rf -- "dist/$app"
+done
 alat=$(mktemp -d)
 trap 'rm -rf -- "$alat"' EXIT
 npm install --prefix "$alat" --ignore-scripts --no-audit --no-fund --omit=optional --save-exact jszip@3.10.1 pdfjs-dist@6.5.438
