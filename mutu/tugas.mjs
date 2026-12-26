@@ -31,7 +31,7 @@ export async function render({ area, status, edit, call, el, field, ulang }) {
     const preview = el(
       f,
       'article',
-      'Pilih file untuk meninjau enam indikator utama. File tetap di perangkat.',
+      'Pilih berkas untuk meninjau enam indikator utama. Berkas tetap di perangkat.',
     );
     const konfirmasi = field(f, 'Saya telah memeriksa identitas dan tahun rapor', 'konfirmasi', 'checkbox');
     const terbit = field(f, 'Terbitkan ringkasan di portal', 'terbit', 'checkbox');
