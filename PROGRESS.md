@@ -91,3 +91,9 @@ Pemilik mengonfirmasi bahwa login dan pindah antar aplikasi berhasil pada alur y
 ## Panduan operator — 5fcb56b
 - PANDUAN.md mencakup akses pegawai, rujukan pemulihan admin, pengecekan Surat, cadangan dan konflik BMD, tema serta rollback. Nama tombol dicocokkan dengan antarmuka. Tidak dilakukan pemulihan atau rollback nyata.
 - Periksa hasil PR dan metadata Pages setelah penggabungan. Pengujian Google Docs dan PDF Surat asli, kuota Worker serta integrasi produksi masih terpisah.
+
+## Kalender dan pengumuman — da13aee
+- Beranda dan kalender mengikuti tanggal Asia/Pontianak. Tombol Hari Ini memperbarui tanggal. Kalender membedakan pemuatan, kegagalan dan agenda kosong. Navigasi bulan mempertahankan pesan gagal sampai pengguna mencoba lagi.
+- Pengumuman memakai tanggal WIB, menerima tautan ID numerik dan tidak menggunakan cache hari sebelumnya pada permintaan setelah tengah malam.
+- Simulasi Chromium 390 px di UTC dan UTC+14 lulus untuk agenda lintas tahun, kegagalan jaringan, pemulihan manual, bulan kosong, batas dan navigasi pengumuman. Masing-masing dua permintaan kalender termasuk satu kegagalan dan satu permintaan pengumuman. Seluruh tests/semua.sh lulus dengan 23 tes Node. Peringatan data Browserslist lama.
+- Belum deploy pada tahap ini. Penyebab gangguan kalender produksi belum diketahui. Pemeriksaan produksi tetap menunggu waktu dan kuota sesuai AGENTS.md.

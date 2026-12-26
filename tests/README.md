@@ -52,3 +52,7 @@ Skrip melanjutkan pemeriksaan lain bila satu langkah gagal dan keluar dengan kod
 `python3 -B tests/simpan.py` menguji tanggal sekolah pada awal tahun WIB serta enam simulasi penyimpanan surat masuk dan arsip. Setiap simulasi mengirim dua event berurutan dan memeriksa jumlah permintaan, isi formulir, notifikasi dan pemuatan ulang.
 
 Tes Node `simpan-bmd.test.mjs` menjalankan fungsi penyimpanan BMD dengan API tiruan. Skenario mencakup dua perubahan berurutan, konflik, koneksi gagal, revisi tidak bertambah dan respons tanpa revisi.
+
+## Kalender dan pengumuman
+
+Jalankan `python3 -B tests/kalender.py` untuk simulasi ponsel di UTC dan UTC+14. Tes memakai waktu tetap 1 Januari 2027 pukul 00.15 WIB, memutus permintaan kalender pertama dan memeriksa pemulihan manual, agenda lintas tahun, bulan kosong serta navigasi pengumuman. Pengujian Node juga memeriksa cache saat tengah malam WIB.

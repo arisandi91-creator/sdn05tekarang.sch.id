@@ -27,8 +27,8 @@
   <link rel="stylesheet" href="tailwind-beranda.css">
   <link rel="stylesheet" href="tema.css?v=10">
 
-  <script src="data-sekolah.js?v=7" defer></script>
-  <script src="layout.js?v=9" defer></script>
+  <script src="data-sekolah.js?v=8" defer></script>
+  <script src="layout.js?v=10" defer></script>
   <script src="app.js?v=5" defer></script>
 
   <style>
@@ -499,7 +499,7 @@ body[data-halaman="beranda"] #beranda-visi{font-family:var(--font-tema);font-siz
         'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
         'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
       ];
-      const kini = new Date();
+      const kini = window.hariIniSekolah();
       const tglNoon = new Date(kini.getFullYear(), kini.getMonth(), kini.getDate(), 12, 0, 0);
 
       const elMasehi = document.getElementById('beranda-tgl-masehi');
@@ -544,7 +544,7 @@ body[data-halaman="beranda"] #beranda-visi{font-family:var(--font-tema);font-siz
         const res = await ambilKalenderPendidikan(false);
         perbaruiTanggalHariIniBeranda(res.koreksi_hijriah || 0);
 
-        const kini = new Date();
+        const kini = window.hariIniSekolah();
         const hariIniISO = kini.getFullYear() + '-' + pad2(kini.getMonth() + 1) + '-' + pad2(kini.getDate());
         const tglHariIniUTC = Date.UTC(kini.getFullYear(), kini.getMonth(), kini.getDate());
 

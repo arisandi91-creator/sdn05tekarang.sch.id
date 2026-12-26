@@ -35,7 +35,8 @@ Target pemilik: menuntaskan proyek dalam satu bulan masa langganan. Tanggal akhi
 - [x] Uji antrean penyimpanan BMD, konflik, respons revisi dan koneksi gagal dengan API tiruan.
 - [ ] BMD: login, ringkasan, kode aset, barang, penyimpanan, konflik revisi, sinkron/offline, ekspor/cetak dan stiker.
 - [ ] Periksa semua halaman aktual yang ditemukan dari tree; daftar di atas bukan batas inventaris. Catat masalah, perbaiki dan uji.
-- [ ] Investigasi kalender jika dapat diuji tanpa beban produksi berlebihan.
+- [x] Investigasi kalender lokal dengan data tiruan dan kegagalan jaringan.
+- [ ] Periksa kalender produksi setelah kuota aman.
 
 ## P2 — Penyelesaian dan serah terima
 - [x] Dokumentasi sederhana untuk admin, pengaturan akun, pemulihan sandi, perubahan tema, backup dan rollback.
