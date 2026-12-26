@@ -74,3 +74,20 @@ Basis kode sebelum dokumen serah terima: main `88599fe53425be210a5f312cec541a311
 - Node 22.24.0, 33 skrip dan 17 tes lulus tanpa dilewati. Build CSS portal dan Surat lulus, CSS Surat identik. Peringatan data Browserslist lama. Skrip validasi sintaks Worker dan Belutmetik juga lulus.
 - Chromium lokal lulus untuk beranda dan layar awal Surat pada tiga lebar, 7 pencarian, 3 respons penerbitan tiruan, KIR dan stiker termasuk 60 barang, serta ekspor KIB tiga periode.
 - Pada 26 Desember 2026 batas waktu produksi belum berlalu. Belum ada akses metrik kuota Worker. Periksa kuota mulai 27 Desember 2026 pukul 07.00 WIB sebelum pengujian nyata. Google Docs dan PDF Surat asli belum diuji.
+
+## Uji langsung oleh pemilik
+Pemilik mengonfirmasi bahwa login dan pindah antar aplikasi berhasil pada alur yang dicoba. Pasangan aplikasi dan arah perpindahan belum dirinci. Hasil ini belum mencakup logout, sesi kedaluwarsa atau gangguan jaringan. Tidak ada perubahan kode atau pengujian produksi tambahan oleh Codex.
+
+## Penyimpanan Surat — 5c89961
+- Simulasi 1 Januari 2027 pukul 00.15 WIB sebelumnya menampilkan 31 Desember 2026. Tanggal awal dan sesudah simpan kini memakai Asia/Pontianak. Tahun arsip mengikuti tanggal sekolah.
+- Enam simulasi Chromium untuk surat masuk dan arsip lulus. Pengiriman berulang hanya memicu satu permintaan selama proses. Respons gagal dan konfirmasi tanpa nomor mempertahankan isian. Konfirmasi lengkap mengosongkan isian dan menyegarkan daftar.
+- Pengujian memakai API tiruan. Belum deploy pada tahap ini. Berikutnya uji antrean BMD.
+
+## Antrean BMD — 8b45274
+- Dua kasus gagal sebelum perbaikan. Permintaan susulan saat proses simpan berlangsung tertunda sampai siklus berikutnya dan respons dengan revisi sama dianggap tersimpan. Kini antrean menunggu kenaikan satu revisi sesuai kontrak Worker sebelum mengirim susulan.
+- Lima tes penyimpanan BMD lulus, termasuk konflik, kegagalan koneksi dan revisi kosong. Seluruh tests/semua.sh lulus dengan 22 tes Node, build CSS, simulasi Chromium, PDF dan Excel. Data Browserslist lama menghasilkan peringatan.
+- Belum deploy pada tahap ini. Uji dengan D1 produksi tidak dilakukan. Berikutnya lengkapi panduan operator.
+
+## Panduan operator — 5fcb56b
+- PANDUAN.md mencakup akses pegawai, rujukan pemulihan admin, pengecekan Surat, cadangan dan konflik BMD, tema serta rollback. Nama tombol dicocokkan dengan antarmuka. Tidak dilakukan pemulihan atau rollback nyata.
+- Periksa hasil PR dan metadata Pages setelah penggabungan. Pengujian Google Docs dan PDF Surat asli, kuota Worker serta integrasi produksi masih terpisah.

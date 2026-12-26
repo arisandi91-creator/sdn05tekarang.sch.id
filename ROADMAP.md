@@ -11,6 +11,7 @@ Target pemilik: menuntaskan proyek dalam satu bulan masa langganan. Tanggal akhi
 - [x] Uji lokal jumlah permintaan beranda dan hilangkan POST otomatis kalender setelah GET gagal.
 - [x] Simulasikan pembatasan baca BMD, keputusan penjaga e-Rapor dan cache berita terpisah.
 - [ ] Audit sumber request dan penghematan kuota; jangan naik paket. Ukur sebelum/sesudah jika data tersedia.
+- [x] Pemilik berhasil login dan berpindah antar aplikasi pada alur yang dicoba.
 - [ ] Uji browser produksi terbatas setelah kuota aman. Jangan reset sandi nyata tanpa izin pemilik.
 
 ## P1 — Tema dan pengalaman pengguna
@@ -28,14 +29,16 @@ Target pemilik: menuntaskan proyek dalam satu bulan masa langganan. Tanggal akhi
 - [ ] Portal publik: beranda, profil/personel, berita, pengumuman, kalender, kontak, layanan, daftar aplikasi, gambar dan tautan.
 - [ ] Belutmetik: pengelolaan konten, slider, pegawai/Dapodik, akun dan hak akses, pengumuman, kalender, daftar aplikasi, e-rapor dan layanan.
 - [x] Simulasi pencarian agenda masuk, keluar, arsip serta respons sukses, gagal dan tidak lengkap untuk undangan.
+- [x] Uji pergantian tahun WIB serta penyimpanan surat masuk dan arsip saat respons gagal, tidak lengkap dan sukses.
 - [ ] Surat: login, data awal, agenda masuk/keluar, generator, arsip, verifikasi QR publik, pengaturan dan cetak.
 - [x] Ekspor Excel KIB B dan E untuk tiga periode dengan simulasi perubahan pilihan saat proses berjalan.
+- [x] Uji antrean penyimpanan BMD, konflik, respons revisi dan koneksi gagal dengan API tiruan.
 - [ ] BMD: login, ringkasan, kode aset, barang, penyimpanan, konflik revisi, sinkron/offline, ekspor/cetak dan stiker.
 - [ ] Periksa semua halaman aktual yang ditemukan dari tree; daftar di atas bukan batas inventaris. Catat masalah, perbaiki dan uji.
 - [ ] Investigasi kalender jika dapat diuji tanpa beban produksi berlebihan.
 
 ## P2 — Penyelesaian dan serah terima
-- [ ] Dokumentasi sederhana untuk admin, pengaturan akun, pemulihan sandi, perubahan tema, backup dan rollback.
+- [x] Dokumentasi sederhana untuk admin, pengaturan akun, pemulihan sandi, perubahan tema, backup dan rollback.
 - [x] Tambahkan panduan tes lokal dan pemeriksaan sintaks serta regresi Node pada workflow PR.
 - [x] Gabungkan pemeriksaan Node, build CSS, Chromium, PDF BMD dan Excel dalam tests/semua.sh serta jalankan semuanya.
 - [ ] Rapikan instruksi build/test dan tambah validasi otomatis yang relevan tanpa memperkenalkan biaya atau dependensi besar.
