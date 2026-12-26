@@ -259,5 +259,28 @@ test('konflik dua aplikasi pada pengumuman, kalender, dan slider',async t=>{
     const baru=(await call(baca)).data.find(x=>x.id===id);
     assert.equal((await call({action:hapus,password,id,versi:baru.versi})).ok,true,tabel);
     assert.equal(sql.prepare('SELECT count(*) n FROM '+tabel+' WHERE id=?').get(id).n,0,tabel);
+    const arsip=sql.prepare("SELECT isi FROM versi_data WHERE scope='arsip_humas'").all().map(x=>JSON.parse(x.isi));
+    assert.equal(arsip.filter(x=>x.id===id).length,1,tabel);
+    assert.equal(arsip.find(x=>x.id===id).judul,'Belutmetik',tabel);
   }
+});
+
+
+test('perubahan tepat sebelum batch penghapusan Belutmetik tidak menghasilkan arsip palsu',async t=>{
+  const {call,verify,env,sql}=await sekolah(t);
+  env.ADMIN_KEY=crypto.randomUUID();verify('sdn05','admin_login');
+  const {token:password}=await call({action:'admin_login',password:env.ADMIN_KEY,turnstile:'uji'});
+  assert.ok(password);
+  sql.exec("INSERT INTO berita(id,judul,isi,status) VALUES('balapan-hapus','Awal','Isi','Draf')");
+  const {data:[row]}=await call({action:'admin_list',password,tabel:'berita'});
+  const batch=env.DB.batch.bind(env.DB);
+  env.DB.batch=async stmts=>{
+    env.DB.batch=batch;
+    sql.exec("UPDATE berita SET judul='Perubahan lain' WHERE id='balapan-hapus'");
+    return batch(stmts);
+  };
+  const hasil=await call({action:'admin_hapus_berita',password,id:row.id,versi:row.versi});
+  assert.equal(hasil.kode,'KONFLIK_VERSI');
+  assert.equal(sql.prepare("SELECT judul FROM berita WHERE id='balapan-hapus'").get().judul,'Perubahan lain');
+  assert.equal(sql.prepare("SELECT count(*) n FROM versi_data WHERE scope='arsip_humas'").get().n,0);
 });
