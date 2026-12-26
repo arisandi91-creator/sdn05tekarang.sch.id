@@ -1,0 +1,73 @@
+"""Uji layar awal Surat dan bandingkan cetak BMD dengan revisi Git."""
+from mimetypes import guess_type
+from pathlib import Path
+from shutil import which
+from subprocess import check_output
+from sys import argv
+from urllib.parse import urlsplit
+from playwright.sync_api import sync_playwright, expect
+
+root = Path(__file__).resolve().parents[1]
+baseline = argv[1] if len(argv) > 1 else "8698e06"
+
+
+def load(browser, app, ref=None):
+    page = browser.new_page(service_workers="block")
+    page.set_default_timeout(4000)
+
+    def respond(route):
+        url = urlsplit(route.request.url)
+        folder = {"local.test": app, "sdn05tekarang.sch.id": "web"}.get(url.hostname)
+        if folder:
+            path = Path(folder) / (url.path.strip("/") or "index.html")
+            if ".." not in path.parts and (root / path).is_file():
+                if ref:
+                    body = check_output(["git", "show", f"{ref}:{path}"], cwd=root)
+                    return route.fulfill(body=body, content_type=guess_type(str(path))[0])
+                return route.fulfill(path=root / path)
+        route.abort()
+
+    page.route("**/*", respond)
+    page.goto("https://local.test/")
+    return page
+
+
+def prints(browser, ref):
+    page = load(browser, "bmd", ref)
+    page.evaluate("""() => {
+        window.print = () => {};
+        data.barang = [{nama:'Meja uji', aset:'123', tgl:'2026-01-01',
+            kondisi:'Baik', ruang:{Kelas:2}}];
+        document.querySelector('#pr').replaceChildren(new Option('Kelas','Kelas'));
+        kir();
+        segarTtd = async () => ({kepala:'Nama uji',tempat:'Tekarang',nipK:'000'});
+    }""")
+    result = []
+    for button, marker in [('ckir','Nama uji'), ('cstiker','unit 2')]:
+        page.evaluate("id => document.getElementById(id).onclick()",button)
+        expect(page.locator('#kertas')).to_contain_text(marker)
+        pdf = page.pdf(format="A4", print_background=True)
+        assert b'Meja uji' in check_output(['pdftotext','-','-'],input=pdf)
+        result.append(check_output(['pdftoppm','-r','96','-'],input=pdf))
+    page.close()
+    return result
+
+
+with sync_playwright() as pw:
+    browser = pw.chromium.launch(executable_path=which("chromium"))
+    page = load(browser, "esurat")
+    expect(page.locator(".pn-form").first).to_be_visible()
+    assert page.evaluate("Array.from(document.styleSheets).some(s=>s.href?.includes('tailwind-esurat.css') && s.cssRules.length)")
+    for width in (1366,768,390):
+        page.set_viewport_size(dict(width=width,height=850))
+        field = page.locator("#login-nip")
+        expect(field).to_be_visible()
+        field.focus()
+        expect(field).to_be_focused()
+        box = field.bounding_box()
+        print(width,box)
+        assert box['x'] >= 0 and box['x'] + box['width'] <= width and box['height'] >= 44
+    page.close()
+    assert prints(browser,baseline) == prints(browser,None)
+    print("KIR dan stiker identik dengan",baseline)
+    browser.close()

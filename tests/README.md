@@ -10,3 +10,13 @@ node --test tests/*.test.mjs
 Pemeriksaan sintaks mencakup berkas JS serta skrip klasik inline di direktori aplikasi. Tes memakai data tiruan dan tidak membutuhkan akun, D1, atau jaringan. Uji BMD menjalankan fungsi sinkron asli dengan pengganti DOM dan API. Jika fungsi dipindahkan, sesuaikan batas ekstraksi di sinkron.test.mjs.
 
 Untuk build CSS lihat [panduan portal](../web/BUILD-CSS.md). Untuk uji Chromium opsional jalankan `python3 tests/beranda.py` dengan Playwright Python dan Chromium sistem. Semua permintaan halaman dicegat. Aset CDN eksternal tidak dimuat sehingga hasilnya tidak memvalidasi tampilan lengkap produksi.
+
+## Surat dan BMD
+
+Jalankan `python3 tests/internal.py 8698e06` dari akar dengan Chromium, Playwright Python, pdftotext dan pdftoppm. Revisi acuan harus tersedia di Git lokal. Tes memeriksa fokus serta ukuran kolom identitas Surat, lalu membandingkan raster PDF KIR dan dua stiker BMD pada 96 dpi menggunakan data sintetis. Tidak ada login atau panggilan produksi.
+
+Setelah mengubah kelas Tailwind Surat, jalankan dari direktori esurat dan sertakan hasilnya dalam commit. Naikkan versi tautan CSS di index.html bila hasil berubah.
+
+```sh
+npx --yes tailwindcss@3.4.17 -c tailwind.config.cjs -i tailwind.input.css -o tailwind-esurat.css --minify
+```
