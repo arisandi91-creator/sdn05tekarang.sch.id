@@ -91,3 +91,5 @@ Keputusan terbaru menggantikan rancangan lama yang melibatkan DASI SPJ atau pers
 - PR 9 • Verifikasi bolak-balik Super Admin dan dua tampilan Pemantau lulus simulasi. Verifikasi CI salinan esurat, hapus salinan setelah root Pages migrasi ke surat dan lulus uji.
 
 - PR 9 • Impor teks PDF BOS dan publikasi berversi lulus fixture sintetis. Prioritas verifikasi privat format ARKAS, angka dan judul kolom, halaman tanda tangan serta bulan nihil. CI 6e176f3 lulus seluruhnya.
+
+- PR 9 • Simulasi 3.000 entri BMD, simpan ulang dan pembatalan transaksi agenda lulus. Lanjutkan verifikasi batas D1 serta rekonsiliasi unggahan eksternal saat aman.

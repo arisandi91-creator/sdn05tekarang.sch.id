@@ -143,3 +143,6 @@ Suite lokal lulus, 51 uji Node, 56 skrip, Chromium empat panel termasuk fixture 
 
 ## PR 9 • Impor BOS (b7d8da8)
 Semua pemeriksaan GitHub dan Pages untuk 6e176f3 lulus. 55 uji Node lulus dan dua PDF sintetis dari ReportLab berhasil dibaca di Chromium dengan pdfjs-dist 5.4.624. Jalankan bash tests/semua.sh /path/jszip.min.js /path/pdfjs-dist/build untuk menyertakan PDF. Worker memvalidasi ulang tabel, menjaga cakupan dan menghitung versi RKAS. Format diterima terbatas pada teks dengan urutan Tahap I, Tahap II, Jumlah, total eksplisit dan penomoran lengkap. Belum diverifikasi pada PDF asli, tabel terpotong atau format alternatif. Tanpa deployment produksi.
+
+## PR 9 • Surat dan BMD (2bbd235)
+57 uji Node dan enam simulasi simpan lulus. BMD mengirim daftar hanya bila revisi berubah, penulisan barang memakai satu INSERT berbasis JSON. SQLite lokal berhasil menyimpan 3.000 entri sintetis, membaca ulang, menolak konflik dan memeriksa cadangan. Surat masuk dan arsip memakai ID permintaan, pemeriksaan nomor dan audit atomik dengan simulasi kegagalan audit. Unggahan eksternal masih terpisah dari transaksi D1. Belum mengukur batas ukuran D1 nyata atau mengakses produksi.
