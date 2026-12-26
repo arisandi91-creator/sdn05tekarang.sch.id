@@ -95,7 +95,7 @@ body[data-halaman] {
   --gradasi-hero:#f5f3ee; --gradasi-visi:#881c28; --gradasi-footer:#881c28;
 }
 body[data-halaman] #main-header { background:#fff; backdrop-filter:none; box-shadow:none; }
-body[data-halaman] #main-header > div:first-child { height:76px; }
+body[data-halaman] #main-header > div:first-child { height:58px; }
 body[data-halaman] #main-header > div:first-child > a > div:first-child { width:42px;height:42px; }
 body[data-halaman] #main-header nav a { border-radius:0;padding:10px 8px;font-size:12px; }
 body[data-halaman] #main-header nav a.bg-tema { background:transparent!important;color:#881c28;border-bottom:2px solid #881c28;box-shadow:none; }
@@ -109,7 +109,7 @@ body[data-halaman] main .bg-gradient-to-r,body[data-halaman] main .bg-gradient-t
 body[data-halaman] a:focus-visible,body[data-halaman] button:focus-visible { outline:3px solid #b69b65;outline-offset:3px; }
 body[data-halaman] #slot-footer footer { background:#881c28;border-top-color:#b69b65; }
 body[data-halaman] #slot-footer footer a { color:#fff; }
-@media(max-width:767px){body[data-halaman] #main-header > div:first-child{height:64px;}}
+@media(max-width:767px){body[data-halaman] #main-header > div:first-child{height:56px;}}
 @media(min-width:768px) and (max-width:1023px){body[data-halaman] #main-header nav{gap:0;}body[data-halaman] #main-header nav a{font-size:10px;padding:8px 5px;}}
 @media(prefers-reduced-motion:reduce){body[data-halaman] *,body[data-halaman] *::before,body[data-halaman] *::after{scroll-behavior:auto!important;animation:none!important;transition:none!important;}}
 
@@ -133,12 +133,12 @@ body[data-halaman]{--tema:#b91c1c;--tema-gelap:#991b1b;--tema-latar:#f8fafc;--la
 body[data-halaman] main h1{font-family:Inter,system-ui,sans-serif;font-weight:800;letter-spacing:-.035em}
 body[data-halaman] main h2{font-weight:750;letter-spacing:-.025em}
 body[data-halaman] main .rounded-2xl{border-radius:12px}body[data-halaman] main .rounded-xl{border-radius:8px}
-body[data-halaman] #main-header{border-bottom:1px solid #e2e8f0}
-body[data-halaman] #main-header nav a{font-size:13px;padding:12px 9px;white-space:nowrap}
+body[data-halaman] #main-header{border-bottom:2px solid #d4a72c}
+body[data-halaman] #main-header nav a{font-size:13px;padding:8px 9px;white-space:nowrap}
 body[data-halaman] #main-header nav a.bg-tema{color:#b91c1c;border-bottom-color:#b91c1c}
 body[data-halaman] #main-header button{border-radius:8px}
 body[data-halaman] #menu-mobile a{min-height:44px;border-radius:6px}
-body[data-halaman] #slot-footer footer,body[data-halaman] footer.bg-footer-tema{background:#b91c1c;border-top-color:#991b1b}
+body[data-halaman] #slot-footer footer,body[data-halaman] footer.bg-footer-tema{background:#b91c1c;border-top-color:#d4a72c}
 body[data-halaman] main a.group{transition:background-color .18s,border-color .18s,box-shadow .18s}
 body[data-halaman] main a.group:hover{box-shadow:0 5px 18px #0f172a0d}
 body[data-halaman] main img{max-width:100%}
