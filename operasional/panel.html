@@ -74,6 +74,29 @@
       #kunci {
         background: white;
       }
+      @media print {
+        button,
+        form,
+        .pn-pita,
+        .pn-atas,
+        .pn-sisi,
+        #kunci {
+          display: none !important;
+        }
+        body {
+          background: white;
+          color: black;
+        }
+        main {
+          padding: 0;
+        }
+        main article {
+          border: none;
+        }
+        main h1:before {
+          content: 'SDN 05 Tekarang · ';
+        }
+      }
     </style>
   </head>
   <body data-tugas="@scope">

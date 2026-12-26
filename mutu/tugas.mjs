@@ -1,16 +1,16 @@
-import { matriks } from './xlsx.mjs';
+import { matriks, internal } from './xlsx.mjs';
 import { imporRapor } from './impor-rapor.mjs';
 export const menu = { rapor: 'Rapor Pendidikan' };
 export async function render({ area, status, edit, call, el, field, ulang }) {
   const y = field(area, 'Tahun rapor', 'tahun', 'number', new Date().getFullYear());
   const box = el(area, 'section');
   function tampil(r, parent) {
-    for (const x of r.indikator)
-      el(
-        parent,
-        'p',
-        x.nama + ' — ' + (x.sekarang.nilai ?? 'Belum tersedia') + (x.sekarang.satuan === 'persen' ? '%' : ''),
-      );
+    const angka = (x) => (x.nilai == null ? 'Belum tersedia' : x.nilai + (x.satuan === 'persen' ? '%' : ''));
+    for (const x of r.indikator) {
+      el(parent, 'p', x.nama + ' — ' + angka(x.sekarang) + ' · Sebelumnya ' + angka(x.sebelumnya));
+      if (x.capaian) el(parent, 'div', x.capaian);
+      if (x.perubahan) el(parent, 'div', 'Keterangan perubahan dari sumber — ' + x.perubahan);
+    }
     if (r.belumTersedia.length) el(parent, 'p', 'Belum tersedia — ' + r.belumTersedia.join(', '));
   }
   let seq = 0;
@@ -44,15 +44,61 @@ export async function render({ area, status, edit, call, el, field, ulang }) {
       konfirmasi.checked = terbit.checked = false;
       preview.replaceChildren();
       try {
-        const rows = await matriks(file.files[0]);
+        const { rows, metadata } = await matriks(file.files[0]);
         if (ticket !== read) return;
         const r = imporRapor(
           { '2. LAPORAN RAPOR': rows },
           { tahun, namaSekolah: 'SDN 05 Tekarang', konfirmasiIdentitas: true },
         );
         el(preview, 'strong', rows[0][0]);
+        el(
+          preview,
+          'div',
+          metadata.npsn.length ? 'NPSN sesuai' : 'NPSN tidak tercantum. Konfirmasi identitas sekolah.',
+        );
+        if (metadata.pembaruan) el(preview, 'div', metadata.pembaruan);
         tampil(r, preview);
-        baris = rows;
+        const local = el(preview, 'details');
+        el(local, 'summary', 'Rekomendasi dan lembar kerja internal');
+        el(local, 'p', 'Ditampilkan di perangkat ini. Baris contoh dilewati.');
+        const sheet = field(local, 'Sheet', 'sheet', internal, internal[1]);
+        const load = el(local, 'button', 'Baca lembar kerja', { type: 'button' });
+        const result = el(local, 'div');
+        load.onclick = async () => {
+          load.disabled = true;
+          result.textContent = 'Membaca…';
+          const judul = sheet.value;
+          try {
+            const { rows } = await matriks(file.files[0], judul);
+            result.replaceChildren();
+            const cari = field(result, 'Cari pada lembar kerja', 'cari', 'search');
+            const list = el(result, 'div');
+            const update = () => {
+              const q = cari.value.toLowerCase();
+              const filtered = rows
+                .map((r) => r.filter(Boolean).join(' · '))
+                .filter((t) => t.toLowerCase().includes(q));
+              list.replaceChildren();
+              el(list, 'strong', judul + ' · ' + filtered.length + ' baris, maksimum 100 baris ditampilkan');
+              for (const text of filtered.slice(0, 100)) el(list, 'p', text);
+            };
+            cari.oninput = update;
+            update();
+          } catch (err) {
+            result.textContent = err.message;
+          } finally {
+            load.disabled = false;
+          }
+        };
+
+        // Kirim hanya judul, enam label header dan skor untuk validasi ulang server.
+        baris = rows.map((row, i) =>
+          i < 6
+            ? row
+            : i === 6
+              ? [row[0], row[1], row[2], row[3], '', row[5], row[6]]
+              : [row[0], '', '', row[3], '', '', row[6]],
+        );
         permintaan = crypto.randomUUID();
         btn.disabled = false;
       } catch (err) {

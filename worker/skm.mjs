@@ -72,6 +72,38 @@ export async function rekap(e, actor, b) {
   )
     return gagal('Periksa hak akses dan periode.');
   const db = e.DB;
+  if (b.action === 'skm_tindak') {
+    const { versi, catatan, permintaan } = b;
+    if (
+      actor.layanan !== 1 ||
+      !Number.isSafeInteger(versi) ||
+      versi < 0 ||
+      typeof catatan !== 'string' ||
+      !catatan.trim() ||
+      catatan.length > 1500 ||
+      !uuid(permintaan)
+    )
+      return gagal('Periksa izin, catatan dan versi.');
+    const [x] = await db.batch([
+      db
+        .prepare(
+          "INSERT OR IGNORE INTO versi_data SELECT 'skm_tindak',?,?,?,?,?,? WHERE (SELECT COALESCE(MAX(versi),0) FROM versi_data WHERE scope='skm_tindak' AND objek=?)=?",
+        )
+        .bind(periode, versi + 1, Date.now(), actor.id, catatan.trim(), permintaan, periode, versi),
+      audit(db, actor, 'layanan', 'skm_tindak', periode, 'berhasil', true),
+    ]);
+    if (
+      !x.meta.changes &&
+      !(await db
+        .prepare(
+          "SELECT 1 FROM versi_data WHERE scope='skm_tindak' AND objek=? AND versi=? AND aktor=? AND permintaan=? AND isi=?",
+        )
+        .bind(periode, versi + 1, actor.id, permintaan, catatan.trim())
+        .first())
+    )
+      return gagal('Catatan berubah. Muat ulang.');
+    return { ok: true, versi: versi + 1 };
+  }
   const { results } = await db
     .prepare('SELECT nilai,layanan FROM respons_skm WHERE periode IN (?,?) LIMIT 10001')
     .bind(periode.length === 4 ? periode + '-S1' : periode, periode.length === 4 ? periode + '-S2' : periode)
@@ -90,6 +122,13 @@ export async function rekap(e, actor, b) {
       ok: true,
       hasil,
       layak,
+      tindak:
+        (await db
+          .prepare(
+            "SELECT versi,isi FROM versi_data WHERE scope='skm_tindak' AND objek=? ORDER BY versi DESC LIMIT 1",
+          )
+          .bind(periode)
+          .first()) || null,
       layanan: standar.map((s, i) => ({ nama: s[0], hasil: ikm(rows.filter((r) => r.layanan === i)) })),
     };
   if (!layak || actor.layanan !== 1)

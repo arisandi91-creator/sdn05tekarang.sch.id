@@ -760,7 +760,7 @@ return {
         if(b.scope==='surat')b.scope=scopeSesi(b.scope);
         if(b.tujuan==='surat')b.tujuan=scopeSesi(b.tujuan);
         if(a==='skm_kirim')return out(await kirim(e,b,sha));
-        if(a==='skm_rekap'||a==='skm_terbit')return out(await rekap(e,await akunPribadi(b.pin,b.scope),b));
+        if(a==='skm_rekap'||a==='skm_terbit'||a==='skm_tindak')return out(await rekap(e,await akunPribadi(b.pin,b.scope),b));
         if(a==='operasi_baca'||a==='operasi_simpan')return out(await redaksi(db,await akunPribadi(b.pin,b.scope),b,{K,sha,waktu,foto:(data,t)=>fotoR2(data,u.origin,t)}));
         if(a==='laporan_baca'||a==='laporan_simpan')return out(await laporan(db,await akunPribadi(b.pin,b.scope),b));
         if(a==='super_tukar'){

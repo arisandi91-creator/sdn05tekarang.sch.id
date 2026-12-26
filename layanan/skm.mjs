@@ -89,7 +89,7 @@ export async function panelIKM({ area, status, edit, call, el, field }) {
     const id = ++seq;
     box.replaceChildren();
     const periode = y.value + (s.value === 'Tahunan' ? '' : '-' + s.value);
-    const { hasil, layak, layanan } = await call('skm_rekap', { periode });
+    const { hasil, layak, layanan, tindak } = await call('skm_rekap', { periode });
     if (id !== seq) return;
     status.textContent = hasil
       ? hasil.jumlah + ' respons · IKM ' + hasil.indeks + ' · Mutu ' + hasil.mutu
@@ -105,6 +105,44 @@ export async function panelIKM({ area, status, edit, call, el, field }) {
         'p',
         x.nama + ' — ' + (x.hasil ? x.hasil.jumlah + ' respons · IKM ' + x.hasil.indeks : 'Belum tersedia'),
       );
+    el(box, 'button', 'Ekspor CSV', {
+      onclick: () => {
+        const url = URL.createObjectURL(
+          new Blob(['\ufeff', csvIKM(periode, hasil, layanan)], { type: 'text/csv;charset=utf-8' }),
+        );
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'IKM-' + periode + '.csv';
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      },
+    });
+    el(box, 'button', 'Cetak laporan', { onclick: () => window.print() });
+    if (edit) {
+      const f = el(box, 'form');
+      const note = field(f, 'Rencana tindak lanjut internal', 'tindak', 'textarea', tindak?.isi || '');
+      note.maxLength = 1500;
+      note.required = true;
+      const save = el(f, 'button', 'Simpan tindak lanjut');
+      const msg = el(f, 'p', '', { role: 'status' });
+      let versi = tindak?.versi || 0,
+        permintaan = crypto.randomUUID();
+      note.oninput = () => (permintaan = crypto.randomUUID());
+      f.onsubmit = async (e) => {
+        e.preventDefault();
+        save.disabled = note.disabled = true;
+        try {
+          const x = await call('skm_tindak', { catatan: note.value, periode, versi, permintaan });
+          versi = x.versi;
+          permintaan = crypto.randomUUID();
+          msg.textContent = 'Tindak lanjut tersimpan.';
+        } catch (err) {
+          msg.textContent = err.message;
+        } finally {
+          save.disabled = note.disabled = false;
+        }
+      };
+    } else if (tindak) el(box, 'p', 'Tindak lanjut — ' + tindak.isi);
     if (edit && layak) {
       const btn = el(box, 'button', 'Terbitkan agregat semester');
       btn.onclick = async () => {
@@ -121,4 +159,21 @@ export async function panelIKM({ area, status, edit, call, el, field }) {
   }
   y.onchange = s.onchange = () => baca().catch((err) => (status.textContent = err.message));
   await baca();
+}
+
+export function csvIKM(periode, hasil, layanan) {
+  const aman = (v) => {
+    let s = String(v ?? '').replace(/[\r\n\t]/g, ' ');
+    if (/^\s*[=+@-]/.test(s)) s = "'" + s;
+    return '"' + s.replaceAll('"', '""') + '"';
+  };
+  const rows = [
+    ['Periode', 'Layanan', 'Respons', 'IKM', 'Mutu'],
+    [periode, 'Semua', hasil.jumlah, hasil.indeks, hasil.mutu],
+    ...layanan.map((x) => [periode, x.nama, x.hasil?.jumlah ?? 0, x.hasil?.indeks, x.hasil?.mutu]),
+    [],
+    ['Unsur', 'Rata-rata', 'Nilai 1', 'Nilai 2', 'Nilai 3', 'Nilai 4'],
+    ...hasil.rata.map((v, i) => [unsur[i][0], v, ...hasil.distribusi[i]]),
+  ];
+  return rows.map((row) => row.map(aman).join(';')).join('\r\n');
 }

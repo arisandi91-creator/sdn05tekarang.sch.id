@@ -16,6 +16,8 @@ def fixture(tahun):
     ws=wb.worksheets[-1]
     ws["A1"]=f"SDN 05 Tekarang {tahun}"
     ws["A6"]="Privat"
+    ws["J5"]="Diperbarui tanggal 1 Juni"
+    wb["2.2 REKOM. PRIORITAS"].append(["[CONTOH] Dilewati"])
     ws.append(["Kode","Indikator","Capaian","Skor","","Perubahan","Skor"])
     ws.append(["A.1","Literasi","Baik","82,5%","","Naik","76%"])
     ws.append(["A.2","[CONTOH]","Baik","99%"])
@@ -72,6 +74,10 @@ with sync_playwright() as p:
         if app=="mutu":
             page.set_input_files('[name=file]',fixture(page.input_value('[name=tahun]')))
             expect(page.locator("main article")).to_contain_text("Literasi — 82.5%")
+            page.locator("main summary").click()
+            page.get_by_text("Baca lembar kerja").click()
+            expect(page.locator("main details")).to_contain_text("Privat")
+            expect(page.locator("main details")).not_to_contain_text("Dilewati")
             page.check('[name=konfirmasi]')
             page.get_by_text("Simpan",exact=True).click()
             expect(page.locator("main article")).to_contain_text("Pilih file")

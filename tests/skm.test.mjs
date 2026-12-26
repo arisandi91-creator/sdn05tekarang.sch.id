@@ -44,3 +44,23 @@ test('SKM terpisah, idempoten dan publik hanya agregat semester memenuhi ambang'
   env.SKM_MINIMUM = '20';
   assert.equal((await call('skm_info')).data.length, 0);
 });
+import { csvIKM } from '../layanan/skm.mjs';
+test('tindak lanjut privat, versi dan ekspor agregat aman', async (t) => {
+  const { call, login } = await sekolah(t);
+  const b = {
+    pin: await login('layanan'),
+    action: 'skm_tindak',
+    scope: 'layanan',
+    periode: '2025-S1',
+    versi: 0,
+    permintaan: crypto.randomUUID(),
+    catatan: 'Privat',
+  };
+  assert.equal((await call(b)).versi, 1);
+  assert.equal((await call(b)).versi, 1);
+  assert.equal((await call({ ...b, permintaan: crypto.randomUUID() })).ok, false);
+  assert.equal((await call({ ...b, action: 'skm_rekap' })).tindak.isi, 'Privat');
+  const csv = csvIKM(b.periode, ikm([{ nilai: Array(9).fill(4) }]), [{ nama: '=1+1', hasil: null }]);
+  assert.ok(csv.includes("'=1+1"));
+  assert.ok(!csv.includes('Privat'));
+});
