@@ -18,3 +18,18 @@ test -s dist/bos/pdf.worker.min.mjs
 test -s dist/mutu/jszip.min.js
 test -s dist/mutu/form-visi-misi.mjs
 printf 'Lima aplikasi berhasil dibangun.\n'
+
+# Samakan direktori hasil rilis portal, Surat, dan BMD dengan panel lain.
+for app in web surat bmd; do
+  mkdir -p "dist/$app"
+  cp -R "$app/." "dist/$app/"
+done
+for app in web surat; do
+  css=tailwind-portal.css
+  if [ "$app" = surat ]; then css=tailwind-surat.css; fi
+  (cd "dist/$app" && npx --yes tailwindcss@3.4.17 -c tailwind.config.cjs -i tailwind.input.css -o "$css" --minify)
+  rm -f "dist/$app/tailwind.config.cjs" "dist/$app/tailwind.input.css"
+done
+for app in web surat bmd belutmetik humas bos mutu layanan; do
+  test -s "dist/$app/index.html"
+done
