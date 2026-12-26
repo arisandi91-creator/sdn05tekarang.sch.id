@@ -237,25 +237,24 @@
   body.pn-admin .pn-atas .pn-pindah>summary{padding:0 14px!important;border-radius:var(--ui-radius,10px)}
   body.pn-admin .pn-atas .pn-profil-btn{width:var(--ui-control-height,44px);flex-basis:var(--ui-control-height,44px)}
   body.pn-admin .pn-atas .pn-tombol.hidden{display:none!important}
-  body.pn-admin .pn-masuk.pn-konfirmasi{display:grid!important;grid-template-columns:minmax(0,1fr)!important;align-content:center!important;align-items:center!important;justify-items:center!important;background:#f8fafc!important;padding:24px 16px!important}
+  body.pn-admin .pn-masuk.pn-konfirmasi{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-content:stretch;align-items:stretch!important;justify-items:stretch!important;background:#fff!important;padding:0!important}
   body.pn-admin .pn-masuk.pn-konfirmasi:is([hidden],.hidden){display:none!important}
-  body.pn-admin .pn-konfirmasi .pn-merek{display:none!important}
-  body.pn-admin .pn-masuk.pn-konfirmasi .pn-form{box-sizing:border-box;width:min(420px,100%)!important;max-width:420px!important;padding:24px!important;border:1px solid #e2e8f0!important;border-radius:12px!important;background:#fff!important;box-shadow:0 6px 24px #0f172a0c!important;align-self:center;justify-self:center}
+  body.pn-admin .pn-masuk.pn-konfirmasi .pn-form{box-sizing:border-box;width:min(360px,88%)!important;max-width:none!important;padding:24px 0!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;align-self:center;justify-self:center}
   body.pn-admin .pn-konfirmasi .pn-form .pn-label{color:#991b1b!important}
   body.pn-admin .pn-konfirmasi .pn-form #login-nip[hidden],body.pn-admin .pn-konfirmasi .pn-form label[for="login-nip"][hidden]{display:none!important}
-  body.pn-admin .pn-konfirmasi .pn-konfirmasi-ident{display:flex;flex-direction:column;align-items:center;gap:8px;padding:16px 0 20px;text-align:center;color:#1e293b}
+  body.pn-admin .pn-konfirmasi .pn-konfirmasi-ident{display:flex;flex-direction:column;align-items:center;gap:8px;padding:0 0 16px;text-align:center;color:#1e293b}
   body.pn-admin .pn-konfirmasi .pn-konfirmasi-ident b{font-size:16px}
   body.pn-admin .pn-konfirmasi .pn-konfirmasi-user{font-size:13px;color:#64748b}
   body.pn-admin .pn-konfirmasi .pn-konfirmasi-avatar{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;background:#fef2f2;color:#991b1b}
   body.pn-admin .pn-konfirmasi .pn-konfirmasi-avatar svg{width:28px;height:28px}
   body.pn-admin .pn-konfirmasi .pn-form input[type=password]{width:100%!important;height:44px!important;min-height:44px!important;box-sizing:border-box;font:500 16px/1.4 Inter,system-ui,sans-serif!important;letter-spacing:normal!important;text-align:left!important}
   body.pn-admin .pn-konfirmasi .pn-form :is(#es-turnstile,#bmd-turnstile){display:flex;justify-content:center;margin:16px 0 0!important;max-width:100%;overflow:hidden}
-  body.pn-admin .pn-konfirmasi .pn-form :is(#buka,#btn-buka-pin){height:44px!important;min-height:44px!important;margin:16px 0 0!important;border-radius:10px!important}
+  body.pn-admin .pn-konfirmasi .pn-form :is(#buka,#btn-buka-pin){height:44px!important;min-height:44px!important;margin:0!important;border-radius:10px!important}
   body.pn-admin .pn-konfirmasi .pn-konfirmasi-lain{display:block;text-align:center;font:600 13px/1.5 Inter,system-ui,sans-serif;color:#991b1b;margin:12px 0 0!important}
   body.pn-admin .pn-konfirmasi .pn-konfirmasi-error{font-size:13px;color:#991b1b;text-align:center}
   body.pn-admin .pn-konfirmasi .pn-form .pn-nota{display:none}
-  body.pn-admin .pn-konfirmasi .pn-form .pn-lupa{margin:12px 0 0!important}
-  @media(max-width:480px){body.pn-admin .pn-masuk.pn-konfirmasi .pn-form{padding:16px!important}}
+  body.pn-admin .pn-konfirmasi .pn-form .pn-lupa{margin:var(--ui-field-gap,16px) 0 0!important}
+  @media(max-width:760px){body.pn-admin .pn-masuk.pn-konfirmasi{grid-template-columns:minmax(0,1fr);align-content:start}body.pn-admin .pn-masuk.pn-konfirmasi .pn-form{padding:24px 0!important}}
 }
 
 @media screen {
