@@ -36,3 +36,15 @@ Tes membaca kembali berkas Excel untuk kedua semester dan setahun penuh. Nama be
 ## Pencarian dan penerbitan Surat
 
 Jalankan `python3 -B tests/surat.py` dengan Chromium dan Playwright Python. Pengujian mengisi data tiruan untuk pencarian agenda dan arsip, memeriksa permintaan undangan, serta meniru respons sukses, gagal dan tidak lengkap. Dokumen Google Docs dan PDF asli tidak dibuat.
+
+## Jalankan semua pemeriksaan lokal
+
+Gunakan Bash, Node.js 22, Tailwind CLI 3.4.17 di PATH, Chromium, Playwright Python, openpyxl, pdftotext dan pdftoppm. Pastikan revisi acuan 8698e06 tersedia. Jika JSZip sudah tersedia, berikan langsung lokasi berkasnya ke skrip. Untuk memasang alat JavaScript di direktori sementara gunakan perintah berikut dari akar repositori.
+
+```sh
+alat=$(mktemp -d)
+npm install --prefix "$alat" --ignore-scripts tailwindcss@3.4.17 jszip@3.10.1
+PATH="$alat/node_modules/.bin:$PATH" bash tests/semua.sh "$alat/node_modules/jszip/dist/jszip.min.js"
+```
+
+Skrip melanjutkan pemeriksaan lain bila satu langkah gagal dan keluar dengan kode 1 jika ada kegagalan. Hasil build CSS berada di direktori sementara. Integrasi Google Docs, login nyata, dan kuota Worker tidak diperiksa oleh skrip ini.
