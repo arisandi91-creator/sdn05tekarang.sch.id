@@ -63,3 +63,8 @@ Basis kode sebelum dokumen serah terima: main `88599fe53425be210a5f312cec541a311
 - Acuan main 8115af7 (PR #3) terkonfirmasi berhasil untuk ketiga Pages dan build CSS lewat GitHub. Sebelum perbaikan, memilih Semester 1 lalu mengganti periode ketika ekspor berjalan menghasilkan nama berkas setahun penuh.
 - Ekspor kini memakai periode, barang, identitas SKPD dan template saat klik. Chromium dengan JSZip 3.10.1 dan template asli menghasilkan tiga berkas. openpyxl memeriksa KIB B dan E untuk semester 1, semester 2 dan setahun, termasuk jumlah, harga, nilai, tanggal KIB B dan nama penandatangan tiruan. Pesan periode kosong dan 191 baris KIB B lulus.
 - 33 skrip, 17 tes Node, layar awal Surat serta perbandingan KIR dan stiker lulus. Deployment revisi ini menunggu PR. Lanjutkan pengujian dokumen Surat. Tidak ada akses aplikasi produksi.
+
+## Agenda, arsip dan penerbitan Surat — a7d1f5f
+- PR #4 di main 27e7409 terkonfirmasi berhasil pada ketiga Pages melalui GitHub. Surat v13 mencari isi data tanpa nama kolom, URL dan metadata teknis. Pencarian tanpa hasil dibedakan dari daftar kosong.
+- Hasil lama dibersihkan ketika penerbitan dimulai. Respons tidak lengkap meminta pemeriksaan agenda. Timer sukses lama tidak lagi menyembunyikan pesan gagal.
+- Chromium lokal lulus 7 pencarian dan 3 respons undangan tiruan, pemeriksaan layar awal Surat dan cetak BMD. Sebanyak 33 skrip dan 17 tes Node lulus. Build ulang CSS identik. Belum deploy pada tahap ini. Verifikasi dokumen asli dan cetak Surat masih menunggu integrasi. Tidak mengakses Worker produksi.
