@@ -80,3 +80,8 @@ Berlaku untuk Belutmetik, Kelola Surat dan Kelola BMD. Sumber CSS utama: `web/pa
 - Font baru harus dimuat atau tersedia sebagai font sistem. Naikkan versi referensi aset saat penerbitan tema.
 
 - Login Surat dan BMD wajib memakai akun pegawai dengan hak akses aplikasi, atau kode pindah satu kali disertai kata sandi dan Turnstile. Kunci akses bersama dinonaktifkan pada server termasuk sesi lamanya. Belutmetik tetap memakai autentikasi admin terpisah. Kelola akun dari Belutmetik; kode pindah bukan kunci bersama.
+
+## Pemulihan admin Belutmetik
+- Secret Worker `ADMIN_RESET_KEY` disiapkan dengan nilai nonaktif `DISABLED`. Jika lupa kata sandi admin, pemilik Cloudflare mengedit secret tersebut menjadi kata sandi sementara baru yang unik dan kuat (minimal 12 karakter), lalu deploy. Jangan mengubah `ADMIN_KEY`.
+- Masuk melalui Belutmetik dengan Turnstile seperti biasa. Kunci pemulihan hanya dapat diklaim satu kali untuk setiap nilai unik. Sesi pemulihan 15 menit tidak memberikan hak pengelolaan, dan sesi admin lama dicabut. Admin wajib mengatur kata sandi baru (minimal 8 karakter, tidak sama dengan kunci sementara) lalu masuk ulang.
+- Bila sesi pemulihan habis atau terputus, buat nilai secret baru; jangan gunakan kembali nilai lama. Tidak perlu menghapus secret setelah sukses. Nilai `DISABLED` dapat dipasang untuk menonaktifkan jalur pemulihan.

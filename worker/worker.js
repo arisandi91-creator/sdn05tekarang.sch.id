@@ -37,6 +37,8 @@ async function siapkan() {
     'CREATE TABLE IF NOT EXISTS gambar (id TEXT PRIMARY KEY, isi TEXT)',
     'CREATE TABLE IF NOT EXISTS setelan (k TEXT PRIMARY KEY, v TEXT)',
     'CREATE TABLE IF NOT EXISTS admin_sessions (token TEXT PRIMARY KEY, expires INTEGER NOT NULL)',
+    'CREATE TABLE IF NOT EXISTS admin_reset_used (digest TEXT PRIMARY KEY)',
+    'CREATE TABLE IF NOT EXISTS admin_reset_session (token TEXT PRIMARY KEY, expires INTEGER NOT NULL)',
     'CREATE TABLE IF NOT EXISTS akun_pegawai (id TEXT PRIMARY KEY, login TEXT NOT NULL UNIQUE, hash TEXT NOT NULL, versi TEXT NOT NULL, surat INTEGER NOT NULL DEFAULT 0, bmd INTEGER NOT NULL DEFAULT 0)',
     'CREATE TABLE IF NOT EXISTS akun_sesi (token TEXT PRIMARY KEY, id TEXT NOT NULL, scope TEXT NOT NULL, versi TEXT NOT NULL, expires INTEGER NOT NULL)',
     'CREATE INDEX IF NOT EXISTS akun_sesi_id ON akun_sesi(id)',
@@ -120,16 +122,57 @@ async function sesiValid(token, scope = 'admin') {
 async function sesiBaru() {
   const token = hex(crypto.getRandomValues(new Uint8Array(32)));
   await run('DELETE FROM admin_sessions WHERE expires <= ?', Date.now());
-  await run('INSERT INTO admin_sessions (token, expires) VALUES (?, ?)', await sha(token), Date.now() + 8 * 3600000);
+  const hasil=await run('INSERT INTO admin_sessions (token, expires) SELECT ?,? WHERE NOT EXISTS(SELECT 1 FROM admin_reset_session)', await sha(token), Date.now() + 8 * 3600000);
+  if(!hasil.meta?.changes)throw Error('Pemulihan admin sedang berlangsung.');
   return token;
 }
 async function cekSandi(pw) {
   if (typeof pw !== 'string' || !pw || pw.length > 1024) return false;
+  const pending=await semua('SELECT token FROM admin_reset_session LIMIT 1');
+  if(pending.length)return false;
   const h = await setelan('pw');
   if (!h) return pw === env.ADMIN_KEY;
   if (h.startsWith('pbkdf2:')) return h === await hashSandi(pw, h.split(':')[1]);
   return h === await sha(pw);
 }
+
+// Pemulihan hanya melalui secret yang dipasang pemilik Cloudflare, bukan sesi admin.
+function resetKeyAktif(key){return typeof key==='string'&&key!=='DISABLED'&&key.length>=12&&key.length<=1024&&key.trim()===key;}
+async function resetAdminMulai(binding,key,password,ip){
+  if(!resetKeyAktif(key)||typeof password!=='string'||password!==key)return null;
+  const digest=await sha('admin-reset-key:'+key);
+  if((await binding.prepare('SELECT digest FROM admin_reset_used WHERE digest=?').bind(digest).all()).results.length)return null;
+  const token=hex(crypto.getRandomValues(new Uint8Array(32))),hash=await sha('admin-reset-session:'+token),now=Date.now();
+  // Klaim satu kali dan sesi khusus dalam satu transaksi. Token sesi biasa tidak pernah dibuat.
+  const result=await binding.batch([
+    binding.prepare('INSERT INTO admin_reset_used(digest) VALUES(?)').bind(digest),
+    binding.prepare('DELETE FROM admin_reset_session'),
+    binding.prepare('DELETE FROM admin_sessions'),
+    binding.prepare('INSERT INTO admin_reset_session(token,expires) VALUES(?,?)').bind(hash,now+900000),
+    binding.prepare('DELETE FROM admin_attempts WHERE ip=?').bind(ip)
+  ]);
+  if(!result[0].meta?.changes)throw Error('Pemulihan tidak tersedia.');
+  return token;
+}
+async function resetAdminSelesai(binding,key,b){
+  if(typeof b.token!=='string'||!/^[a-f0-9]{64}$/.test(b.token))return gagal('Sesi pemulihan berakhir. Buat kunci pemulihan baru.');
+  const p=b.password_baru;
+  if(typeof p!=='string'||p.length<8||p.length>1024||p.trim()!==p||p!==b.konfirmasi||p===key)return gagal('Kata sandi baru minimal 8 karakter, berbeda dari kunci sementara, dan konfirmasi harus sama.');
+  const hash=await sha('admin-reset-session:'+b.token),now=Date.now();
+  const valid=(await binding.prepare('SELECT token FROM admin_reset_session WHERE token=? AND expires>?').bind(hash,now).all()).results.length;
+  if(!valid)return gagal('Sesi pemulihan berakhir. Buat kunci pemulihan baru.');
+  const passwordHash=await hashSandi(p);
+  const guard='EXISTS(SELECT 1 FROM admin_reset_session WHERE token=? AND expires>?)';
+  const akhir=Date.now();
+  const result=await binding.batch([
+    binding.prepare("INSERT OR REPLACE INTO setelan(k,v) SELECT 'pw',? WHERE "+guard).bind(passwordHash,hash,akhir),
+    binding.prepare('DELETE FROM admin_sessions WHERE '+guard).bind(hash,akhir),
+    binding.prepare('DELETE FROM admin_reset_session WHERE token=? AND expires>?').bind(hash,akhir)
+  ]);
+  if(!result[0].meta?.changes)return gagal('Sesi pemulihan berakhir. Buat kunci pemulihan baru.');
+  return {ok:true};
+}
+
 const baris = async t => (await semua(`SELECT * FROM "${tabelD1(t)}" ORDER BY urut DESC`)).map(({ urut, ...r }) => Object.fromEntries(Object.entries(r).map(([k, v]) => [k, v ?? ''])));
 const ambil = async (t, id) => (await baris(t)).find(r => r.id === id);
 const tulis = (t, r) => sisipBaris(t, r, 'timpa').run();
@@ -718,6 +761,7 @@ export default {
           }
           return out(gagal('Masukkan Username/NIP/NUPTK akun pribadi.'));
         }
+        if(a==='admin_reset_finish')return out(await resetAdminSelesai(e.DB,e.ADMIN_RESET_KEY,b));
         if (a === 'admin_login') {
           if (!e.TURNSTILE_SECRET || typeof b.turnstile !== 'string' || !b.turnstile) return out(gagal('Verifikasi keamanan diperlukan.'));
           const verification = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', { method: 'POST', body: new URLSearchParams({ secret: e.TURNSTILE_SECRET, response: b.turnstile, remoteip: req.headers.get('CF-Connecting-IP') || '' }) });
@@ -727,6 +771,11 @@ export default {
           const now = Date.now();
           const attempt = (await semua('INSERT INTO admin_attempts (ip, count, expires) VALUES (?, 1, ?) ON CONFLICT(ip) DO UPDATE SET count = CASE WHEN expires <= ? THEN 1 ELSE count + 1 END, expires = CASE WHEN expires <= ? THEN excluded.expires ELSE expires END WHERE expires <= ? OR count < 5 RETURNING count', ip, now + 900000, now, now, now))[0];
           if (!attempt) return out(gagal('Terlalu banyak percobaan. Coba kembali dalam 15 menit.'));
+          if(resetKeyAktif(e.ADMIN_RESET_KEY)&&b.password===e.ADMIN_RESET_KEY){
+            let token;try{token=await resetAdminMulai(e.DB,e.ADMIN_RESET_KEY,b.password,ip);}catch{return out(gagal('Kunci pemulihan tidak tersedia. Buat kunci baru.'));}
+            if(!token)return out(gagal('Kunci pemulihan tidak tersedia. Buat kunci baru.'));
+            return out({ok:true,reset_required:true,reset_token:token});
+          }
           if (!await cekSandi(b.password)) return out(gagal('Kunci akses salah.'));
           const stored = await setelan('pw');
           if (!stored || !stored.startsWith('pbkdf2:')) {

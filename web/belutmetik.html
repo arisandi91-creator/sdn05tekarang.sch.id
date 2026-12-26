@@ -465,6 +465,19 @@
   </div>
 
   <!-- DASHBOARD UTAMA ADMIN -->
+  <div id="admin-reset" hidden style="position:fixed;inset:0;z-index:10000;background:#fff;overflow:auto;padding:24px;box-sizing:border-box">
+    <form id="admin-reset-form" style="max-width:440px;margin:8vh auto 24px;text-align:left;border:2px solid #b91c1c;border-radius:12px;padding:24px">
+      <h2 style="color:#991b1b;font-size:22px;margin:0 0 16px">Peringatan keamanan</h2>
+      <p role="alert" style="background:#fef2f2;color:#991b1b;padding:14px;border-radius:8px;font-weight:700">Anda menggunakan kata sandi sementara. Segera ganti kata sandi sebelum melanjutkan. Seluruh akses pengelolaan dikunci.</p>
+      <label for="admin-reset-new">Kata sandi baru</label>
+      <input id="admin-reset-new" type="password" autocomplete="new-password" minlength="8" maxlength="1024" required>
+      <label for="admin-reset-confirm">Konfirmasi kata sandi baru</label>
+      <input id="admin-reset-confirm" type="password" autocomplete="new-password" minlength="8" maxlength="1024" required>
+      <button class="btn" type="submit">Ganti kata sandi</button>
+      <p id="admin-reset-message" role="status"></p>
+      <p style="font-size:13px">Sesi pemulihan berlaku 15 menit. Setelah berhasil, masuk kembali dengan kata sandi baru. Jika sesi berakhir, buat nilai ADMIN_RESET_KEY baru melalui Cloudflare.</p>
+    </form>
+  </div>
   <div class="kartu lebar" id="dash" hidden>
     <p><a href="index.html">← Kembali ke Portal</a></p>
 
@@ -1752,6 +1765,32 @@ function olahDapodik(sheets){
       widgetLogin = turnstile.render('#turnstile-login', { sitekey: config.sitekey, size:'flexible', language:'id', action: 'admin_login' });
     }
     siapkanTurnstile().catch(() => { $('pl').textContent = 'Verifikasi keamanan tidak dapat dimuat.'; });
+    let resetToken='';
+    function tampilReset(token) {
+      resetToken=token;
+      sessionStorage.removeItem('sdn05_admin_session');
+      sessionStorage.setItem('sdn05_admin_reset_session',token);
+      $('pw').value='';
+      $('dash').hidden=true;
+      $('dash').inert=true;
+      $('login').hidden=true;
+      $('admin-reset').hidden=false;
+      $('admin-reset-new').focus();
+    }
+    $('admin-reset-form').onsubmit=async ev=>{
+      ev.preventDefault();
+      const form=ev.currentTarget,btn=form.querySelector('button'),msg=$('admin-reset-message');
+      if(btn.disabled)return;
+      const password_baru=$('admin-reset-new').value,konfirmasi=$('admin-reset-confirm').value;
+      if(password_baru!==konfirmasi||password_baru.trim()!==password_baru){msg.textContent='Konfirmasi harus sama dan kata sandi tidak boleh diawali atau diakhiri spasi.';return;}
+      btn.disabled=true;msg.textContent='Memperbarui kata sandi...';
+      try{
+        await adminApi('admin_reset_finish',{token:resetToken,password_baru,konfirmasi});
+        resetToken='';sessionStorage.removeItem('sdn05_admin_reset_session');sessionStorage.removeItem('sdn05_admin_session');
+        sessionStorage.setItem('pn_sandi_sukses','1');location.reload();
+      }catch(e){msg.textContent=e.message;if(/Sesi pemulihan berakhir/.test(e.message)){resetToken='';sessionStorage.removeItem('sdn05_admin_reset_session');msg.textContent+=' Muat ulang halaman setelah kunci baru disimpan.';}}
+      finally{btn.disabled=false;}
+    };
     $('masuk').onclick = async () => {
       const pw = $('pw').value.trim();
       const pl = $('pl');
@@ -1767,6 +1806,8 @@ function olahDapodik(sheets){
 
       try {
         const hasilLogin = await adminApi('admin_login', { password: pw, turnstile: widgetLogin === undefined ? '' : turnstile.getResponse(widgetLogin) });
+        if(hasilLogin.reset_required===true&&hasilLogin.reset_token){tampilReset(hasilLogin.reset_token);return;}
+        sessionStorage.removeItem('sdn05_admin_reset_session');
         sessionStorage.setItem('sdn05_admin_session', hasilLogin.token);
         $('login').hidden = true;
         $('dash').hidden = false; window.dispatchEvent(new Event('pn-login-ok'));
@@ -1790,7 +1831,9 @@ function olahDapodik(sheets){
     };
 
     sessionStorage.removeItem('sdn05_admin_pw');
-    if (getPassword()) adminApi('admin_list', { password: getPassword(), tabel: 'berita' }).then(() => { $('login').hidden = true; $('dash').hidden = false; window.dispatchEvent(new Event('pn-login-ok')); muatBerita(); muatErapor(); }).catch(() => sessionStorage.removeItem('sdn05_admin_session'));
+    const resetTersimpan=sessionStorage.getItem('sdn05_admin_reset_session');
+    if(resetTersimpan)tampilReset(resetTersimpan);
+    else if (getPassword()) adminApi('admin_list', { password: getPassword(), tabel: 'berita' }).then(() => { $('login').hidden = true; $('dash').hidden = false; window.dispatchEvent(new Event('pn-login-ok')); muatBerita(); muatErapor(); }).catch(() => sessionStorage.removeItem('sdn05_admin_session'));
   </script>
 <script src="data-sekolah.js?v=4"></script>
 <script>
