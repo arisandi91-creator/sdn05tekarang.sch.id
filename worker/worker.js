@@ -4,6 +4,7 @@ import {redaksi} from './redaksi.mjs';
 import {pusat} from './pusat.mjs';
 import {bacaTema,simpanTema,cssPublik} from './tema.mjs';
 import {laporan,publik} from './laporan.mjs';
+import {visiMisi,bacaVisiMisiPublik} from './visi-misi.mjs';
 import {schema,permissions,labels,audit,admin,adminOrigin,logs,pindahAdmin,terbitAdmin,ambilAdmin} from './kendali.mjs';
 const kesiapanDB = new WeakMap();
 export default {fetch(req,env){return aplikasi(env).fetch(req,env)}};
@@ -760,6 +761,11 @@ return {
         const headers={'Content-Type':'text/css; charset=utf-8','Cache-Control':'public, max-age=300','ETag':etag,'X-Content-Type-Options':'nosniff','Access-Control-Allow-Origin':'*'};
         return req.headers.get('If-None-Match')===etag?new Response(null,{status:304,headers}):new Response(body,{headers});
       }
+      if(req.method==='GET'&&q.action==='visi_misi'){
+        const body=JSON.stringify(await bacaVisiMisiPublik(db)),etag='"'+await sha(body)+'"';
+        const headers={...H,'Cache-Control':'public, max-age=300',ETag:etag,'Content-Type':'application/json; charset=utf-8','X-Content-Type-Options':'nosniff'};
+        return req.headers.get('If-None-Match')===etag?new Response(null,{status:304,headers}):new Response(body,{headers});
+      }
       if(req.method==='GET'&&q.action==='transparansi'){
         const [reports,surveys]=await Promise.all([publik(db),info(e)]);
         for(const x of surveys.data)reports.data.push({...x,tahun:Number(x.periode.slice(0,4)),scope:'skm'});
@@ -776,6 +782,7 @@ return {
         if(a==='skm_kirim')return out(await kirim(e,b,sha));
         if(a==='skm_rekap'||a==='skm_terbit'||a==='skm_tindak')return out(await rekap(e,await akunPribadi(b.pin,b.scope),b));
         if(['operasi_baca','operasi_simpan','operasi_hapus'].includes(a))return out(await redaksi(db,await akunPribadi(b.pin,b.scope),b,{K,sha,waktu,foto:(data,t)=>fotoR2(data,u.origin,t)}));
+        if(['visi_misi_baca','visi_misi_simpan'].includes(a))return out(await visiMisi(db,await akunPribadi(b.pin,'mutu'),b));
         if(['laporan_baca','laporan_simpan','laporan_riwayat','laporan_pulihkan'].includes(a))return out(await laporan(db,await akunPribadi(b.pin,b.scope),b));
         if(a==='super_tukar'){
           const scope=b.scope;
