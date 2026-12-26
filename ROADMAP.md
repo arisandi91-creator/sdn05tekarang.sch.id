@@ -142,3 +142,7 @@ Keputusan terbaru menggantikan rancangan lama yang melibatkan DASI SPJ atau pers
 - [x] Tambahkan pemeriksaan sesi dan izin atomik pada mutasi redaksi serta tes pencabutan tepat sebelum batch (f70fd07, bdcac9d).
 - [ ] Verifikasi CI penguatan redaksi dan selesaikan audit R2 serta batas kedaluwarsa sesi.
 - [ ] Bandingkan bukti cetak sintetis artefak 17922890581 dari run 51975102920; empat raster berbeda.
+
+- [x] Diagnosis artefak cetak menunjukkan hanya latar kertas berubah; pertahankan latar acuan statis (74343bd).
+- [x] Verifikasi regresi Node penguatan otorisasi redaksi dan build lima aplikasi (51975375704, job syntax).
+- [ ] Verifikasi raster setelah perbaikan dan tuntaskan audit R2 serta gerbang rilis lainnya.
