@@ -104,7 +104,7 @@
     rapor:'M4 3h16v18H4zM8 8h8m-8 4h8m-8 5 2 2 5-5',
     visi_misi:'M12 3v3m9 6h-3M12 21v-3M3 12h3M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10zM12 10v4m-2-2h4'
   });
-  const aliasIkon=Object.freeze({ringkasan:'ringkas',dokumentasi:'media',slider:'media',buku_tamu:'tamu',btk:'tamu',btkp:'tamu',survei:'laporan',skm:'laporan',penerimaan:'keuangan','tab-layanan':'laporan','tab-berita':'berita','tab-umum':'pengumuman','tab-slider':'media','tab-kalender':'kalender','tab-dapodik':'impor','tab-personel':'personel','tab-link':'aplikasi','tab-akun':'akun','tab-sandi':'atur'});
+  const aliasIkon=Object.freeze({ringkasan:'ringkas',dokumentasi:'media',slider:'media',buku_tamu:'tamu',btk:'tamu',btkp:'tamu',survei:'laporan',skm:'laporan',penerimaan:'keuangan','tab-layanan':'laporan','tab-berita':'berita','tab-umum':'pengumuman','tab-slider':'media','tab-kalender':'kalender','tab-profil':'dokumen','tab-dapodik':'impor','tab-personel':'personel','tab-link':'aplikasi','tab-akun':'akun','tab-sandi':'atur'});
   function pasangIkonMenu(button,key){
     const id=Object.hasOwn(aliasIkon,key)?aliasIkon[key]:key;
     if(!Object.hasOwn(ikonMenu,id)){console.warn('Ikon sidebar belum terdaftar:',key);return false;}
