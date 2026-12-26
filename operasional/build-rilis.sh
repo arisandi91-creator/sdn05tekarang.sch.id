@@ -34,3 +34,5 @@ for app in web surat bmd belutmetik humas bos mutu layanan; do
 done
 
 printf 'Delapan proyek Pages berhasil dibangun.\n'
+
+node worker/paket-rilis.mjs
