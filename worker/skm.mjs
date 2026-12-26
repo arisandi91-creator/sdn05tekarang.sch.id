@@ -36,7 +36,7 @@ export async function kirim(e, b, sha) {
     typeof b.turnstile !== 'string' ||
     !b.turnstile
   )
-    return gagal('Periksa layanan, sembilan jawaban dan verifikasi.');
+    return gagal('Periksa layanan, sembilan jawaban, dan verifikasi.');
   const cek = await (
     await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
       method: 'POST',
@@ -86,7 +86,7 @@ export async function rekap(e, actor, b) {
       catatan.length > 1500 ||
       !uuid(permintaan)
     )
-      return gagal('Periksa izin, catatan dan versi.');
+      return gagal('Periksa izin, catatan, dan versi.');
     const [x] = await db.batch([
       db
         .prepare(
