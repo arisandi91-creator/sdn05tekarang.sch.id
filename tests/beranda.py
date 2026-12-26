@@ -46,7 +46,7 @@ with sync_playwright() as pw:
         page.set_viewport_size(dict(width=width, height=850))
         page.goto("http://portal.test/")
         expect(title).to_have_text("Satu")
-        expect(page.locator("#slide-pause")).to_have_attribute("aria-label", "Lanjutkan slider")
+        expect(page.locator("#slide-pause")).to_have_attribute("aria-label", "Lanjutkan tayangan foto")
         page.locator("#slide-next").click()
         expect(title).to_have_text("Dua")
         page.locator("#slide-prev").press("Enter")
